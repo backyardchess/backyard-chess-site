@@ -335,7 +335,7 @@ class Component extends DCLogic {
     };
     const label = (p) => p === 'Top' || p === 'Prizes' ? 'Top Placement' : /(st|nd|rd|th)$/.test(p) ? p + ' Place' : p;
     const wins = [{"img": "/assets/2a28dbb65c56.jpg", "who": "Nikita Mylotskyi", "place": "1st", "event": "FL State K-12 U1100", "year": "2026", "pri": 8, "ypri": 1008}, {"img": "/assets/9775c95f640a.jpg", "who": "Panos Kyriakou", "place": "1st", "event": "FL State K-8 U1000", "year": "2026", "pri": 9, "ypri": 1009}, {"img": "/assets/4765b77ccc96.jpg", "who": "Stowe French", "place": "1st", "event": "FL State K-5 U700", "year": "2026", "pri": 10, "ypri": 1010}].map((r) => ({ ...r, place: label(r.place) }));
-    const quotes = [{"t": "Chess has definitely improved my critical thinking and forward planning.", "n": "Ethan Hsu"}, {"t": "I value the take-home exercises and challenges BYC provides because it helps me set goals.", "n": "Xander Brink"}, {"t": "Seeing my brother in a chess lesson, the pieces were telling a story I wanted to learn.", "n": "Charlotte Anderson"}];
+    const quotes = [{"t": "Chess has improved my critical thinking and forward planning.", "n": "Ethan Hsu"}, {"t": "I value the take-home exercises and challenges BYC provides because it helps me set goals.", "n": "Xander Brink"}, {"t": "Seeing my brother in a chess lesson, the pieces were telling a story I wanted to learn.", "n": "Charlotte Anderson"}];
     const open = (this.state && this.state.open !== undefined) ? this.state.open : 0;
     const mk = (list) => list.map((f, i) => ({ ...f, open: i === open ? 'true' : 'false', isOpen: i === open,
       toggle: () => this.setState({ open: i === open ? -1 : i }),
