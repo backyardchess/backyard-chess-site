@@ -57,6 +57,19 @@ select.fld2 option{background:#0E0C12;color:#FFF}
 @keyframes sheetIn{from{opacity:0;transform:translate(-50%,-46%) scale(.97)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 @keyframes drawerIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
 .cartfab{animation:none}
+@media (min-width:761px) and (max-width:1199px){
+.top .wrap{display:grid!important;grid-template-columns:auto 1fr;align-items:center;row-gap:6px!important}
+.top .wrap>div:last-child{justify-self:end}
+.top .nav{grid-column:1/-1;grid-row:2;justify-content:space-between;width:100%}
+.top .nav a{font-size:16px;padding:10px 12px}
+.kz-stats{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.kz-boards{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.kz-champ,.kz-years,.kz-halls{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.kz-champ>:last-child:nth-child(odd){grid-column:1/-1}
+}
+@media (min-width:761px) and (max-width:1023px){.kz-halls>:last-child:nth-child(odd){grid-column:1/-1}}
+@media (min-width:1024px) and (max-width:1199px){.kz-boards{grid-template-columns:repeat(3,minmax(0,1fr))!important}.kz-years{grid-template-columns:repeat(4,minmax(0,1fr))!important}.kz-halls{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media (min-width:761px) and (max-width:900px){.kz-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 .mcar-ctl{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:12px}
 .mcar-btn{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,200,61,0.45);background:rgba(255,200,61,0.08);color:#FFC83D;font-size:22px;line-height:1;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0 0 2px}
 .mcar-dots{display:flex;gap:6px;align-items:center}.mcar-dots i{width:7px;height:7px;border-radius:99px;background:rgba(255,255,255,0.25);transition:all .3s ease;cursor:pointer}.mcar-dots i.on{width:22px;background:#FFC83D}
@@ -164,7 +177,7 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
   </div>
 </section>
 <section style="position:relative;padding:0 0 40px">
-  <div class="wrap" ref="{{setStats}}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
+  <div class="wrap kz-stats" ref="{{setStats}}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
     <sc-for list="{{stats}}" as="s" hint-placeholder-count="4"><div class="gc" style="padding:24px;display:flex;flex-direction:column;gap:8px"><span class="num" style="font-size:48px">{{s.val}}</span><span class="hl" style="font-size:15px">{{s.label}}</span></div></sc-for>
   </div>
 </section>
@@ -287,7 +300,7 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
 <section id="top" style="position:relative;padding:40px 0">
   <div class="wrap">
     <div class="rv" style="display:flex;flex-direction:column;gap:12px;margin-bottom:28px"><span class="eb">Top 3 in the club</span><h2 class="h" style="font-size:clamp(40px,5vw,64px)">Leaderboards.</h2><p class="hl" style="margin:0;font-size:16px">Ratings need 10+ rated games and no ? (a ? means Lichess isn't sure of the rating&nbsp;yet).</p></div>
-    <div class="mcols" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px">
+    <div class="mcols kz-boards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px">
       <sc-for list="{{boards}}" as="b" hint-placeholder-count="8">
         <div class="gc rv" style="padding:24px;display:flex;flex-direction:column;gap:14px">
           <span style="font-size:13px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#FFC83D">{{b.label}}</span>
@@ -303,7 +316,7 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
 <sc-if value="{{hasChamps}}"><section id="champions" style="position:relative;padding:40px 0">
   <div class="wrap">
     <div class="rv" style="display:flex;flex-direction:column;gap:12px;margin-bottom:28px"><span class="eb">The biggest title in the club</span><h2 class="h" style="font-size:clamp(40px,5vw,64px)">Club <span class="g">Champions.</span></h2><p class="hl" style="margin:0;font-size:16px;max-width:640px">Winners of the yearly BYC&nbsp;Championship.</p></div>
-    <div class="mcols" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px">
+    <div class="mcols kz-champ" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px">
       <sc-for list="{{champYears}}" as="y" hint-placeholder-count="5"><div class="gc" style="padding:26px;display:flex;flex-direction:column;gap:14px;border-color:rgba(255,200,61,0.55);box-shadow:0 0 34px -12px rgba(255,200,61,0.7)">
         <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px"><strong class="h" style="font-size:40px;color:#FFC83D">{{y.year}}</strong><span style="font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.6);text-align:right">{{y.event}}</span></div>
         <sc-for list="{{y.rows}}" as="r" hint-placeholder-count="3"><a class="lk" href="{{r.url}}" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:#FFFFFF;padding-top:10px;border-top:1px solid rgba(255,255,255,0.07)"><span style="font-size:26px;line-height:1;filter:drop-shadow(0 0 8px {{r.glow}})">🏆</span><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span class="nm" style="font-weight:700;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{r.name}}</span><span style="font-size:12px;color:rgba(255,255,255,0.55)">{{r.label}}</span></span></a></sc-for>
@@ -321,7 +334,7 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
         <sc-for list="{{race.cats}}" as="c" hint-placeholder-count="3"><div style="display:flex;flex-direction:column;gap:8px;max-width:185px"><span style="font-size:13px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.6);white-space:nowrap">{{c.title}}</span><sc-for list="{{c.rows}}" as="r" hint-placeholder-count="3"><a class="lk" href="{{r.url}}" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#FFFFFF"><span style="font-size:20px">{{r.icon}}</span><span class="nm" style="flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{r.name}}</span><strong class="h" style="font-size:18px">{{r.val}}</strong></a></sc-for></div></sc-for>
       </div>
     </div>
-    <div class="mcols" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px">
+    <div class="mcols kz-years" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px">
       <sc-for list="{{years}}" as="y" hint-placeholder-count="4">
         <div class="gc rv" style="padding:24px;display:flex;flex-direction:column;gap:12px">
           <strong class="h" style="font-size:30px;color:#FFC83D">{{y.year}}</strong>
@@ -352,7 +365,7 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
 <section id="byc" style="position:relative;padding:40px 0 20px">
   <div class="wrap">
     <div class="rv" style="display:flex;flex-direction:column;gap:12px;margin-bottom:28px"><span class="eb">BYC arenas · every event since 2022</span><h2 class="h" style="font-size:clamp(40px,5vw,64px)">Tournament <span class="g">legends.</span></h2><p class="hl" style="margin:0;font-size:16px;max-width:640px">Counted from every Backyard Chess arena, all&nbsp;time.</p></div>
-    <div class="mcols" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
+    <div class="mcols kz-halls" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
       <sc-for list="{{halls}}" as="h" hint-placeholder-count="3">
         <div class="gc rv" style="padding:26px;display:flex;flex-direction:column;gap:12px">
           <strong class="h" style="font-size:24px">{{h.title}}</strong>
