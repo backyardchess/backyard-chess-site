@@ -20,6 +20,7 @@ a{color:#FFC83D}a:hover{color:#FFE08A}
 .hl{color:rgba(255,255,255,0.64);transition:color .45s ease}
 .h,h1,h2,h3,strong,.num,span,label,.eb,.pill,a{text-wrap:balance}
 .num{white-space:nowrap}
+.rgrid{display:flex;gap:20px;align-items:flex-start}.rcol{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
 p.hl{text-align:justify;text-wrap:pretty;hyphens:manual}
 .btn,.btn2{white-space:nowrap}
 [style*="text-align:center"] .hl,[style*="text-align: center"] .hl,.hl[style*="text-align:center"]{text-align-last:center}
@@ -62,7 +63,7 @@ p.hl{text-align:justify;text-wrap:pretty;hyphens:manual}
 .hv-m{display:none}
 @media (max-width:760px){.wrap{padding:0 20px}.nav{order:3;width:100%;overflow-x:auto;padding-bottom:2px}.nav a{padding:8px 10px;font-size:14px}.hv-d{display:none}.hv-m{display:block}
 .top{position:relative}.hide-m{display:none!important}.subbar{top:0!important}.unstick{position:static!important}
-.glow{padding:28px 20px!important}.tag.glow{padding:12px 16px!important}.mcols{columns:2 150px!important;column-gap:12px!important}
+.glow{padding:28px 20px!important}.tag.glow{padding:12px 16px!important}.mcols{columns:2 150px!important;column-gap:12px!important}.rgrid{gap:12px!important}.rcol figure{margin-bottom:12px!important}
 .h{letter-spacing:-0.02em}}
 a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{transition:color .25s ease}.lk:hover .nm,.lk:focus-visible .nm{color:#FFC83D}
 
@@ -250,7 +251,7 @@ class Component extends DCLogic {
       this.setState({ sound: on });
     };
     const label = (p) => p === 'Top' || p === 'Prizes' ? 'Top Placement' : /(st|nd|rd|th)$/.test(p) ? p + ' Place' : p;
-    const wins = [{"img": "/assets/2a28dbb65c56.jpg", "who": "Nikita Mylotskyi", "place": "1st", "event": "FL State K-12 U1100", "year": "2026"}, {"img": "/assets/9775c95f640a.jpg", "who": "Panos Kyriakou", "place": "1st", "event": "FL State K-8 U1000", "year": "2026"}, {"img": "/assets/4765b77ccc96.jpg", "who": "Stowe French", "place": "1st", "event": "FL State K-5 U700", "year": "2026"}].map((r) => ({ ...r, place: label(r.place) }));
+    const wins = [{"img": "/assets/2a28dbb65c56.jpg", "who": "Nikita Mylotskyi", "place": "1st", "event": "FL State K-12 U1100", "year": "2026", "pri": 13}, {"img": "/assets/9775c95f640a.jpg", "who": "Panos Kyriakou", "place": "1st", "event": "FL State K-8 U1000", "year": "2026", "pri": 14}, {"img": "/assets/4765b77ccc96.jpg", "who": "Stowe French", "place": "1st", "event": "FL State K-5 U700", "year": "2026", "pri": 15}].map((r) => ({ ...r, place: label(r.place) }));
     const quotes = [{"t": "Chess has definitely improved my critical thinking and forward planning.", "n": "Ethan Hsu"}, {"t": "I value the take-home exercises and challenges BYC provides because it helps me set goals.", "n": "Xander Brink"}, {"t": "Seeing my brother in a chess lesson, the pieces were telling a story I wanted to learn.", "n": "Charlotte Anderson"}];
     const open = (this.state && this.state.open !== undefined) ? this.state.open : 0;
     const mk = (list) => list.map((f, i) => ({ ...f, open: i === open ? 'true' : 'false', isOpen: i === open,
