@@ -561,14 +561,26 @@ class Component extends DCLogic {
     const setInput = (el) => { if (!el || el.__b) return; el.__b = 1; this.inp = el; el.addEventListener('input', () => this.setState({ typed: el.value })); el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); run(el.value); } }); };
     const landFx = () => {
       if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const y0 = window.scrollY, max = document.documentElement.scrollHeight - innerHeight, dist = Math.min(900, Math.max(0, max - y0)), dur = 650, t0 = performance.now();
-      const ease = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      const shake = () => {
-        const kf = [], n = 30;
-        for (let i = 0; i <= n; i++) { const a = i === n ? 0 : 16 * Math.pow(1 - i / n, 2), sx = i % 2 ? 1 : -1, sy = (i % 4 < 2) ? 1 : -1; kf.push({ transform: 'translate(' + (sx * a).toFixed(1) + 'px,' + (sy * a * 0.6).toFixed(1) + 'px) rotate(' + (sx * a * 0.04).toFixed(2) + 'deg)' }); }
-        Array.from(document.body.children).forEach((el) => { if (/^(SCRIPT|STYLE|LINK|NOSCRIPT)$/.test(el.tagName) || el.classList.contains('intro')) return; el.animate && el.animate(kf, { duration: 2600, easing: 'linear' }); });
+      const nm = document.querySelector('h3 .nm'); if (!nm) return;
+      const hd = document.querySelector('header'), off = (hd && getComputedStyle(hd).position === 'fixed' ? hd.getBoundingClientRect().height : 0) + 24;
+      const h3 = nm.closest('h3'), y0 = window.scrollY, max = document.documentElement.scrollHeight - innerHeight;
+      const y1 = Math.max(0, Math.min(max, y0 + h3.getBoundingClientRect().top - off)), dist = y1 - y0;
+      const dur = Math.min(900, Math.max(450, Math.abs(dist) * 0.6)), t0 = performance.now();
+      const fall = (t) => t * t * (2.2 - 1.2 * t);
+      const land = () => {
+        const kf = [
+          { transform: 'translateY(0) scaleY(1)', offset: 0 },
+          { transform: 'translateY(14px) scaleY(0.985)', offset: 0.12 },
+          { transform: 'translateY(-7px) scaleY(1.005)', offset: 0.32 },
+          { transform: 'translateY(3px) scaleY(0.997)', offset: 0.52 },
+          { transform: 'translateY(-1.5px) scaleY(1)', offset: 0.7 },
+          { transform: 'translateY(0.5px)', offset: 0.85 },
+          { transform: 'translateY(0) scaleY(1)', offset: 1 }];
+        Array.from(document.body.children).forEach((el) => { if (/^(SCRIPT|STYLE|LINK|NOSCRIPT)$/.test(el.tagName) || el.classList.contains('intro')) return; el.style.transformOrigin = '50% 100%'; el.animate && el.animate(kf, { duration: 900, easing: 'cubic-bezier(.2,.7,.3,1)' }); });
       };
-      const step = (now) => { const t = Math.min(1, (now - t0) / dur); window.scrollTo(0, y0 + dist * ease(t)); if (t < 1) requestAnimationFrame(step); else shake(); };
+      if (Math.abs(dist) < 4) { land(); return; }
+      const tgt = () => Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, window.scrollY + h3.getBoundingClientRect().top - off));
+      const step = (now) => { const t = Math.min(1, (now - t0) / dur); window.scrollTo(0, y0 + (tgt() - y0) * fall(t)); if (t < 1) requestAnimationFrame(step); else { window.scrollTo(0, tgt()); land(); } };
       requestAnimationFrame(step);
     };
     const run = (v) => { const q = (v || '').trim(); if (this.inp) this.inp.value = q; this.setState({ q, typed: q, flip: !st.flip, shareMsg: '' }); if (q && ALL.some((x) => x.id === q.toLowerCase())) setTimeout(landFx, 60); };
