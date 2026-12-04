@@ -37,6 +37,13 @@ p.hl{text-align:justify;text-wrap:pretty;hyphens:manual}
 .orb{position:absolute;border-radius:50%;pointer-events:none;filter:blur(90px);background:rgba(255,186,40,0.2)}
 .lines{position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(255,255,255,0.028) 0 1px,transparent 1px 180px)}
 .pic{overflow:hidden;border-radius:14px}
+.prize-bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(7,6,10,0.25),rgba(7,6,10,0.72));opacity:0;transition:opacity .45s ease;pointer-events:none}
+.prize{position:absolute;left:50%;top:50%;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:'Urbanist',sans-serif;font-weight:800;font-size:clamp(34px,3.4vw,52px);line-height:1;color:#FFC83D;letter-spacing:-0.01em;text-shadow:0 0 28px rgba(255,200,61,0.85),0 0 60px rgba(255,200,61,0.45),0 3px 0 rgba(0,0,0,0.35);white-space:nowrap;opacity:0;transform:translate(-50%,-10%) scale(.6);filter:blur(4px);transition:opacity .45s ease,transform .6s cubic-bezier(.2,1.4,.3,1),filter .45s ease;pointer-events:none}
+.prize-eb{font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;font-weight:800;letter-spacing:0.2em;text-transform:uppercase;color:#FFFFFF;text-shadow:none;opacity:.9}
+.gc:hover .prize,.gc:focus .prize{opacity:1;transform:translate(-50%,-50%) scale(1);filter:blur(0);animation:prizeGlow 1.8s ease-in-out .6s infinite}
+.gc:hover .prize-bg,.gc:focus .prize-bg{opacity:1}
+@keyframes prizeGlow{0%,100%{text-shadow:0 0 28px rgba(255,200,61,0.85),0 0 60px rgba(255,200,61,0.45),0 3px 0 rgba(0,0,0,0.35)}50%{text-shadow:0 0 40px rgba(255,200,61,1),0 0 90px rgba(255,200,61,0.7),0 3px 0 rgba(0,0,0,0.35)}}
+@media (prefers-reduced-motion:reduce){.prize{transition:opacity .3s ease;transform:translate(-50%,-50%)}.gc:hover .prize{animation:none}}
 .pic img{display:block;width:100%;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
 .gc:hover .pic img,.pic:hover img{transform:scale(1.05)}
 .glow{position:relative;border:1px solid rgba(255,200,61,0.42);border-radius:28px;background:radial-gradient(120% 130% at 50% 0%,rgba(255,200,61,0.13),rgba(12,10,8,0.96) 62%);box-shadow:0 0 90px -20px rgba(255,200,61,0.5)}
@@ -251,7 +258,7 @@ class Component extends DCLogic {
       this.setState({ sound: on });
     };
     const label = (p) => p === 'Top' || p === 'Prizes' ? 'Top Placement' : /(st|nd|rd|th)$/.test(p) ? p + ' Place' : p;
-    const wins = [{"img": "/assets/2a28dbb65c56.jpg", "who": "Nikita Mylotskyi", "place": "1st", "event": "FL State K-12 U1100", "year": "2026", "pri": 13}, {"img": "/assets/9775c95f640a.jpg", "who": "Panos Kyriakou", "place": "1st", "event": "FL State K-8 U1000", "year": "2026", "pri": 14}, {"img": "/assets/4765b77ccc96.jpg", "who": "Stowe French", "place": "1st", "event": "FL State K-5 U700", "year": "2026", "pri": 15}].map((r) => ({ ...r, place: label(r.place) }));
+    const wins = [{"img": "/assets/2a28dbb65c56.jpg", "who": "Nikita Mylotskyi", "place": "1st", "event": "FL State K-12 U1100", "year": "2026", "pri": 8}, {"img": "/assets/9775c95f640a.jpg", "who": "Panos Kyriakou", "place": "1st", "event": "FL State K-8 U1000", "year": "2026", "pri": 9}, {"img": "/assets/4765b77ccc96.jpg", "who": "Stowe French", "place": "1st", "event": "FL State K-5 U700", "year": "2026", "pri": 10}].map((r) => ({ ...r, place: label(r.place) }));
     const quotes = [{"t": "Chess has definitely improved my critical thinking and forward planning.", "n": "Ethan Hsu"}, {"t": "I value the take-home exercises and challenges BYC provides because it helps me set goals.", "n": "Xander Brink"}, {"t": "Seeing my brother in a chess lesson, the pieces were telling a story I wanted to learn.", "n": "Charlotte Anderson"}];
     const open = (this.state && this.state.open !== undefined) ? this.state.open : 0;
     const mk = (list) => list.map((f, i) => ({ ...f, open: i === open ? 'true' : 'false', isOpen: i === open,
