@@ -265,6 +265,7 @@ class Component extends DCLogic {
       try { seen = localStorage.getItem('byc_intro_seen') === '1'; localStorage.setItem('byc_intro_seen', '1'); } catch (e) { ok = false; }
       if (!ok) { try { seen = sessionStorage.getItem('byc_intro_seen') === '1'; sessionStorage.setItem('byc_intro_seen', '1'); ok = true; } catch (e) {} }
       if (!ok) seen = !false || window.__bycIntroSeen === true;
+      try { if (/[?&]intro\b/.test(location.search)) seen = false; } catch (e) {}
       window.__bycIntroSeen = true;
       this._intro = seen ? 'display:none' : '';
     }
