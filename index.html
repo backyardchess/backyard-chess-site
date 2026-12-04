@@ -20,7 +20,7 @@ a{color:#FFC83D}a:hover{color:#FFE08A}
 .hl{color:rgba(255,255,255,0.64);transition:color .45s ease}
 .h,h1,h2,h3,strong,.num,span,label,.eb,.pill,a{text-wrap:balance}
 .num{white-space:nowrap}
-p.hl{text-align:justify;text-wrap:pretty;hyphens:auto;-webkit-hyphens:auto;hyphenate-limit-chars:7 3 3}
+p.hl{text-align:justify;text-wrap:pretty;hyphens:manual}
 .btn,.btn2{white-space:nowrap}
 [style*="text-align:center"] .hl,[style*="text-align: center"] .hl,.hl[style*="text-align:center"]{text-align-last:center}
 .hl:hover,.gc:hover .hl{color:#FFFFFF}
@@ -257,7 +257,7 @@ class Component extends DCLogic {
       toggle: () => this.setState({ open: i === open ? -1 : i }),
       box: 'border-radius:16px;' + (i === open ? 'border-color:rgba(255,200,61,0.55);box-shadow:0 0 36px -10px rgba(255,200,61,0.45)' : ''),
       icon: 'flex:none;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,200,61,0.5);color:#FFC83D;display:flex;align-items:center;justify-content:center;font-size:20px;transition:transform .35s ease;transform:rotate(' + (i === open ? '45' : '0') + 'deg)' }));
-    const faqs = mk([{"q": "What is Backyard Chess Club?", "a": "A weekly 2-hour chess club with small groups, built on fun, motivation and\u00a0friendship."}, {"q": "When do clubs meet?", "a": "Baldwin Park meets Mondays and Thursdays, Audubon Park meets Tuesdays, and Dr. Phillips meets Thursdays, all from 5:30 to 7:30 PM. Dr. Phillips also meets Sundays from 3:00 to 5:00 PM. There are five sessions a year with breaks that follow the OCPS calendar, and chess camps run over the summer. See the full schedule on the Clubs\u00a0page."}, {"q": "Can we try it first?", "a": "Yes. We offer a free trial class before you register. Book it on the Free lesson\u00a0page."}, {"q": "Do you offer refunds?", "a": "Sessions are non-refundable, but prorated adjustments are\u00a0available."}]);
+    const faqs = mk([{"q": "What is Backyard Chess Club?", "a": "A weekly 2-hour chess club with small groups, built on fun, motivation and\u00a0friendship."}, {"q": "When do clubs meet?", "a": "Baldwin Park meets Mondays and Thursdays, Audubon Park meets Tuesdays and Dr. Phillips meets Thursdays, all from 5:30 to 7:30 PM. Dr. Phillips also meets Sundays from 3:00 to 5:00 PM. There are five sessions a year with breaks that follow the OCPS calendar, and chess camps run over the summer. See the full schedule on the Clubs\u00a0page."}, {"q": "Can we try it first?", "a": "Yes. We offer a free trial class before you register. Book it on the Free lesson\u00a0page."}, {"q": "Do you offer refunds?", "a": "Sessions are non-refundable, but prorated adjustments are\u00a0available."}]);
     const reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const prog = reduce ? 1 : ((this.state && this.state.p !== undefined) ? this.state.p : 0);
     const ease = (x) => 1 - Math.pow(1 - x, 3);
