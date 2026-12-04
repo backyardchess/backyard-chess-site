@@ -2,8 +2,8 @@
 // Prices are always computed here from _catalog.json, never trusted from the browser.
 const CAT = require('./_catalog.json');
 
-const PICKUP = [['Baldwin Park', 'baldwin'], ['Audubon Park', 'audubon'], ['Dr. Phillips', 'drphillips']];
-const CLUBS = ['Baldwin Park · Monday', 'Baldwin Park · Thursday', 'Audubon Park · Tuesday', 'Dr. Phillips · Thursday', 'Dr. Phillips · Sunday'];
+const PICKUP = [['Audubon Park', 'audubon'], ['Baldwin Park', 'baldwin'], ['Dr. Phillips', 'drphillips'], ['Windermere', 'windermere']];
+const CLUBS = ['Audubon Park · Tuesday', 'Baldwin Park · Monday', 'Baldwin Park · Thursday', 'Dr. Phillips · Thursday', 'Windermere · Sunday'];
 const GRADES = ['K', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th', '11th', '12th'];
 const CARE = { regular: ['Regular 9:00–4:00', 0], early: ['Early drop-off 8:30', 35], late: ['Late pick-up 4:30', 35], extended: ['Extended 8:30–4:30', 60] };
 

@@ -297,9 +297,9 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
 
 class Component extends DCLogic {
   _rv() {
-    const picked = (this.state && this.state.picked) || 'Baldwin Park';
-    const SOON = ['Lake Mary', 'Oviedo', 'Lake Nona'];
-    const clubs = ['Baldwin Park', 'Audubon Park', 'Dr. Phillips'].concat(SOON).map((n) => { const soon = SOON.includes(n); return {
+    const picked = (this.state && this.state.picked) || 'Audubon Park';
+    const SOON = ['DeLand', 'Lake Mary', 'Lake Nona', 'Millenia', 'Oviedo'];
+    const clubs = ['Audubon Park', 'Baldwin Park', 'Dr. Phillips', 'Windermere'].concat(SOON).map((n) => { const soon = SOON.includes(n); return {
       name: n, eb: soon ? 'Coming soon' : 'Orlando', ebStyle: 'font-size:11px;' + (soon ? 'color:#D8A8FF' : ''), on: n === picked ? 'true' : 'false',
       pick: () => this.setState({ picked: n }),
       style: 'min-height:110px;padding:22px;display:flex;flex-direction:column;gap:8px;justify-content:center;text-align:left;color:#FFFFFF;cursor:pointer;font-family:inherit;' + (soon && n !== picked ? 'border-style:dashed;opacity:0.85;' : '') +
