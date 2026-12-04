@@ -1,0 +1,485 @@
+{
+ "products": {
+  "phases-tee": {
+   "id": "phases-tee",
+   "name": "Phases Tee",
+   "variants": {
+    "Youth Small": [
+     35,
+     2
+    ],
+    "Youth Medium": [
+     35,
+     2
+    ],
+    "Youth Large": [
+     35,
+     4
+    ],
+    "Youth XLarge": [
+     35,
+     2
+    ],
+    "Small": [
+     35,
+     3
+    ],
+    "Medium": [
+     35,
+     0
+    ],
+    "Large": [
+     35,
+     1
+    ],
+    "XLarge": [
+     35,
+     1
+    ]
+   }
+  },
+  "sn8-tee": {
+   "id": "sn8-tee",
+   "name": "SN8 Tee",
+   "variants": {
+    "Youth Small": [
+     35,
+     2
+    ],
+    "Youth Medium": [
+     35,
+     1
+    ],
+    "Youth Large": [
+     35,
+     4
+    ],
+    "Youth XLarge": [
+     35,
+     3
+    ],
+    "Small": [
+     35,
+     3
+    ],
+    "Medium": [
+     35,
+     0
+    ],
+    "Large": [
+     35,
+     2
+    ],
+    "XLarge": [
+     35,
+     1
+    ]
+   }
+  },
+  "confidence-tee": {
+   "id": "confidence-tee",
+   "name": "Confidence Tee",
+   "variants": {
+    "Youth Small": [
+     35,
+     0
+    ],
+    "Youth Medium": [
+     35,
+     0
+    ],
+    "Youth Large": [
+     35,
+     0
+    ],
+    "Youth XLarge": [
+     35,
+     0
+    ],
+    "Small": [
+     35,
+     1
+    ],
+    "Medium": [
+     35,
+     1
+    ],
+    "Large": [
+     35,
+     1
+    ],
+    "XLarge": [
+     35,
+     2
+    ]
+   }
+  },
+  "psychology-tee": {
+   "id": "psychology-tee",
+   "name": "Psychology Tee",
+   "variants": {
+    "Youth Small": [
+     35,
+     2
+    ],
+    "Youth Medium": [
+     35,
+     2
+    ],
+    "Youth Large": [
+     35,
+     3
+    ],
+    "Youth XLarge": [
+     35,
+     3
+    ],
+    "Small": [
+     35,
+     3
+    ],
+    "Medium": [
+     35,
+     0
+    ],
+    "Large": [
+     35,
+     1
+    ],
+    "XLarge": [
+     35,
+     1
+    ]
+   }
+  },
+  "confidence-hoodie": {
+   "id": "confidence-hoodie",
+   "name": "Confidence Hoodie",
+   "variants": {
+    "Youth Small": [
+     50,
+     null
+    ],
+    "Youth Medium": [
+     50,
+     null
+    ],
+    "Youth Large": [
+     50,
+     null
+    ],
+    "Youth XLarge": [
+     50,
+     null
+    ],
+    "Small": [
+     75,
+     null
+    ],
+    "Medium": [
+     75,
+     null
+    ],
+    "Large": [
+     75,
+     null
+    ],
+    "XLarge": [
+     75,
+     null
+    ]
+   }
+  },
+  "phases-hoodie": {
+   "id": "phases-hoodie",
+   "name": "Phases Hoodie",
+   "variants": {
+    "Youth Small": [
+     50,
+     0
+    ],
+    "Youth Medium": [
+     50,
+     1
+    ],
+    "Youth Large": [
+     50,
+     3
+    ],
+    "Youth XLarge": [
+     50,
+     0
+    ],
+    "Adult Small": [
+     75,
+     0
+    ],
+    "Adult Medium": [
+     75,
+     0
+    ],
+    "Adult Large": [
+     75,
+     2
+    ],
+    "Adult XLarge": [
+     75,
+     1
+    ]
+   }
+  },
+  "psychology-hoodie": {
+   "id": "psychology-hoodie",
+   "name": "Psychology Hoodie",
+   "variants": {
+    "Youth Small": [
+     50,
+     0
+    ],
+    "Youth Medium": [
+     50,
+     6
+    ],
+    "Youth Large": [
+     50,
+     2
+    ],
+    "Youth XLarge": [
+     50,
+     0
+    ],
+    "Adult Small": [
+     75,
+     0
+    ],
+    "Adult Medium": [
+     75,
+     0
+    ],
+    "Adult Large": [
+     75,
+     0
+    ],
+    "Adult XLarge": [
+     75,
+     0
+    ]
+   }
+  },
+  "sn8-hoodie": {
+   "id": "sn8-hoodie",
+   "name": "SN8 Hoodie",
+   "variants": {
+    "Youth Small": [
+     50,
+     0
+    ],
+    "Youth Medium": [
+     50,
+     1
+    ],
+    "Youth Large": [
+     50,
+     0
+    ],
+    "Youth XLarge": [
+     50,
+     0
+    ],
+    "Small": [
+     75,
+     1
+    ],
+    "Medium": [
+     75,
+     4
+    ],
+    "Large": [
+     75,
+     0
+    ],
+    "XLarge": [
+     75,
+     0
+    ]
+   }
+  },
+  "precision-polo-mens": {
+   "id": "precision-polo-mens",
+   "name": "The Precision Polo · Men's",
+   "variants": {
+    "Small": [
+     35,
+     1
+    ],
+    "Medium": [
+     35,
+     0
+    ],
+    "Large": [
+     35,
+     2
+    ],
+    "XL": [
+     35,
+     0
+    ]
+   }
+  },
+  "lanyard-pin": {
+   "id": "lanyard-pin",
+   "name": "BYC Crow Collection Lanyard + Pin",
+   "variants": {
+    "One size": [
+     15,
+     0
+    ]
+   }
+  },
+  "owala": {
+   "id": "owala",
+   "name": "BYC Crow Collection Owala FreeSip",
+   "variants": {
+    "One size": [
+     60,
+     0
+    ]
+   }
+  },
+  "precision-polo-youth": {
+   "id": "precision-polo-youth",
+   "name": "The Precision Polo · Youth",
+   "variants": {
+    "Youth Small": [
+     25,
+     0
+    ],
+    "Youth Medium": [
+     25,
+     0
+    ],
+    "Youth Large": [
+     25,
+     0
+    ],
+    "Youth XL": [
+     25,
+     0
+    ]
+   }
+  },
+  "precision-polo-womens": {
+   "id": "precision-polo-womens",
+   "name": "The Precision Polo · Women's",
+   "variants": {
+    "XS": [
+     35,
+     1
+    ],
+    "Small": [
+     35,
+     3
+    ],
+    "Medium": [
+     35,
+     1
+    ],
+    "Large": [
+     35,
+     1
+    ],
+    "XL": [
+     35,
+     0
+    ]
+   }
+  },
+  "precision-jacket-youth": {
+   "id": "precision-jacket-youth",
+   "name": "The Precision Jacket · Youth",
+   "variants": {
+    "Youth Small": [
+     50,
+     0
+    ],
+    "Youth Medium": [
+     50,
+     1
+    ],
+    "Youth Large": [
+     50,
+     1
+    ],
+    "Youth XL": [
+     50,
+     0
+    ]
+   }
+  },
+  "precision-jacket-womens": {
+   "id": "precision-jacket-womens",
+   "name": "The Precision Jacket · Women's",
+   "variants": {
+    "Small": [
+     65,
+     0
+    ],
+    "Medium": [
+     65,
+     0
+    ],
+    "Large": [
+     65,
+     0
+    ],
+    "XL": [
+     65,
+     0
+    ]
+   }
+  },
+  "precision-jacket-mens": {
+   "id": "precision-jacket-mens",
+   "name": "The Precision Jacket · Men's",
+   "variants": {
+    "Small": [
+     65,
+     0
+    ],
+    "Medium": [
+     65,
+     0
+    ],
+    "Large": [
+     65,
+     0
+    ],
+    "XL": [
+     65,
+     0
+    ]
+   }
+  }
+ },
+ "session": {
+  "name": "Backyard Chess Club · Winter 2027",
+  "price_early": 450,
+  "price": 500,
+  "per_missed": 55,
+  "early_until_utc": "2026-12-11T05:00:00Z"
+ },
+ "camps": {
+  "june": {
+   "name": "Backyard Chess Camp · June 2027",
+   "dates": "June 7–11, 2027",
+   "base": 600,
+   "lunch": 50
+  },
+  "july": {
+   "name": "Backyard Chess Camp · July 2027",
+   "dates": "July 26–30, 2027",
+   "base": 600,
+   "lunch": 50
+  }
+ }
+}

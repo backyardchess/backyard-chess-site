@@ -37,6 +37,28 @@ p.hl{text-align:justify;text-wrap:pretty;hyphens:manual}
 .orb{position:absolute;border-radius:50%;pointer-events:none;filter:blur(90px);background:rgba(255,186,40,0.2)}
 .lines{position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(255,255,255,0.028) 0 1px,transparent 1px 180px)}
 .pic{overflow:hidden;border-radius:14px}
+.ovl{position:fixed;inset:0;background:rgba(4,3,6,0.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:80;animation:fadeIn .25s ease}
+.sheet{box-sizing:border-box;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(920px,calc(100vw - 32px));max-height:calc(100vh - 40px);overflow:auto;z-index:81;background:#0E0C12;border:1px solid rgba(255,200,61,0.35);border-radius:24px;padding:24px;box-shadow:0 30px 120px -20px rgba(0,0,0,0.8),0 0 80px -30px rgba(255,200,61,0.4);animation:sheetIn .35s cubic-bezier(.2,.8,.2,1)}
+.sheet-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.xbtn{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.06);color:#FFF;font-size:22px;line-height:1;cursor:pointer;z-index:2}
+.szbtn,.qbtn{border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.04);color:#FFF;border-radius:999px;font-family:inherit;font-weight:700;cursor:pointer;transition:all .2s ease}
+.szbtn:hover:not([disabled]){border-color:#FFC83D}
+.qbtn{width:40px;height:40px;font-size:20px;display:inline-flex;align-items:center;justify-content:center}.qbtn.sm{width:30px;height:30px;font-size:16px}
+.lnk{background:none;border:0;color:rgba(255,255,255,0.55);font-family:inherit;font-size:13px;text-decoration:underline;cursor:pointer;margin-left:6px}
+.cartfab{position:fixed;right:20px;bottom:20px;z-index:70;display:flex;align-items:center;gap:10px;padding:14px 22px;border-radius:999px;border:0;background:#FFC83D;color:#0A0806;font-family:inherit;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 10px 40px -8px rgba(255,200,61,0.7);animation:sheetIn .35s ease}
+.cartdot{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:#0A0806;color:#FFC83D;font-size:13px}
+.drawer{box-sizing:border-box;position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);z-index:81;background:#0E0C12;border-left:1px solid rgba(255,200,61,0.3);padding:24px;display:flex;flex-direction:column;gap:16px;animation:drawerIn .35s cubic-bezier(.2,.8,.2,1)}
+.fld2{width:100%;min-height:48px;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.18);background:rgba(255,255,255,0.04);color:#FFF;font-family:inherit;font-size:16px;box-sizing:border-box}
+.fld2:focus{outline:none;border-color:#FFC83D;box-shadow:0 0 0 3px rgba(255,200,61,0.18)}
+select.fld2 option{background:#0E0C12;color:#FFF}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.03);color:#FFF;font-family:inherit;font-size:15px;text-align:left;cursor:pointer;transition:all .2s ease}
+.opt[aria-pressed="true"]{border-color:#FFC83D;background:rgba(255,200,61,0.1);box-shadow:0 0 24px -6px rgba(255,200,61,0.45)}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes sheetIn{from{opacity:0;transform:translate(-50%,-46%) scale(.97)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes drawerIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.cartfab{animation:none}
+@media (max-width:900px){.regwrap{grid-template-columns:1fr!important}.regwrap>.gc{position:static!important}}
+@media (max-width:760px){.g2{grid-template-columns:1fr!important}.sheet-grid{grid-template-columns:1fr;gap:18px}.sheet{padding:18px;top:auto;bottom:0;left:0;right:0;transform:none;width:100%;max-height:92vh;border-radius:24px 24px 0 0;animation:none}.cartfab{right:12px;bottom:12px;left:12px;justify-content:center}}
 .prize-bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(7,6,10,0.25),rgba(7,6,10,0.72));opacity:0;transition:opacity .45s ease;pointer-events:none}
 .prize{position:absolute;left:50%;top:50%;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:'Urbanist',sans-serif;font-weight:800;font-size:clamp(34px,3.4vw,52px);line-height:1;color:#FFC83D;letter-spacing:-0.01em;text-shadow:0 0 28px rgba(255,200,61,0.85),0 0 60px rgba(255,200,61,0.45),0 3px 0 rgba(0,0,0,0.35);white-space:nowrap;opacity:0;transform:translate(-50%,-10%) scale(.6);filter:blur(4px);transition:opacity .45s ease,transform .6s cubic-bezier(.2,1.4,.3,1),filter .45s ease;pointer-events:none}
 .prize-eb{font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;font-weight:800;letter-spacing:0.2em;text-transform:uppercase;color:#FFFFFF;text-shadow:none;opacity:.9}
@@ -133,7 +155,7 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
 <section style="position:relative;padding:36px 0 50px">
   <div class="wrap shop2" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 28px">
     <sc-for list="{{items}}" as="p" hint-placeholder-count="8">
-      <a class="gc ani" href="{{p.url}}" style="{{p.card}}">
+      <a class="gc ani" href="#" onClick="{{p.open}}" style="{{p.card}}">
         <div class="pic" style="position:relative;background:#000"><img src="{{p.img}}" alt="{{p.name}}" style="{{p.imgStyle}}"><sc-if value="{{p.hasFlag}}"><span class="pill" style="position:absolute;top:10px;left:10px;background:rgba(7,6,10,0.8)">{{p.flagText}}</span></sc-if></div>
         <div style="display:flex;flex-direction:column;gap:6px;padding:0 8px 6px">
           <strong class="shopname" style="font-size:22px;line-height:1.3">{{p.name}}</strong>
@@ -146,12 +168,53 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
 </section>
 <section style="position:relative;padding:20px 0 100px">
   <div class="wrap rv">
-    <a class="gc" href="https://www.backyardchessclub.com/products" style="padding:28px 32px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;text-decoration:none;color:#FFFFFF">
-      <span style="display:flex;flex-direction:column;gap:6px"><span class="eb">Chess supplies &amp; accessories</span><strong class="h" style="font-size:28px">Chess supplies, Crow Collection lanyards and Owala bottles</strong></span>
+    <a class="gc" href="#" onClick="{{showSupplies}}" style="padding:28px 32px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;text-decoration:none;color:#FFFFFF">
+      <span style="display:flex;flex-direction:column;gap:6px"><span class="eb">Chess supplies &amp; accessories</span><strong class="h" style="font-size:28px">Crow Collection lanyards and Owala bottles</strong></span>
       <span class="arrow" style="font-size:17px">Shop supplies →</span>
     </a>
   </div>
 </section>
+<sc-if value="{{modal}}">
+<div class="ovl" onClick="{{closeModal}}"></div>
+<div class="sheet" role="dialog" aria-modal="true" aria-label="{{m.name}}">
+  <button class="xbtn" onClick="{{closeModal}}" aria-label="Close">×</button>
+  <div class="sheet-grid">
+    <div class="pic" style="background:#000"><img src="{{m.img}}" alt="{{m.name}}" style="aspect-ratio:1/1;height:auto;object-fit:cover"></div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <strong class="h" style="font-size:28px">{{m.name}}</strong>
+      <span class="hl" style="font-size:15px;line-height:1.55">{{m.desc}}</span>
+      <span class="num" style="font-size:30px">{{m.priceNow}}</span>
+      <sc-if value="{{m.multi}}"><span class="eb" style="font-size:11px">Size</span>
+      <div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{m.sizes}}" as="z"><button class="szbtn" onClick="{{z.pick}}" aria-pressed="{{z.on}}" disabled="{{z.off}}" style="{{z.style}}">{{z.size}}</button></sc-for></div></sc-if>
+      <div style="display:flex;align-items:center;gap:12px"><span class="eb" style="font-size:11px">Qty</span><button class="qbtn" onClick="{{m.dec}}" aria-label="Fewer">−</button><span class="num" style="font-size:20px;min-width:24px;text-align:center">{{m.qty}}</span><button class="qbtn" onClick="{{m.inc}}" aria-label="More">+</button></div>
+      <span class="hl" style="font-size:13px">{{m.note}}</span>
+      <button class="btn" onClick="{{m.add}}" disabled="{{m.cantAdd}}" style="{{m.addStyle}}">{{m.addLabel}}</button>
+    </div>
+  </div>
+</div>
+</sc-if>
+<sc-if value="{{hasCart}}"><button class="cartfab" onClick="{{openCart}}" aria-label="Open cart"><span class="cartdot">{{cartCount}}</span>Cart · {{cartTotal}}</button></sc-if>
+<sc-if value="{{cartOpen}}">
+<div class="ovl" onClick="{{closeCart}}"></div>
+<aside class="drawer" role="dialog" aria-modal="true" aria-label="Your cart">
+  <div style="display:flex;justify-content:space-between;align-items:center"><strong class="h" style="font-size:26px">Your cart</strong><button class="xbtn" style="position:static" onClick="{{closeCart}}" aria-label="Close">×</button></div>
+  <sc-if value="{{cartEmpty}}"><span class="hl" style="font-size:15px">Your cart is empty.</span></sc-if>
+  <div style="display:flex;flex-direction:column;gap:12px;overflow:auto;flex:1">
+    <sc-for list="{{lines}}" as="l"><div class="gc" style="padding:12px;display:flex;gap:12px;align-items:center">
+      <img src="{{l.img}}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px;flex:none">
+      <div style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:0"><strong style="font-size:15px">{{l.name}}</strong><span class="hl" style="font-size:13px">{{l.size}}</span>
+        <div style="display:flex;align-items:center;gap:8px"><button class="qbtn sm" onClick="{{l.dec}}" aria-label="Fewer">−</button><span style="font-weight:700">{{l.qty}}</span><button class="qbtn sm" onClick="{{l.inc}}" aria-label="More">+</button><button class="lnk" onClick="{{l.remove}}">Remove</button></div></div>
+      <span class="num" style="font-size:18px">{{l.total}}</span></div></sc-for>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:10px;border-top:1px solid rgba(255,255,255,0.1);padding-top:16px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="hl" style="font-size:15px">Subtotal</span><span class="num" style="font-size:28px">{{cartTotal}}</span></div>
+    <span class="hl" style="font-size:13px">Free pickup at your club. Choose your club at checkout.</span>
+    <sc-if value="{{err}}"><span style="font-size:14px;color:#FF8A8A">{{err}}</span></sc-if>
+    <button class="btn" onClick="{{checkout}}" disabled="{{busy}}" style="justify-content:center">{{checkoutLabel}}</button>
+    <span style="font-size:12px;color:rgba(255,255,255,0.45);text-align:center">Secure checkout by Stripe</span>
+  </div>
+</aside>
+</sc-if>
 <footer style="position:relative;border-top:1px solid rgba(255,255,255,0.08);padding:60px 0 36px">
   <div class="wrap" style="display:flex;flex-wrap:wrap;gap:40px;justify-content:space-between">
     <div style="flex:1 1 260px;display:flex;flex-direction:column;gap:14px">
@@ -160,7 +223,7 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
     </div>
     <div style="display:flex;flex-direction:column;gap:12px;font-size:15px"><span class="eb">Play</span><a class="flink" href="/clubs">Find a club</a><a class="flink" href="/register">Register</a><a class="flink" href="/camps">Summer camp</a><a class="flink" href="/clubs#schedule">Schedule</a><a class="flink" href="/faq">FAQ</a></div>
     <div style="display:flex;flex-direction:column;gap:12px;font-size:15px"><span class="eb">Club</span><a class="flink" href="/results">Results</a><a class="flink" href="/kids-zone">Kids Zone</a><a class="flink" href="/our-story">Our story</a><a class="flink" href="/our-story#coaches">Coaches</a><a class="flink" href="/our-story#testimonials">Testimonials</a><a class="flink" href="/#guide">Free how-to-play guide</a></div>
-    <div style="display:flex;flex-direction:column;gap:12px;font-size:15px"><span class="eb">Shop</span><a class="flink" href="/shop">Apparel</a><a class="flink" href="https://www.backyardchessclub.com/products">Chess supplies</a></div>
+    <div style="display:flex;flex-direction:column;gap:12px;font-size:15px"><span class="eb">Shop</span><a class="flink" href="/shop">Apparel</a><a class="flink" href="/shop#supplies">Chess supplies</a></div>
     <div style="display:flex;flex-direction:column;gap:12px;font-size:15px"><span class="eb">Families</span><a class="flink" href="#login">Log in</a><a class="flink" href="https://groupme.com/join_group/100008807/YpJSPdzp">Join GroupMe</a><a class="flink" href="https://www.instagram.com/backyardchessclub">Instagram</a><a class="flink" href="mailto:info@backyardchessclub.com">info@backyardchessclub.com</a><a class="flink" href="tel:4072234466">(407) 223-4466</a></div>
   </div>
   <div class="wrap" style="margin-top:44px;font-size:13px;color:rgba(255,255,255,0.5)">© 2026 Backyard Chess Club · Orlando, FL</div>
@@ -173,19 +236,65 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
 
 class Component extends DCLogic {
   _rv() {
-    const all = [{"name": "Confidence Tee", "cat": "tees", "price": "$35", "desc": "“Whether you think you can, or you think you can’t, you’re right.”", "img": "/assets/f9c6cb4dcb13.jpg", "url": "https://www.backyardchessclub.com/apparel/p/confidence-tee", "sold": false, "flag": "New"}, {"name": "Confidence Hoodie", "cat": "hoodies", "price": "From $50", "desc": "Included with Fall 2026 registration.", "img": "/assets/7019bfd37d5b.jpg", "url": "https://www.backyardchessclub.com/apparel/p/confidence-hoodie-included-with-fall-2026-purchase", "sold": false, "flag": "New"}, {"name": "SN8 Tee", "cat": "tees", "price": "$35", "desc": "Limited run. Comes with a free SuperNationals commemorative board.", "img": "/assets/14daf7aba586.jpg", "url": "https://www.backyardchessclub.com/apparel/p/byc-x-sn8-tee", "sold": false, "flag": ""}, {"name": "SN8 Hoodie", "cat": "hoodies", "price": "From $50", "desc": "Limited run. Comes with a free SuperNationals commemorative board.", "img": "/assets/a51fd1ad6309.jpg", "url": "https://www.backyardchessclub.com/apparel/p/byc-x-sn8-hoodie", "sold": false, "flag": ""}, {"name": "Phases Tee", "cat": "tees", "price": "$35", "desc": "“Play the opening like a book, the middle game like a magician…”", "img": "/assets/e860ae2280c2.jpg", "url": "https://www.backyardchessclub.com/apparel/p/phases-tee", "sold": false, "flag": ""}, {"name": "Phases Hoodie", "cat": "hoodies", "price": "From $50", "desc": "Youth midweight and adult heavyweight pullovers.", "img": "/assets/20fa2c2a909f.jpg", "url": "https://www.backyardchessclub.com/apparel/p/phases-hoodie", "sold": false, "flag": ""}, {"name": "Psychology Tee", "cat": "tees", "price": "$35", "desc": "“I don’t believe in psychology, I believe in good moves.”", "img": "/assets/ede5f8cc2328.jpg", "url": "https://www.backyardchessclub.com/apparel/p/psychology-tee", "sold": false, "flag": ""}, {"name": "Psychology Hoodie", "cat": "hoodies", "price": "From $50", "desc": "Back by popular demand, now with a youth option.", "img": "/assets/1cad6d6e07fb.jpg", "url": "https://www.backyardchessclub.com/apparel/p/pvqw298b0d49z7j6fjzr4naqwh9ij5", "sold": false, "flag": ""}, {"name": "The Precision Polo · Youth", "cat": "precision", "price": "$25", "desc": "Moisture-wicking, snag-resistant polo for competition days.", "img": "/assets/b4dc741a2488.jpg", "url": "https://www.backyardchessclub.com/apparel/p/crow-collection-youth-polo", "sold": true, "flag": ""}, {"name": "The Precision Jacket · Youth", "cat": "precision", "price": "$50", "desc": "Soft fleece 1/4-zip for tournaments and every day.", "img": "/assets/80b293051b01.jpg", "url": "https://www.backyardchessclub.com/apparel/p/crow-collection-14-zip-youth", "sold": false, "flag": ""}, {"name": "The Precision Polo · Women's", "cat": "precision", "price": "$35", "desc": "Smooth draped jersey, moisture-wicking.", "img": "/assets/895544280f93.jpg", "url": "https://www.backyardchessclub.com/apparel/p/crow-collection-womens-polo", "sold": false, "flag": ""}, {"name": "The Precision Jacket · Women's", "cat": "precision", "price": "$65", "desc": "Lightweight recycled-fleece mid-layer.", "img": "/assets/9c223a2a0399.jpg", "url": "https://www.backyardchessclub.com/apparel/p/crow-collection-womens-12-zip", "sold": true, "flag": ""}, {"name": "The Precision Polo · Men's", "cat": "precision", "price": "$35", "desc": "Smooth draped jersey, moisture-wicking.", "img": "/assets/104196fad158.jpg", "url": "https://www.backyardchessclub.com/apparel/p/ub2in88x120avm2scf2dycaa3ivlvi", "sold": false, "flag": ""}, {"name": "The Precision Jacket · Men's", "cat": "precision", "price": "$65", "desc": "Lightweight recycled-fleece mid-layer.", "img": "/assets/0983f064a8bd.jpg", "url": "https://www.backyardchessclub.com/apparel/p/byc-14-zip", "sold": true, "flag": ""}];
-    const cat = (this.state && this.state.cat) || 'all';
-    const tabs = [['all', 'All'], ['tees', 'Tees'], ['hoodies', 'Hoodies'], ['precision', 'Precision Collection']].map(([k, l]) => ({
+    const all = [{"id": "confidence-tee", "name": "Confidence Tee", "cat": "tees", "price": "$35", "desc": "“Whether you think you can, or you think you can’t, you’re right.”", "img": "/assets/f9c6cb4dcb13.jpg", "sold": false, "flag": "New", "sizes": [{"size": "Youth Small", "price": 35, "stock": 0}, {"size": "Youth Medium", "price": 35, "stock": 0}, {"size": "Youth Large", "price": 35, "stock": 0}, {"size": "Youth XLarge", "price": 35, "stock": 0}, {"size": "Small", "price": 35, "stock": 1}, {"size": "Medium", "price": 35, "stock": 1}, {"size": "Large", "price": 35, "stock": 1}, {"size": "XLarge", "price": 35, "stock": 2}], "one": false}, {"id": "confidence-hoodie", "name": "Confidence Hoodie", "cat": "hoodies", "price": "From $50", "desc": "Included with Fall 2026 registration.", "img": "/assets/7019bfd37d5b.jpg", "sold": false, "flag": "New", "sizes": [{"size": "Youth Small", "price": 50, "stock": null}, {"size": "Youth Medium", "price": 50, "stock": null}, {"size": "Youth Large", "price": 50, "stock": null}, {"size": "Youth XLarge", "price": 50, "stock": null}, {"size": "Small", "price": 75, "stock": null}, {"size": "Medium", "price": 75, "stock": null}, {"size": "Large", "price": 75, "stock": null}, {"size": "XLarge", "price": 75, "stock": null}], "one": false}, {"id": "sn8-tee", "name": "SN8 Tee", "cat": "tees", "price": "$35", "desc": "Limited run. Comes with a free SuperNationals commemorative board.", "img": "/assets/14daf7aba586.jpg", "sold": false, "flag": "", "sizes": [{"size": "Youth Small", "price": 35, "stock": 2}, {"size": "Youth Medium", "price": 35, "stock": 1}, {"size": "Youth Large", "price": 35, "stock": 4}, {"size": "Youth XLarge", "price": 35, "stock": 3}, {"size": "Small", "price": 35, "stock": 3}, {"size": "Medium", "price": 35, "stock": 0}, {"size": "Large", "price": 35, "stock": 2}, {"size": "XLarge", "price": 35, "stock": 1}], "one": false}, {"id": "sn8-hoodie", "name": "SN8 Hoodie", "cat": "hoodies", "price": "From $50", "desc": "Limited run. Comes with a free SuperNationals commemorative board.", "img": "/assets/a51fd1ad6309.jpg", "sold": false, "flag": "", "sizes": [{"size": "Youth Small", "price": 50, "stock": 0}, {"size": "Youth Medium", "price": 50, "stock": 1}, {"size": "Youth Large", "price": 50, "stock": 0}, {"size": "Youth XLarge", "price": 50, "stock": 0}, {"size": "Small", "price": 75, "stock": 1}, {"size": "Medium", "price": 75, "stock": 4}, {"size": "Large", "price": 75, "stock": 0}, {"size": "XLarge", "price": 75, "stock": 0}], "one": false}, {"id": "phases-tee", "name": "Phases Tee", "cat": "tees", "price": "$35", "desc": "“Play the opening like a book, the middle game like a magician…”", "img": "/assets/e860ae2280c2.jpg", "sold": false, "flag": "", "sizes": [{"size": "Youth Small", "price": 35, "stock": 2}, {"size": "Youth Medium", "price": 35, "stock": 2}, {"size": "Youth Large", "price": 35, "stock": 4}, {"size": "Youth XLarge", "price": 35, "stock": 2}, {"size": "Small", "price": 35, "stock": 3}, {"size": "Medium", "price": 35, "stock": 0}, {"size": "Large", "price": 35, "stock": 1}, {"size": "XLarge", "price": 35, "stock": 1}], "one": false}, {"id": "phases-hoodie", "name": "Phases Hoodie", "cat": "hoodies", "price": "From $50", "desc": "Youth midweight and adult heavyweight pullovers.", "img": "/assets/20fa2c2a909f.jpg", "sold": false, "flag": "", "sizes": [{"size": "Youth Small", "price": 50, "stock": 0}, {"size": "Youth Medium", "price": 50, "stock": 1}, {"size": "Youth Large", "price": 50, "stock": 3}, {"size": "Youth XLarge", "price": 50, "stock": 0}, {"size": "Adult Small", "price": 75, "stock": 0}, {"size": "Adult Medium", "price": 75, "stock": 0}, {"size": "Adult Large", "price": 75, "stock": 2}, {"size": "Adult XLarge", "price": 75, "stock": 1}], "one": false}, {"id": "psychology-tee", "name": "Psychology Tee", "cat": "tees", "price": "$35", "desc": "“I don’t believe in psychology, I believe in good moves.”", "img": "/assets/ede5f8cc2328.jpg", "sold": false, "flag": "", "sizes": [{"size": "Youth Small", "price": 35, "stock": 2}, {"size": "Youth Medium", "price": 35, "stock": 2}, {"size": "Youth Large", "price": 35, "stock": 3}, {"size": "Youth XLarge", "price": 35, "stock": 3}, {"size": "Small", "price": 35, "stock": 3}, {"size": "Medium", "price": 35, "stock": 0}, {"size": "Large", "price": 35, "stock": 1}, {"size": "XLarge", "price": 35, "stock": 1}], "one": false}, {"id": "psychology-hoodie", "name": "Psychology Hoodie", "cat": "hoodies", "price": "From $50", "desc": "Back by popular demand, now with a youth option.", "img": "/assets/1cad6d6e07fb.jpg", "sold": false, "flag": "", "sizes": [{"size": "Youth Small", "price": 50, "stock": 0}, {"size": "Youth Medium", "price": 50, "stock": 6}, {"size": "Youth Large", "price": 50, "stock": 2}, {"size": "Youth XLarge", "price": 50, "stock": 0}, {"size": "Adult Small", "price": 75, "stock": 0}, {"size": "Adult Medium", "price": 75, "stock": 0}, {"size": "Adult Large", "price": 75, "stock": 0}, {"size": "Adult XLarge", "price": 75, "stock": 0}], "one": false}, {"id": "precision-polo-youth", "name": "The Precision Polo · Youth", "cat": "precision", "price": "$25", "desc": "Moisture-wicking, snag-resistant polo for competition days.", "img": "/assets/b4dc741a2488.jpg", "sold": true, "flag": "", "sizes": [{"size": "Youth Small", "price": 25, "stock": 0}, {"size": "Youth Medium", "price": 25, "stock": 0}, {"size": "Youth Large", "price": 25, "stock": 0}, {"size": "Youth XL", "price": 25, "stock": 0}], "one": false}, {"id": "precision-jacket-youth", "name": "The Precision Jacket · Youth", "cat": "precision", "price": "$50", "desc": "Soft fleece 1/4-zip for tournaments and every day.", "img": "/assets/80b293051b01.jpg", "sold": false, "flag": "", "sizes": [{"size": "Youth Small", "price": 50, "stock": 0}, {"size": "Youth Medium", "price": 50, "stock": 1}, {"size": "Youth Large", "price": 50, "stock": 1}, {"size": "Youth XL", "price": 50, "stock": 0}], "one": false}, {"id": "precision-polo-womens", "name": "The Precision Polo · Women's", "cat": "precision", "price": "$35", "desc": "Smooth draped jersey, moisture-wicking.", "img": "/assets/895544280f93.jpg", "sold": false, "flag": "", "sizes": [{"size": "XS", "price": 35, "stock": 1}, {"size": "Small", "price": 35, "stock": 3}, {"size": "Medium", "price": 35, "stock": 1}, {"size": "Large", "price": 35, "stock": 1}, {"size": "XL", "price": 35, "stock": 0}], "one": false}, {"id": "precision-jacket-womens", "name": "The Precision Jacket · Women's", "cat": "precision", "price": "$65", "desc": "Lightweight recycled-fleece mid-layer.", "img": "/assets/9c223a2a0399.jpg", "sold": true, "flag": "", "sizes": [{"size": "Small", "price": 65, "stock": 0}, {"size": "Medium", "price": 65, "stock": 0}, {"size": "Large", "price": 65, "stock": 0}, {"size": "XL", "price": 65, "stock": 0}], "one": false}, {"id": "precision-polo-mens", "name": "The Precision Polo · Men's", "cat": "precision", "price": "$35", "desc": "Smooth draped jersey, moisture-wicking.", "img": "/assets/104196fad158.jpg", "sold": false, "flag": "", "sizes": [{"size": "Small", "price": 35, "stock": 1}, {"size": "Medium", "price": 35, "stock": 0}, {"size": "Large", "price": 35, "stock": 2}, {"size": "XL", "price": 35, "stock": 0}], "one": false}, {"id": "precision-jacket-mens", "name": "The Precision Jacket · Men's", "cat": "precision", "price": "$65", "desc": "Lightweight recycled-fleece mid-layer.", "img": "/assets/0983f064a8bd.jpg", "sold": true, "flag": "", "sizes": [{"size": "Small", "price": 65, "stock": 0}, {"size": "Medium", "price": 65, "stock": 0}, {"size": "Large", "price": 65, "stock": 0}, {"size": "XL", "price": 65, "stock": 0}], "one": false}, {"id": "owala", "name": "BYC Crow Collection Owala FreeSip", "cat": "supplies", "price": "$60", "desc": "24oz stainless steel, built for legends. Only 10 made.", "img": "/assets/0f5f240ad598.jpg", "sold": true, "flag": "", "sizes": [{"size": "One size", "price": 60, "stock": 0}], "one": true}, {"id": "lanyard-pin", "name": "BYC Crow Collection Lanyard + Pin", "cat": "supplies", "price": "$15", "desc": "Premium kids’ lanyard and pin button.", "img": "/assets/3fca36c15740.jpg", "sold": true, "flag": "", "sizes": [{"size": "One size", "price": 15, "stock": 0}], "one": true}];
+    const st = this.state || {};
+    if (!this._cartLoaded) { this._cartLoaded = 1; try { const c = JSON.parse(localStorage.getItem('byc_cart') || '[]'); if (Array.isArray(c)) { this.state = Object.assign(this.state || {}, { cart: c }); st.cart = c; } } catch (e) {} }
+    const cart = st.cart || [];
+    const save = (c) => { try { localStorage.setItem('byc_cart', JSON.stringify(c)); } catch (e) {} this.setState({ cart: c, err: '' }); };
+    const byId = Object.fromEntries(all.map((p) => [p.id, p]));
+    const money = (n) => '$' + (Math.round(n * 100) / 100).toFixed(n % 1 ? 2 : 0);
+    const stockOf = (p, size) => { const z = p.sizes.find((x) => x.size === size); return z ? z.stock : 0; };
+    const inCart = (id, size) => cart.filter((l) => l.id === id && l.size === size).reduce((s, l) => s + l.qty, 0);
+    let cat = st.cat; if (!cat) { try { cat = location.hash === '#supplies' ? 'supplies' : 'all'; } catch (e) { cat = 'all'; } }
+    const tabs = [['all', 'All'], ['tees', 'Tees'], ['hoodies', 'Hoodies'], ['precision', 'Precision Collection'], ['supplies', 'Supplies']].map(([k, l]) => ({
       label: l, on: k === cat ? 'true' : 'false',
-      pick: () => this.setState({ cat: k, flip: !(this.state && this.state.flip) }),
+      pick: () => this.setState({ cat: k, flip: !st.flip }),
       style: 'min-height:44px;padding:0 18px;font-size:15px;transition:all .35s ease;' + (k === cat ? 'background:#FFC83D;color:#0A0806;border-color:#FFC83D;box-shadow:0 0 26px rgba(255,200,61,0.45)' : '')
     }));
-    const anim = (this.state && this.state.flip) ? 'popA' : 'popB';
-    const items = all.filter((p) => cat === 'all' || p.cat === cat).map((p, i) => ({ ...p,
-      hasFlag: p.sold || !!p.flag, flagText: p.sold ? 'Sold out' : p.flag, cta: p.sold ? 'Sold out' : 'View on store →',
+    const anim = st.flip ? 'popA' : 'popB';
+    const items = all.filter((p) => cat === 'all' ? p.cat !== 'supplies' : p.cat === cat).map((p, i) => ({ ...p,
+      hasFlag: p.sold || !!p.flag, flagText: p.sold ? 'Sold out' : p.flag, cta: p.sold ? 'Sold out' : 'Choose size →',
+      open: (e) => { if (e && e.preventDefault) e.preventDefault(); if (p.sold) return; const first = p.sizes.find((z) => z.stock === null || z.stock > 0); this.setState({ modal: p.id, size: p.one ? p.sizes[0].size : (first && p.sizes.filter((z) => z.stock === null || z.stock > 0).length === 1 ? first.size : ''), qty: 1 }); },
       imgStyle: 'aspect-ratio:1/1;height:auto;object-fit:cover;' + (p.sold ? 'opacity:0.45' : ''),
-      card: 'padding:12px;display:flex;flex-direction:column;gap:14px;text-decoration:none;color:#FFFFFF;animation:' + anim + ' .7s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:' + Math.min(i * 50, 700) + 'ms' }));
-    return { tabs, items, count: items.length };
+      card: 'padding:12px;display:flex;flex-direction:column;gap:14px;text-decoration:none;color:#FFFFFF;cursor:' + (p.sold ? 'default' : 'pointer') + ';animation:' + anim + ' .7s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:' + Math.min(i * 50, 700) + 'ms' }));
+    let m = {};
+    const mp = st.modal && byId[st.modal];
+    if (mp) {
+      const size = st.size || ''; const qty = st.qty || 1;
+      const z = mp.sizes.find((x) => x.size === size);
+      const left = z ? (z.stock === null ? 99 : z.stock - inCart(mp.id, size)) : 0;
+      m = { ...mp, multi: !mp.one, qty,
+        priceNow: z ? money(z.price) : mp.price,
+        sizes: mp.sizes.map((x) => { const out = x.stock !== null && x.stock <= 0; const on = x.size === size; return { size: x.size, on: on ? 'true' : 'false', off: out, pick: () => this.setState({ size: x.size, qty: 1 }), style: 'min-height:44px;padding:0 14px;font-size:14px;' + (on ? 'background:#FFC83D;color:#0A0806;border-color:#FFC83D;' : '') + (out ? 'opacity:0.35;text-decoration:line-through;cursor:not-allowed;' : '') }; }),
+        dec: () => this.setState({ qty: Math.max(1, qty - 1) }), inc: () => this.setState({ qty: Math.min(Math.max(1, left), qty + 1) }),
+        note: !z ? 'Pick a size to continue.' : (left <= 0 ? 'No more of this size left.' : (z.stock !== null && left <= 3 ? 'Only ' + left + ' left in this size.' : 'Free pickup at your club.')),
+        cantAdd: !z || left <= 0, addStyle: 'justify-content:center;' + (!z || left <= 0 ? 'opacity:0.45;cursor:not-allowed' : ''),
+        addLabel: z ? 'Add to cart · ' + money(z.price * qty) : 'Add to cart',
+        add: () => { if (!z || left <= 0) return; const q = Math.min(qty, left); const c = cart.slice(); const ex = c.find((l) => l.id === mp.id && l.size === size); if (ex) ex.qty += q; else c.push({ id: mp.id, size, qty: q }); save(c); this.setState({ modal: '', cartOpen: true }); } };
+    }
+    const lines = cart.filter((l) => byId[l.id]).map((l, idx) => { const p = byId[l.id]; const z = p.sizes.find((x) => x.size === l.size) || { price: 0, stock: 0 }; const max = z.stock === null ? 99 : z.stock;
+      return { name: p.name, size: p.one ? '' : l.size, img: p.img, qty: l.qty, total: money(z.price * l.qty),
+        dec: () => { const c = cart.slice(); if (c[idx].qty > 1) c[idx] = { ...c[idx], qty: c[idx].qty - 1 }; else c.splice(idx, 1); save(c); },
+        inc: () => { const c = cart.slice(); if (c[idx].qty < max) c[idx] = { ...c[idx], qty: c[idx].qty + 1 }; save(c); },
+        remove: () => { const c = cart.slice(); c.splice(idx, 1); save(c); }, _sub: z.price * l.qty }; });
+    const sub = lines.reduce((s, l) => s + l._sub, 0);
+    const count = lines.reduce((s, l) => s + l.qty, 0);
+    const checkout = async () => {
+      if (!cart.length || st.busy) return;
+      this.setState({ busy: true, err: '' });
+      try {
+        const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'shop', items: cart }) });
+        const d = await r.json().catch(() => ({}));
+        if (r.ok && d.url) { window.location.href = d.url; return; }
+        this.setState({ busy: false, err: d.error || 'Checkout is unavailable right now. Please try again.' });
+      } catch (e) { this.setState({ busy: false, err: 'Checkout is unavailable right now. Please try again.' }); }
+    };
+    return { tabs, items, count: items.length, modal: !!mp, m,
+      closeModal: () => this.setState({ modal: '' }),
+      showSupplies: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ cat: 'supplies', flip: !st.flip }); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (x) {} },
+      hasCart: count > 0 && !st.cartOpen, cartCount: count, cartTotal: money(sub), cartOpen: !!st.cartOpen, cartEmpty: !lines.length, lines,
+      openCart: () => this.setState({ cartOpen: true }), closeCart: () => this.setState({ cartOpen: false }),
+      err: st.err || '', busy: !!st.busy, checkout, checkoutLabel: st.busy ? 'Opening secure checkout…' : 'Checkout · ' + money(sub) };
   }
   renderVals() {
     const o = this._rv() || {};

@@ -37,6 +37,28 @@ p.hl{text-align:justify;text-wrap:pretty;hyphens:manual}
 .orb{position:absolute;border-radius:50%;pointer-events:none;filter:blur(90px);background:rgba(255,186,40,0.2)}
 .lines{position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(255,255,255,0.028) 0 1px,transparent 1px 180px)}
 .pic{overflow:hidden;border-radius:14px}
+.ovl{position:fixed;inset:0;background:rgba(4,3,6,0.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:80;animation:fadeIn .25s ease}
+.sheet{box-sizing:border-box;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(920px,calc(100vw - 32px));max-height:calc(100vh - 40px);overflow:auto;z-index:81;background:#0E0C12;border:1px solid rgba(255,200,61,0.35);border-radius:24px;padding:24px;box-shadow:0 30px 120px -20px rgba(0,0,0,0.8),0 0 80px -30px rgba(255,200,61,0.4);animation:sheetIn .35s cubic-bezier(.2,.8,.2,1)}
+.sheet-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.xbtn{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.06);color:#FFF;font-size:22px;line-height:1;cursor:pointer;z-index:2}
+.szbtn,.qbtn{border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.04);color:#FFF;border-radius:999px;font-family:inherit;font-weight:700;cursor:pointer;transition:all .2s ease}
+.szbtn:hover:not([disabled]){border-color:#FFC83D}
+.qbtn{width:40px;height:40px;font-size:20px;display:inline-flex;align-items:center;justify-content:center}.qbtn.sm{width:30px;height:30px;font-size:16px}
+.lnk{background:none;border:0;color:rgba(255,255,255,0.55);font-family:inherit;font-size:13px;text-decoration:underline;cursor:pointer;margin-left:6px}
+.cartfab{position:fixed;right:20px;bottom:20px;z-index:70;display:flex;align-items:center;gap:10px;padding:14px 22px;border-radius:999px;border:0;background:#FFC83D;color:#0A0806;font-family:inherit;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 10px 40px -8px rgba(255,200,61,0.7);animation:sheetIn .35s ease}
+.cartdot{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:#0A0806;color:#FFC83D;font-size:13px}
+.drawer{box-sizing:border-box;position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);z-index:81;background:#0E0C12;border-left:1px solid rgba(255,200,61,0.3);padding:24px;display:flex;flex-direction:column;gap:16px;animation:drawerIn .35s cubic-bezier(.2,.8,.2,1)}
+.fld2{width:100%;min-height:48px;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.18);background:rgba(255,255,255,0.04);color:#FFF;font-family:inherit;font-size:16px;box-sizing:border-box}
+.fld2:focus{outline:none;border-color:#FFC83D;box-shadow:0 0 0 3px rgba(255,200,61,0.18)}
+select.fld2 option{background:#0E0C12;color:#FFF}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.03);color:#FFF;font-family:inherit;font-size:15px;text-align:left;cursor:pointer;transition:all .2s ease}
+.opt[aria-pressed="true"]{border-color:#FFC83D;background:rgba(255,200,61,0.1);box-shadow:0 0 24px -6px rgba(255,200,61,0.45)}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes sheetIn{from{opacity:0;transform:translate(-50%,-46%) scale(.97)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes drawerIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.cartfab{animation:none}
+@media (max-width:900px){.regwrap{grid-template-columns:1fr!important}.regwrap>.gc{position:static!important}}
+@media (max-width:760px){.g2{grid-template-columns:1fr!important}.sheet-grid{grid-template-columns:1fr;gap:18px}.sheet{padding:18px;top:auto;bottom:0;left:0;right:0;transform:none;width:100%;max-height:92vh;border-radius:24px 24px 0 0;animation:none}.cartfab{right:12px;bottom:12px;left:12px;justify-content:center}}
 .prize-bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(7,6,10,0.25),rgba(7,6,10,0.72));opacity:0;transition:opacity .45s ease;pointer-events:none}
 .prize{position:absolute;left:50%;top:50%;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:'Urbanist',sans-serif;font-weight:800;font-size:clamp(34px,3.4vw,52px);line-height:1;color:#FFC83D;letter-spacing:-0.01em;text-shadow:0 0 28px rgba(255,200,61,0.85),0 0 60px rgba(255,200,61,0.45),0 3px 0 rgba(0,0,0,0.35);white-space:nowrap;opacity:0;transform:translate(-50%,-10%) scale(.6);filter:blur(4px);transition:opacity .45s ease,transform .6s cubic-bezier(.2,1.4,.3,1),filter .45s ease;pointer-events:none}
 .prize-eb{font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;font-weight:800;letter-spacing:0.2em;text-transform:uppercase;color:#FFFFFF;text-shadow:none;opacity:.9}
@@ -156,7 +178,7 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
     </div>
     <div style="display:flex;flex-direction:column;gap:12px;font-size:15px"><span class="eb">Play</span><a class="flink" href="/clubs">Find a club</a><a class="flink" href="/register">Register</a><a class="flink" href="/camps">Summer camp</a><a class="flink" href="/clubs#schedule">Schedule</a><a class="flink" href="/faq">FAQ</a></div>
     <div style="display:flex;flex-direction:column;gap:12px;font-size:15px"><span class="eb">Club</span><a class="flink" href="/results">Results</a><a class="flink" href="/kids-zone">Kids Zone</a><a class="flink" href="/our-story">Our story</a><a class="flink" href="/our-story#coaches">Coaches</a><a class="flink" href="/our-story#testimonials">Testimonials</a><a class="flink" href="/#guide">Free how-to-play guide</a></div>
-    <div style="display:flex;flex-direction:column;gap:12px;font-size:15px"><span class="eb">Shop</span><a class="flink" href="/shop">Apparel</a><a class="flink" href="https://www.backyardchessclub.com/products">Chess supplies</a></div>
+    <div style="display:flex;flex-direction:column;gap:12px;font-size:15px"><span class="eb">Shop</span><a class="flink" href="/shop">Apparel</a><a class="flink" href="/shop#supplies">Chess supplies</a></div>
     <div style="display:flex;flex-direction:column;gap:12px;font-size:15px"><span class="eb">Families</span><a class="flink" href="#login">Log in</a><a class="flink" href="https://groupme.com/join_group/100008807/YpJSPdzp">Join GroupMe</a><a class="flink" href="https://www.instagram.com/backyardchessclub">Instagram</a><a class="flink" href="mailto:info@backyardchessclub.com">info@backyardchessclub.com</a><a class="flink" href="tel:4072234466">(407) 223-4466</a></div>
   </div>
   <div class="wrap" style="margin-top:44px;font-size:13px;color:rgba(255,255,255,0.5)">© 2026 Backyard Chess Club · Orlando, FL</div>
