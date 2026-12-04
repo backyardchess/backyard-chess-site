@@ -78,36 +78,52 @@ module.exports = async (req, res) => {
   } else if (body.type === 'session') {
     const s = CAT.session;
     const DAYS = { Monday: ['Dec 7', 'Dec 14', 'Jan 4', 'Jan 11'], Tuesday: ['Dec 8', 'Dec 15', 'Jan 5', 'Jan 12'], Thursday: ['Dec 10', 'Dec 17', 'Jan 7', 'Jan 14'], Sunday: ['Dec 13', 'Dec 20', 'Jan 10', 'Jan 17'] };
-    const student = clean(body.student, 80), grade = clean(body.grade, 10), club = clean(body.club, 60), parent = clean(body.parent, 80);
-    if (student.length < 3 || !GRADES.includes(grade) || !CLUBS.includes(club) || parent.length < 2) return bad(res, 'Please fill in every required field.');
-    const classDates = DAYS[club.split(' · ')[1]] || [];
-    const missedDates = [...new Set((Array.isArray(body.missedDates) ? body.missedDates : []).map((d) => clean(d, 10)))].filter((d) => classDates.includes(d));
-    if (missedDates.length > 3) return bad(res, 'You can miss up to 3 classes.');
-    const missed = missedDates.length;
+    const parent = clean(body.parent, 80);
+    const kids = Array.isArray(body.kids) ? body.kids : [];
+    if (!kids.length || kids.length > 6) return bad(res, 'Please add between 1 and 6 students.');
+    if (parent.length < 2) return bad(res, 'Please fill in every required field.');
     const early = Date.now() < Date.parse(s.early_until_utc);
     const base = early ? s.price_early : s.price;
-    const total = base - missed * s.per_missed;
-    line(0, s.name, `${student} · ${grade} · ${club}${missed ? ` · missing ${missedDates.join(', ')} (−$${missed * s.per_missed})` : ''}${early ? ' · early bird' : ''}`, total * 100, 1);
+    const names = [];
+    for (let n = 0; n < kids.length; n++) {
+      const k = kids[n];
+      const student = clean(k.student, 80), grade = clean(k.grade, 10), club = clean(k.club, 60);
+      if (student.length < 3 || !GRADES.includes(grade) || !CLUBS.includes(club)) return bad(res, 'Please fill in every required field.');
+      const classDates = DAYS[club.split(' · ')[1]] || [];
+      const missedDates = [...new Set((Array.isArray(k.missedDates) ? k.missedDates : []).map((d) => clean(d, 10)))].filter((d) => classDates.includes(d));
+      if (missedDates.length > 3) return bad(res, 'Each student can miss up to 3 classes.');
+      const missed = missedDates.length;
+      line(n, s.name, `${student} · ${grade} · ${club}${missed ? ` · missing ${missedDates.join(', ')} (−$${missed * s.per_missed})` : ''}${early ? ' · early bird' : ''}`, (base - missed * s.per_missed) * 100, 1);
+      meta(`student_${n + 1}`, `${student} | ${grade} | ${club} | missing: ${missedDates.join(', ') || 'none'} | lichess: ${clean(k.lichess, 40) || '-'}`);
+      names.push(student);
+    }
     params.cancel_url = `${origin}/register/winter`;
-    params.payment_intent_data.description = `${s.name}: ${student}`;
-    meta('kind', 'session'); meta('student', student); meta('grade', grade); meta('club', club); meta('parent', parent);
-    meta('missed_classes', String(missed)); meta('missed_dates', missedDates.join(', ') || 'none'); meta('lichess', body.lichess); meta('pricing', early ? 'early bird' : 'regular');
+    params.payment_intent_data.description = `${s.name}: ${names.join(', ')}`;
+    meta('kind', 'session'); meta('parent', parent); meta('students', String(kids.length)); meta('pricing', early ? 'early bird' : 'regular');
   } else if (body.type === 'camp') {
-    const week = body.week === 'july' ? 'july' : body.week === 'june' ? 'june' : '';
-    const care = CARE[body.care] ? body.care : '';
-    const lunch = body.lunch === true;
-    const c = CAT.camps[week];
-    const student = clean(body.student, 80), grade = clean(body.grade, 10), parent = clean(body.parent, 80);
-    if (!c || !care) return bad(res, 'Please choose a camp week and schedule.');
-    if (student.length < 3 || !GRADES.includes(grade) || parent.length < 2) return bad(res, 'Please fill in every required field.');
-    let i = 0;
-    line(i++, c.name, `${student} · ${grade} · ${c.dates}`, c.base * 100, 1);
-    if (CARE[care][1]) line(i++, 'Camp · ' + CARE[care][0], c.dates, CARE[care][1] * 100, 1);
-    if (lunch) line(i++, 'Camp · Lunch all week', c.dates, c.lunch * 100, 1);
-    params.cancel_url = `${origin}/register/camp#${week}`;
-    params.payment_intent_data.description = `${c.name}: ${student}`;
-    meta('kind', 'camp'); meta('week', c.dates); meta('student', student); meta('grade', grade); meta('parent', parent);
-    meta('schedule', CARE[care][0]); meta('lunch', lunch ? 'yes' : 'no'); meta('notes', body.notes);
+    const parent = clean(body.parent, 80);
+    const kids = Array.isArray(body.kids) ? body.kids : [];
+    if (!kids.length || kids.length > 6) return bad(res, 'Please add between 1 and 6 campers.');
+    if (parent.length < 2) return bad(res, 'Please fill in every required field.');
+    let i = 0; const names = [];
+    for (let n = 0; n < kids.length; n++) {
+      const k = kids[n];
+      const week = k.week === 'july' ? 'july' : k.week === 'june' ? 'june' : '';
+      const care = CARE[k.care] ? k.care : '';
+      const lunch = k.lunch === true;
+      const c = CAT.camps[week];
+      const student = clean(k.student, 80), grade = clean(k.grade, 10);
+      if (!c || !care) return bad(res, 'Please choose a camp week and schedule.');
+      if (student.length < 3 || !GRADES.includes(grade)) return bad(res, 'Please fill in every required field.');
+      line(i++, c.name, `${student} · ${grade} · ${c.dates}`, c.base * 100, 1);
+      if (CARE[care][1]) line(i++, 'Camp · ' + CARE[care][0], `${student} · ${c.dates}`, CARE[care][1] * 100, 1);
+      if (lunch) line(i++, 'Camp · Lunch all week', `${student} · ${c.dates}`, c.lunch * 100, 1);
+      meta(`camper_${n + 1}`, `${student} | ${grade} | ${c.dates} | ${CARE[care][0]} | lunch: ${lunch ? 'yes' : 'no'}`);
+      names.push(student);
+    }
+    params.cancel_url = `${origin}/register/camp`;
+    params.payment_intent_data.description = `BYC Summer Camp 2027: ${names.join(', ')}`;
+    meta('kind', 'camp'); meta('parent', parent); meta('campers', String(kids.length)); meta('notes', body.notes);
   } else {
     return bad(res, 'Unknown checkout type.');
   }

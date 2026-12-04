@@ -58,7 +58,7 @@ for g, route in ROUTES.items():
 <script>
 {fix_links(script)}
 DCLite.mount(document.getElementById('dc-root'), document.getElementById('dc-tpl'), Component);
-if (location.hash) setTimeout(() => {{ const el = document.querySelector(location.hash); if (el) el.scrollIntoView(); }}, 300);
+if (/^#[A-Za-z][\\w-]*$/.test(location.hash)) setTimeout(() => {{ const el = document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView(); }}, 300);
 </script>
 </body>
 </html>

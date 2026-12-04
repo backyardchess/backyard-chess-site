@@ -57,6 +57,12 @@ select.fld2 option{background:#0E0C12;color:#FFF}
 @keyframes sheetIn{from{opacity:0;transform:translate(-50%,-46%) scale(.97)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 @keyframes drawerIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
 .cartfab{animation:none}
+.kidcard{padding:20px;border-radius:16px;border:1px solid rgba(255,200,61,0.28);background:rgba(255,200,61,0.03)}
+.addkid{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;border-radius:14px;border:1.5px dashed rgba(255,200,61,0.55);background:rgba(255,200,61,0.05);color:#FFC83D;font-family:inherit;font-size:16px;font-weight:800;cursor:pointer;transition:all .2s ease}
+.addkid:hover{background:rgba(255,200,61,0.12);border-style:solid}
+.addkid-plus{width:26px;height:26px;border-radius:50%;background:#FFC83D;color:#0A0806;display:inline-flex;align-items:center;justify-content:center;font-size:18px;line-height:1}
+.daychip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.04);color:#FFF;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s ease}
+.daychip[aria-pressed="true"]{background:#FFC83D;color:#0A0806;border-color:#FFC83D}
 @media (min-width:761px) and (max-width:1199px){
 .top .wrap{display:grid!important;grid-template-columns:auto 1fr;align-items:center;row-gap:6px!important}
 .top .wrap>div:last-child{justify-self:end}
@@ -191,9 +197,10 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
       <div style="display:flex;flex-direction:column;gap:8px;max-width:600px">
         <span class="eb">Your club</span>
         <strong class="h" style="font-size:34px">{{picked}}</strong>
-        <span class="hl" style="font-size:16px;line-height:1.6"><strong style="color:#FFFFFF">{{pickedWhen}}</strong><br>Clubs meet at a host family's home, with a quiet space to learn and a backyard for breaks. We share the address when you join.</span>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin:4px 0"><sc-for list="{{days}}" as="d"><button class="daychip" onClick="{{d.pick}}" aria-pressed="{{d.on}}">{{d.label}}</button></sc-for></div>
+        <span class="hl" style="font-size:16px;line-height:1.6">Clubs meet at a host family's home, with a quiet space to learn and a backyard for breaks. We share the address when you join.</span>
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:12px"><a class="btn2" href="/free-lesson">Try a free lesson</a><a class="btn" href="/register">Register →</a></div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px"><a class="btn2" href="/free-lesson">Try a free lesson</a><a class="btn" href="{{regHref}}">{{regLabel}}</a></div>
     </div>
     <p class="hl" style="margin:0;font-size:15px;line-height:1.6">We place kids in a club day by age, skill level, availability and friend groups. Want a club near your school? <a class="arrow" href="/free-lesson">Request one →</a></p>
   </div>
@@ -291,7 +298,7 @@ class Component extends DCLogic {
     const when = Object.fromEntries(Object.entries(rowsOf).map(([k, v]) => [k, v.map((r) => r.join(' ')).join(' · ')]));
     const clubs = ['Baldwin Park', 'Audubon Park', 'Dr. Phillips'].map((n) => ({
       name: n, when: when[n], rows: rowsOf[n].map(([d, t]) => ({ d, t })), on: n === picked ? 'true' : 'false',
-      pick: () => this.setState({ picked: n }),
+      pick: () => this.setState({ picked: n, day: 0 }),
       style: 'min-height:132px;padding:22px;display:flex;flex-direction:column;gap:8px;justify-content:center;text-align:left;color:#FFFFFF;cursor:pointer;font-family:inherit;' +
         (n === picked ? 'border-color:#FFC83D;box-shadow:0 0 40px -6px rgba(255,200,61,0.55),inset 0 0 0 1px rgba(255,200,61,0.3);background:linear-gradient(180deg,rgba(255,200,61,0.12),rgba(255,200,61,0.03))' : '')
     }));
@@ -304,7 +311,12 @@ class Component extends DCLogic {
     ].map((s) => ({ ...s, tag: s.now ? 'Open now' : s.done ? 'Complete' : 'Upcoming',
       pillStyle: s.now ? 'background:#FFC83D;color:#0A0806;border-color:#FFC83D' : s.done ? 'color:rgba(255,255,255,0.5);border-color:rgba(255,255,255,0.18);background:transparent' : 'opacity:0.85',
       box: 'padding:20px 24px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;' + (s.now ? 'border-color:rgba(255,200,61,0.6);box-shadow:0 0 40px -10px rgba(255,200,61,0.45)' : '') }));
-    return { clubs, picked, pickedWhen: when[picked], sessions };
+    const dayName = { Mondays: 'Monday', Tuesdays: 'Tuesday', Thursdays: 'Thursday', Sundays: 'Sunday' };
+    const pDays = rowsOf[picked];
+    const dayIdx = Math.min((this.state && this.state.day) || 0, pDays.length - 1);
+    const days = pDays.map(([d, t], i) => ({ label: d + ' · ' + t.replace(' to ', '–'), on: i === dayIdx ? 'true' : 'false', pick: () => this.setState({ day: i }) }));
+    const clubVal = picked + ' · ' + dayName[pDays[dayIdx][0]];
+    return { clubs, picked, pickedWhen: when[picked], sessions, days, regHref: '/register/winter#club=' + encodeURIComponent(clubVal), regLabel: 'Register for ' + dayName[pDays[dayIdx][0]] + ' →' };
   }
   renderVals() {
     const o = this._rv() || {};
@@ -323,7 +335,7 @@ class Component extends DCLogic {
 }
 
 DCLite.mount(document.getElementById('dc-root'), document.getElementById('dc-tpl'), Component);
-if (location.hash) setTimeout(() => { const el = document.querySelector(location.hash); if (el) el.scrollIntoView(); }, 300);
+if (/^#[A-Za-z][\w-]*$/.test(location.hash)) setTimeout(() => { const el = document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView(); }, 300);
 </script>
 </body>
 </html>

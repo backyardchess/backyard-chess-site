@@ -57,6 +57,12 @@ select.fld2 option{background:#0E0C12;color:#FFF}
 @keyframes sheetIn{from{opacity:0;transform:translate(-50%,-46%) scale(.97)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 @keyframes drawerIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
 .cartfab{animation:none}
+.kidcard{padding:20px;border-radius:16px;border:1px solid rgba(255,200,61,0.28);background:rgba(255,200,61,0.03)}
+.addkid{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;border-radius:14px;border:1.5px dashed rgba(255,200,61,0.55);background:rgba(255,200,61,0.05);color:#FFC83D;font-family:inherit;font-size:16px;font-weight:800;cursor:pointer;transition:all .2s ease}
+.addkid:hover{background:rgba(255,200,61,0.12);border-style:solid}
+.addkid-plus{width:26px;height:26px;border-radius:50%;background:#FFC83D;color:#0A0806;display:inline-flex;align-items:center;justify-content:center;font-size:18px;line-height:1}
+.daychip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.04);color:#FFF;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s ease}
+.daychip[aria-pressed="true"]{background:#FFC83D;color:#0A0806;border-color:#FFC83D}
 @media (min-width:761px) and (max-width:1199px){
 .top .wrap{display:grid!important;grid-template-columns:auto 1fr;align-items:center;row-gap:6px!important}
 .top .wrap>div:last-child{justify-self:end}
@@ -175,7 +181,7 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
     <p class="hl" style="margin:0;font-size:19px;line-height:1.6;max-width:620px">9:00 AM – 4:00 PM · Ages K–8 · Half day Friday.</p>
     
   </div>
-</section><section style="position:relative;padding:0 0 100px"><div class="wrap regwrap" style="display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:start"><div class="gc" style="padding:28px;display:flex;flex-direction:column;gap:18px"><span class="eb">Camp week</span><div class="g2" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><sc-for list="{{weeks}}" as="o"><button class="opt" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="flex-direction:column;align-items:flex-start;gap:4px"><strong style="font-size:18px">{{o.label}}</strong><span class="hl" style="font-size:13px">{{o.sub}}</span></button></sc-for></div><span class="eb" style="margin-top:6px">Schedule</span><div class="g2" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><sc-for list="{{cares}}" as="o"><button class="opt" onClick="{{o.pick}}" aria-pressed="{{o.on}}"><span>{{o.label}}</span><span class="hl" style="font-size:13px;white-space:nowrap">{{o.sub}}</span></button></sc-for></div><span class="eb" style="margin-top:6px">Lunch</span><div class="g2" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><sc-for list="{{lunches}}" as="o"><button class="opt" onClick="{{o.pick}}" aria-pressed="{{o.on}}"><span>{{o.label}}</span><span class="hl" style="font-size:13px;white-space:nowrap">{{o.sub}}</span></button></sc-for></div><span class="eb" style="margin-top:6px">Camper</span><div class="g2" style="display:grid;grid-template-columns:1fr 1fr;gap:14px"><label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:700">Camper first name<input class="fld2" type="text" autocomplete="off" onInput="{{setFirst}}" placeholder="First name"></label><label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:700">Camper last name<input class="fld2" type="text" autocomplete="off" onInput="{{setLast}}" placeholder="Last name"></label></div><div class="g2" style="display:grid;grid-template-columns:1fr 1fr;gap:14px"><label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:700">Grade<select class="fld2" onChange="{{setGrade}}"><option value="">Select grade</option><option>K</option><option>1st</option><option>2nd</option><option>3rd</option><option>4th</option><option>5th</option><option>6th</option><option>7th</option><option>8th</option><option>9th</option><option>10th</option><option>11th</option><option>12th</option></select></label><label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:700">Parent name<input class="fld2" type="text" autocomplete="name" onInput="{{setParent}}" placeholder="Your full name"></label></div><label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:700">Anything we should know? (optional)<textarea class="fld2" rows="3" onInput="{{setNotes}}" placeholder="Allergies, medications, swim level, friends at camp"></textarea></label></div><div class="gc" style="padding:28px;display:flex;flex-direction:column;gap:14px;position:sticky;top:96px"><span class="eb">Summary</span>
+</section><section style="position:relative;padding:0 0 100px"><div class="wrap regwrap" style="display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:start"><div class="gc" style="padding:28px;display:flex;flex-direction:column;gap:18px"><sc-if value="{{single}}"><span class="eb">Camper</span></sc-if><sc-for list="{{kids}}" as="k"><div class="{{k.cls}}" style="display:flex;flex-direction:column;gap:16px"><sc-if value="{{multi}}"><div style="display:flex;justify-content:space-between;align-items:center"><span class="eb">{{k.title}}</span><sc-if value="{{k.canRemove}}"><button class="lnk" onClick="{{k.remove}}">Remove</button></sc-if></div></sc-if><div class="g2" style="display:grid;grid-template-columns:1fr 1fr;gap:14px"><label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:700">Camper first name<input class="fld2" type="text" autocomplete="off" ref="{{k.ref_first}}" onInput="{{k.set_first}}" placeholder="First name"></label><label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:700">Camper last name<input class="fld2" type="text" autocomplete="off" ref="{{k.ref_last}}" onInput="{{k.set_last}}" placeholder="Last name"></label></div><label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:700">Grade<select class="fld2" ref="{{k.ref_grade}}" onChange="{{k.set_grade}}"><option value="">Select grade</option><option>K</option><option>1st</option><option>2nd</option><option>3rd</option><option>4th</option><option>5th</option><option>6th</option><option>7th</option><option>8th</option><option>9th</option><option>10th</option><option>11th</option><option>12th</option></select></label><span class="eb" style="margin-top:4px">Camp week</span><div class="g2" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><sc-for list="{{k.weeks}}" as="o"><button class="opt" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="flex-direction:column;align-items:flex-start;gap:4px"><strong style="font-size:18px">{{o.label}}</strong><span class="hl" style="font-size:13px">{{o.sub}}</span></button></sc-for></div><span class="eb" style="margin-top:4px">Schedule</span><div class="g2" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><sc-for list="{{k.cares}}" as="o"><button class="opt" onClick="{{o.pick}}" aria-pressed="{{o.on}}"><span>{{o.label}}</span><span class="hl" style="font-size:13px;white-space:nowrap">{{o.sub}}</span></button></sc-for></div><span class="eb" style="margin-top:4px">Lunch</span><div class="g2" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><sc-for list="{{k.lunches}}" as="o"><button class="opt" onClick="{{o.pick}}" aria-pressed="{{o.on}}"><span>{{o.label}}</span><span class="hl" style="font-size:13px;white-space:nowrap">{{o.sub}}</span></button></sc-for></div></div></sc-for><button class="addkid" onClick="{{addKid}}"><span class="addkid-plus" aria-hidden="true">+</span><span>{{addLabel}}</span></button><span class="eb" style="margin-top:6px">Parent</span><label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:700">Parent name<input class="fld2" type="text" autocomplete="name" ref="{{refParent}}" onInput="{{setParent}}" placeholder="Your full name"></label><label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:700">Allergies or notes (optional)<textarea class="fld2" rows="3" ref="{{refNotes}}" onInput="{{setNotes}}" placeholder="Allergies, medications, swim level, friends at camp"></textarea></label></div><div class="gc" style="padding:28px;display:flex;flex-direction:column;gap:14px;position:sticky;top:96px"><span class="eb">Summary</span>
       <sc-for list="{{lines}}" as="l"><div style="display:flex;justify-content:space-between;gap:12px"><span class="hl" style="font-size:15px">{{l.k}}</span><span style="font-weight:700;white-space:nowrap">{{l.v}}</span></div></sc-for>
       <div style="display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid rgba(255,255,255,0.1);padding-top:14px"><span style="font-weight:700">Total</span><span class="num" style="font-size:40px">{{total}}</span></div><span class="hl" style="font-size:13px">2304 Caribbean Ct, Orlando. Friday pick-up at 12:00 PM.</span><sc-if value="{{err}}"><span style="font-size:14px;color:#FF8A8A">{{err}}</span></sc-if>
       <button class="btn" onClick="{{pay}}" disabled="{{busy}}" style="justify-content:center;min-height:56px;font-size:17px">{{payLabel}}</button>
@@ -201,37 +207,58 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
 
 class Component extends DCLogic {
   _rv() {
+    let wk0 = 'june'; try { if (/july/i.test(location.hash)) wk0 = 'july'; } catch (e) {}
+    const blank = () => ({ first: '', last: '', grade: '', week: wk0, care: 'regular', lunch: false });
+    const copyFrom = (n, prev) => { n.week = prev.week; n.care = prev.care; n.lunch = prev.lunch; };
     const st = this.state || {};
-    this.f = this.f || {};
-    const f = this.f;
-    const set = (k) => (e) => { f[k] = e && e.target ? e.target.value : ''; if (st.err) this.setState({ err: '' }); };
     const money = (n) => '$' + n;
-    let week = st.week;
-    if (!week) { try { week = /july/i.test(location.hash) ? 'july' : 'june'; } catch (e) { week = 'june'; } }
-    const care = st.care || 'regular'; const lunch = !!st.lunch;
-    const CARE = { regular: ['Regular 9:00 – 4:00', 0], early: ['Early drop-off 8:30', 35], late: ['Late pick-up 4:30', 35], extended: ['Extended 8:30 – 4:30', 60] };
-    const weeks = [['june', 'June 7 – 11'], ['july', 'July 26 – 30']].map(([k, l]) => ({ label: l, sub: '2027 · $600', on: k === week ? 'true' : 'false', pick: () => this.setState({ week: k }) }));
-    const cares = Object.entries(CARE).map(([k, v]) => ({ label: v[0], sub: v[1] ? '+' + money(v[1]) : 'Included', on: k === care ? 'true' : 'false', pick: () => this.setState({ care: k }) }));
-    const lunches = [[false, 'No lunch', 'Pack lunch'], [true, 'Add lunch', '+$50']].map(([k, l, p]) => ({ label: l, sub: p, on: k === lunch ? 'true' : 'false', pick: () => this.setState({ lunch: k }) }));
-    const total = 600 + CARE[care][1] + (lunch ? 50 : 0);
-    const lines = [{ k: 'Camp · ' + (week === 'june' ? 'June 7 – 11' : 'July 26 – 30'), v: money(600) }].concat(CARE[care][1] ? [{ k: CARE[care][0], v: '+' + money(CARE[care][1]) }] : []).concat(lunch ? [{ k: 'Lunch all week', v: '+' + money(50) }] : []);
-    const req = ['first', 'last', 'grade', 'parent'];
-    const labels = { first: 'camper first name', last: 'camper last name', grade: 'grade', parent: 'parent name' };
-    const payload = () => ({ type: 'camp', week, care, lunch, student: (f.first || '').trim() + ' ' + (f.last || '').trim(), grade: f.grade, parent: f.parent, notes: f.notes || '' });
-    const pay = async () => {
-      const miss = req.filter((k) => !String(f[k] || '').trim());
-      if (miss.length) { this.setState({ err: 'Please fill in: ' + miss.map((k) => labels[k]).join(', ') + '.' }); return; }
+    if (!this.K) this.K = [blank()];
+    const K = this.K;
+    const redraw = () => this.setState({ v: (st.v || 0) + 1, err: '' });
+    const bindText = (kid, key) => ({
+      ['ref_' + key]: (el) => { if (el && document.activeElement !== el && el.value !== (kid[key] || '')) el.value = kid[key] || ''; },
+      ['set_' + key]: (e) => { kid[key] = e && e.target ? e.target.value : ''; if (st.err) this.setState({ err: '' }); } });
+    const bindSel = (kid, key, after) => ({
+      ['ref_' + key]: (el) => { if (el && el.value !== (kid[key] || '')) el.value = kid[key] || ''; },
+      ['set_' + key]: (e) => { kid[key] = e && e.target ? e.target.value : ''; if (after) after(kid); redraw(); } });
+    const multi = K.length > 1;
+    const addKid = () => { if (K.length >= 6) return; const n = blank(); copyFrom(n, K[K.length - 1]); K.push(n); redraw(); };
+    const removeKid = (i) => { K.splice(i, 1); redraw(); };
+    let parent = this.parent || '';
+    const setParent = (e) => { this.parent = e && e.target ? e.target.value : ''; if (st.err) this.setState({ err: '' }); };
+    const refParent = (el) => { if (el && document.activeElement !== el && el.value !== (this.parent || '')) el.value = this.parent || ''; };
+    const send = async (payload) => {
       if (st.busy) return;
       this.setState({ busy: true, err: '' });
       try {
-        const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload()) });
+        const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
         const d = await r.json().catch(() => ({}));
         if (r.ok && d.url) { window.location.href = d.url; return; }
         this.setState({ busy: false, err: d.error || 'Checkout is unavailable right now. Please try again.' });
       } catch (e) { this.setState({ busy: false, err: 'Checkout is unavailable right now. Please try again.' }); }
     };
-    return { weeks, cares, lunches, lines, total: money(total),
-      setFirst: set('first'), setLast: set('last'), setGrade: set('grade'), setParent: set('parent'), setNotes: set('notes'),
+    const setNotes = (e) => { this.notes = e && e.target ? e.target.value : ''; };
+    const refNotes = (el) => { if (el && document.activeElement !== el && el.value !== (this.notes || '')) el.value = this.notes || ''; };
+    const CARE = { regular: ['Regular 9:00 – 4:00', 0], early: ['Early drop-off 8:30', 35], late: ['Late pick-up 4:30', 35], extended: ['Extended 8:30 – 4:30', 60] };
+    const WK = { june: 'June 7 – 11', july: 'July 26 – 30' };
+    const kids = K.map((kid, i) => ({ title: 'Camper ' + (i + 1), canRemove: i > 0, remove: () => removeKid(i), cls: multi ? 'kidcard' : '',
+      weeks: Object.entries(WK).map(([key, l]) => ({ label: l, sub: '2027 · $600', on: key === kid.week ? 'true' : 'false', pick: () => { kid.week = key; redraw(); } })),
+      cares: Object.entries(CARE).map(([key, v]) => ({ label: v[0], sub: v[1] ? '+' + money(v[1]) : 'Included', on: key === kid.care ? 'true' : 'false', pick: () => { kid.care = key; redraw(); } })),
+      lunches: [[false, 'No lunch', 'Pack lunch'], [true, 'Add lunch', '+$50']].map(([v, l, p]) => ({ label: l, sub: p, on: v === kid.lunch ? 'true' : 'false', pick: () => { kid.lunch = v; redraw(); } })),
+      ...bindText(kid, 'first'), ...bindText(kid, 'last'), ...bindSel(kid, 'grade') }));
+    const lines = []; let total = 0;
+    K.forEach((kid, i) => { const nm = (kid.first || '').trim() || 'Camper ' + (i + 1);
+      lines.push({ k: (multi ? nm + ' · ' : 'Camp · ') + WK[kid.week], v: money(600) }); total += 600;
+      if (CARE[kid.care][1]) { lines.push({ k: (multi ? nm + ' · ' : '') + CARE[kid.care][0], v: '+' + money(CARE[kid.care][1]) }); total += CARE[kid.care][1]; }
+      if (kid.lunch) { lines.push({ k: (multi ? nm + ' · ' : '') + 'Lunch all week', v: '+$50' }); total += 50; } });
+    const pay = () => {
+      const bad = [];
+      K.forEach((kid, i) => { const who = multi ? 'Camper ' + (i + 1) + ': ' : ''; ['first', 'last', 'grade'].forEach((f) => { if (!String(kid[f] || '').trim()) bad.push(who + { first: 'first name', last: 'last name', grade: 'grade' }[f]); }); });
+      if (!String(this.parent || '').trim()) bad.push('parent name');
+      if (bad.length) { this.setState({ err: 'Please fill in: ' + bad.join(', ') + '.' }); return; }
+      send({ type: 'camp', parent: this.parent, notes: this.notes || '', kids: K.map((kid) => ({ student: kid.first.trim() + ' ' + kid.last.trim(), grade: kid.grade, week: kid.week, care: kid.care, lunch: kid.lunch })) });
+    };
+    return { kids, multi, single: !multi, addKid, addLabel: multi ? 'Add another camper' : 'Register multiple kids', lines, total: money(total), refParent, setParent, refNotes, setNotes,
       err: st.err || '', busy: !!st.busy, pay, payLabel: st.busy ? 'Opening secure checkout…' : 'Continue to payment · ' + money(total) };
   }
   renderVals() {
@@ -251,7 +278,7 @@ class Component extends DCLogic {
 }
 
 DCLite.mount(document.getElementById('dc-root'), document.getElementById('dc-tpl'), Component);
-if (location.hash) setTimeout(() => { const el = document.querySelector(location.hash); if (el) el.scrollIntoView(); }, 300);
+if (/^#[A-Za-z][\w-]*$/.test(location.hash)) setTimeout(() => { const el = document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView(); }, 300);
 </script>
 </body>
 </html>
