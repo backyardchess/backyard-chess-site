@@ -57,6 +57,7 @@ select.fld2 option{background:#0E0C12;color:#FFF}
 @keyframes sheetIn{from{opacity:0;transform:translate(-50%,-46%) scale(.97)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 @keyframes drawerIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
 .cartfab{animation:none}
+@media (max-width:760px){.clubgrid{grid-template-columns:1fr 1fr!important;gap:10px!important}.clubgrid>button{min-height:84px!important;padding:14px!important}.clubgrid .h{font-size:20px!important}}
 .kidcard{padding:20px;border-radius:16px;border:1px solid rgba(255,200,61,0.28);background:rgba(255,200,61,0.03)}
 .addkid{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;border-radius:14px;border:1.5px dashed rgba(255,200,61,0.55);background:rgba(255,200,61,0.05);color:#FFC83D;font-family:inherit;font-size:16px;font-weight:800;cursor:pointer;transition:all .2s ease}
 .addkid:hover{background:rgba(255,200,61,0.12);border-style:solid}
@@ -184,21 +185,20 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
 </section>
 <section style="position:relative;padding:20px 0 60px">
   <div class="wrap" style="display:flex;flex-direction:column;gap:22px">
-    <div role="group" aria-label="Choose a club" class="rv" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px">
+    <div role="group" aria-label="Choose a club" class="rv no-car clubgrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
       <sc-for list="{{clubs}}" as="c" hint-placeholder-count="3">
         <button class="gc" onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="{{c.style}}">
-          <span class="eb" style="font-size:11px">Orlando</span>
+          <span class="eb" style="{{c.ebStyle}}">{{c.eb}}</span>
           <span class="h" style="font-size:28px">{{c.name}}</span>
-          <span style="display:flex;flex-direction:column;gap:4px;width:100%"><sc-for list="{{c.rows}}" as="r" hint-placeholder-count="2"><span class="hl" style="display:flex;justify-content:space-between;gap:12px;font-size:15px;line-height:1.5"><span>{{r.d}}</span><span style="white-space:nowrap">{{r.t}}</span></span></sc-for></span>
         </button>
       </sc-for>
     </div>
     <div class="glow rv" style="padding:32px 36px;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between">
       <div style="display:flex;flex-direction:column;gap:8px;max-width:600px">
-        <span class="eb">Your club</span>
+        <span class="eb">{{pickedEb}}</span>
         <strong class="h" style="font-size:34px">{{picked}}</strong>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;margin:4px 0"><sc-for list="{{days}}" as="d"><button class="daychip" onClick="{{d.pick}}" aria-pressed="{{d.on}}">{{d.label}}</button></sc-for></div>
-        <span class="hl" style="font-size:16px;line-height:1.6">Clubs meet at a host family's home, with a quiet space to learn and a backyard for breaks. We share the address when you join.</span>
+        
+        <span class="hl" style="font-size:16px;line-height:1.6">{{pickedText}}</span>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:12px"><a class="btn" href="/free-lesson">New to BYC? Start here →</a></div>
     </div>
@@ -294,14 +294,13 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
 class Component extends DCLogic {
   _rv() {
     const picked = (this.state && this.state.picked) || 'Baldwin Park';
-    const rowsOf = { 'Baldwin Park': [['Mondays', '5:30 to 7:30 PM'], ['Thursdays', '5:30 to 7:30 PM']], 'Audubon Park': [['Tuesdays', '5:30 to 7:30 PM']], 'Dr. Phillips': [['Thursdays', '5:30 to 7:30 PM'], ['Sundays', '3:00 to 5:00 PM']] };
-    const when = Object.fromEntries(Object.entries(rowsOf).map(([k, v]) => [k, v.map((r) => r.join(' ')).join(' · ')]));
-    const clubs = ['Baldwin Park', 'Audubon Park', 'Dr. Phillips'].map((n) => ({
-      name: n, when: when[n], rows: rowsOf[n].map(([d, t]) => ({ d, t })), on: n === picked ? 'true' : 'false',
-      pick: () => this.setState({ picked: n, day: 0 }),
-      style: 'min-height:132px;padding:22px;display:flex;flex-direction:column;gap:8px;justify-content:center;text-align:left;color:#FFFFFF;cursor:pointer;font-family:inherit;' +
-        (n === picked ? 'border-color:#FFC83D;box-shadow:0 0 40px -6px rgba(255,200,61,0.55),inset 0 0 0 1px rgba(255,200,61,0.3);background:linear-gradient(180deg,rgba(255,200,61,0.12),rgba(255,200,61,0.03))' : '')
-    }));
+    const SOON = ['Lake Mary', 'Oviedo', 'Lake Nona'];
+    const clubs = ['Baldwin Park', 'Audubon Park', 'Dr. Phillips'].concat(SOON).map((n) => { const soon = SOON.includes(n); return {
+      name: n, eb: soon ? 'Coming soon' : 'Orlando', ebStyle: 'font-size:11px;' + (soon ? 'color:#D8A8FF' : ''), on: n === picked ? 'true' : 'false',
+      pick: () => this.setState({ picked: n }),
+      style: 'min-height:110px;padding:22px;display:flex;flex-direction:column;gap:8px;justify-content:center;text-align:left;color:#FFFFFF;cursor:pointer;font-family:inherit;' + (soon && n !== picked ? 'border-style:dashed;opacity:0.85;' : '') +
+        (n === picked ? 'border-color:#FFC83D;box-shadow:0 0 40px -6px rgba(255,200,61,0.55),inset 0 0 0 1px rgba(255,200,61,0.3);background:linear-gradient(180deg,rgba(255,200,61,0.12),rgba(255,200,61,0.03))' : '') }; });
+    const pSoon = SOON.includes(picked);
     const sessions = [
       { name: 'Back to School', dates: 'Aug 17 – Oct 11', done: true, note: 'No class Labor Day weekend, Sep 6 and 7.' },
       { name: 'Fall', dates: 'Oct 12 – Dec 6', done: true, note: 'No class Nov 23–29. Includes a hoodie.' },
@@ -311,12 +310,8 @@ class Component extends DCLogic {
     ].map((s) => ({ ...s, tag: s.now ? 'Open now' : s.done ? 'Complete' : 'Upcoming',
       pillStyle: s.now ? 'background:#FFC83D;color:#0A0806;border-color:#FFC83D' : s.done ? 'color:rgba(255,255,255,0.5);border-color:rgba(255,255,255,0.18);background:transparent' : 'opacity:0.85',
       box: 'padding:20px 24px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;' + (s.now ? 'border-color:rgba(255,200,61,0.6);box-shadow:0 0 40px -10px rgba(255,200,61,0.45)' : '') }));
-    const dayName = { Mondays: 'Monday', Tuesdays: 'Tuesday', Thursdays: 'Thursday', Sundays: 'Sunday' };
-    const pDays = rowsOf[picked];
-    const dayIdx = Math.min((this.state && this.state.day) || 0, pDays.length - 1);
-    const days = pDays.map(([d, t], i) => ({ label: d + ' · ' + t.replace(' to ', '–'), on: i === dayIdx ? 'true' : 'false', pick: () => this.setState({ day: i }) }));
-    const clubVal = picked + ' · ' + dayName[pDays[dayIdx][0]];
-    return { clubs, picked, pickedWhen: when[picked], sessions, days, regHref: '/register/winter#club=' + encodeURIComponent(clubVal), regLabel: 'Register for ' + dayName[pDays[dayIdx][0]] + ' →' };
+    return { clubs, picked, sessions, pickedEb: pSoon ? 'Coming soon' : 'Your club',
+      pickedText: pSoon ? 'We are planning a club in ' + picked + '. Tell us about your child and you will be first to know when it opens.' : 'Clubs meet at a host family’s home, with a quiet space to learn and a backyard for breaks. We share the address when you join.' };
   }
   renderVals() {
     const o = this._rv() || {};
