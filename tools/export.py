@@ -30,6 +30,8 @@ def fix_links(s):
     return s
 
 
+import hashlib
+VER = hashlib.sha1(open('/home/claude/site/src/dc-lite.js','rb').read() + open('/home/claude/site/src/carousel.js','rb').read()).hexdigest()[:8]
 for g, route in ROUTES.items():
     src = open(f'{PROJ}/{g}.dc.html').read()
     title = re.search(r'<title>(.*?)</title>', src).group(1)
@@ -53,8 +55,8 @@ for g, route in ROUTES.items():
 <body>
 <template id="dc-tpl">{fix_links(body)}</template>
 <div id="dc-root"></div>
-<script src="/assets/dc-lite.js"></script>
-<script src="/assets/carousel.js" defer></script>
+<script src="/assets/dc-lite.js?v={VER}"></script>
+<script src="/assets/carousel.js?v={VER}" defer></script>
 <script>
 {fix_links(script)}
 DCLite.mount(document.getElementById('dc-root'), document.getElementById('dc-tpl'), Component);
