@@ -98,3 +98,35 @@
   if (MQ.addEventListener) MQ.addEventListener('change', soon);
   setTimeout(scan, 600);
 })();
+
+/* On arrival at an action page, glide so the whole form is in view. */
+(function () {
+  if (location.hash && !/^#(june|july|club=)/.test(location.hash)) return;
+  var done = false;
+  function go() {
+    if (done || window.scrollY > 40) return;
+    var el = document.querySelector('[data-focus]');
+    var top0 = document.querySelector('.top');
+    var hdr0 = top0 && getComputedStyle(top0).position === 'sticky' ? top0.getBoundingClientRect().height : 0;
+    if (!el) {
+      if (location.pathname === '/' || location.pathname === '/index.html') return;
+      var eb = document.querySelector('#dc-root .site > section .eb, #dc-root .site section .eb');
+      if (!eb) return;
+      done = true;
+      var y0 = Math.max(0, Math.min(140, window.scrollY + eb.getBoundingClientRect().top - hdr0 - 28));
+      if (y0 > 8) window.scrollTo({ top: y0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      return;
+    }
+    done = true;
+    var top = document.querySelector('.top');
+    var hdr = top && getComputedStyle(top).position === 'sticky' ? top.getBoundingClientRect().height : 0;
+    var r = el.getBoundingClientRect(), vh = window.innerHeight;
+    var y;
+    if (r.height + hdr + 32 <= vh) y = window.scrollY + r.bottom - vh + 24;
+    else y = window.scrollY + r.top - hdr - 16;
+    y = Math.max(0, Math.min(y, window.scrollY + r.top - hdr - 16));
+    if (y > 8) window.scrollTo({ top: y, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+  window.addEventListener('load', function () { setTimeout(go, 350); });
+  setTimeout(go, 900);
+})();
