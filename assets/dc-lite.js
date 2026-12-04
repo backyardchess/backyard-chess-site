@@ -76,7 +76,7 @@
 
   // Patch `cur` (live) to match `next` (fresh), keeping live nodes where possible.
   function patch(cur, next, refs) {
-    const a = Array.from(cur.childNodes), b = Array.from(next.childNodes);
+    const a = Array.from(cur.childNodes).filter((n) => !n.__dyn), b = Array.from(next.childNodes);
     for (let i = 0; i < b.length; i++) {
       const o = a[i], n = b[i];
       if (!o) { cur.appendChild(n); collectRefs(n, refs); continue; }
@@ -86,8 +86,8 @@
       if (o.nodeType === 3) { if (o.data !== n.data) o.data = n.data; continue; }
       if (o.nodeType !== 1) continue;
       // attributes
-      for (const at of Array.from(o.attributes)) if (!n.hasAttribute(at.name)) o.removeAttribute(at.name);
-      for (const at of Array.from(n.attributes)) if (o.getAttribute(at.name) !== at.value) o.setAttribute(at.name, at.value);
+      for (const at of Array.from(o.attributes)) if (!n.hasAttribute(at.name) && !(o.__car && at.name === 'class')) o.removeAttribute(at.name);
+      for (const at of Array.from(n.attributes)) { const v = (o.__car && at.name === 'class') ? at.value + ' mcar' : at.value; if (o.getAttribute(at.name) !== v) o.setAttribute(at.name, v); }
       // handlers
       o.__h = n.__h;
       if (n.__h) for (const t in n.__h) listen(o, t);
@@ -115,6 +115,7 @@
       const refs = [];
       patch(root, scratch, refs);
       for (const [f, el] of refs) if (typeof f === 'function') { try { f(el); } catch (e) { console.error(e); } }
+      try { window.dispatchEvent(new Event('dc:render')); } catch (e) {}
     }
     render();
     return comp;

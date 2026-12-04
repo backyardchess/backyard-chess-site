@@ -57,6 +57,17 @@ select.fld2 option{background:#0E0C12;color:#FFF}
 @keyframes sheetIn{from{opacity:0;transform:translate(-50%,-46%) scale(.97)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 @keyframes drawerIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
 .cartfab{animation:none}
+.mcar-ctl{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:12px}
+.mcar-btn{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,200,61,0.45);background:rgba(255,200,61,0.08);color:#FFC83D;font-size:22px;line-height:1;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0 0 2px}
+.mcar-dots{display:flex;gap:6px;align-items:center}.mcar-dots i{width:7px;height:7px;border-radius:99px;background:rgba(255,255,255,0.25);transition:all .3s ease;cursor:pointer}.mcar-dots i.on{width:22px;background:#FFC83D}
+@media (max-width:760px){.mcar{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;grid-template-columns:none!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px!important;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:6px}.mcar::-webkit-scrollbar{display:none}.mcar>*{flex:0 0 86%!important;max-width:86%!important;min-width:0;scroll-snap-align:center;margin:0!important}}
+.wow{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;padding:8px 18px 8px 8px;border-radius:999px;border:1px solid rgba(255,200,61,0.6);background:linear-gradient(90deg,rgba(255,200,61,0.16),rgba(255,200,61,0.04));box-shadow:0 0 34px -6px rgba(255,200,61,0.65),inset 0 0 18px rgba(255,200,61,0.12);font-weight:800;font-size:clamp(12px,1.25vw,15px);letter-spacing:0.16em;text-transform:uppercase;white-space:nowrap}
+.wow-ic{width:30px;height:30px;flex:none;border-radius:50%;background:#FFC83D;color:#0A0806;display:inline-flex;align-items:center;justify-content:center;font-size:17px;letter-spacing:0;box-shadow:0 0 16px rgba(255,200,61,0.8)}
+.wow-t{background:linear-gradient(90deg,#FFC83D 0%,#FFF4CF 45%,#FFC83D 60%,#FFC83D 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:wowShine 3.2s linear infinite}
+.wow-t{white-space:nowrap}
+@media (max-width:760px){.wow{font-size:clamp(10px,3vw,12px);letter-spacing:0.1em;padding:6px 14px 6px 6px;gap:8px}.wow-ic{width:26px;height:26px;font-size:15px}}
+@keyframes wowShine{from{background-position:120% 0}to{background-position:-100% 0}}
+@media (max-width:760px){p.hl{text-align:left!important;text-align-last:auto!important}}
 .zenith{list-style:none;border-radius:16px;border:1px solid transparent;background:linear-gradient(#120E18,#120E18) padding-box,linear-gradient(120deg,#B46BFF,#FF6EC7) border-box;animation:zenithGlow 2.2s ease-in-out infinite alternate;transition:transform .25s ease}
 .zenith:hover{transform:translateY(-2px)}
 .zt{background:linear-gradient(90deg,#D8A8FF,#FF9AD8);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -168,6 +179,7 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
 </template>
 <div id="dc-root"></div>
 <script src="/assets/dc-lite.js"></script>
+<script src="/assets/carousel.js" defer></script>
 <script>
 
 class Component extends DCLogic {

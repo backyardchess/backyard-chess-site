@@ -3,7 +3,8 @@ import json, os, re, shutil, sys
 PROJ = '/home/claude/gold/project'
 OUT = '/home/claude/backyard-chess-site'
 ROUTES = {'GHome': '', 'GClubs': 'clubs', 'GCamps': 'camps', 'GAbout': 'our-story', 'GResults': 'results',
-          'GFAQ': 'faq', 'GShop': 'shop', 'GLichess': 'kids-zone', 'GFreeLesson': 'free-lesson', 'GRegister': 'register'}
+          'GFAQ': 'faq', 'GShop': 'shop', 'GLichess': 'kids-zone', 'GFreeLesson': 'free-lesson', 'GRegister': 'register',
+          'GRegWinter': 'register/winter', 'GRegCamp': 'register/camp', 'GThanks': 'thank-you'}
 
 bm = json.load(open('/tmp/blobmap.json'))['map']
 os.makedirs(f'{OUT}/assets', exist_ok=True)
@@ -14,6 +15,7 @@ for bid, path in bm.items():
     shutil.copyfile(path, f'{OUT}/assets/{name}')
     blob_url[bid] = f'/assets/{name}'
 shutil.copyfile('/home/claude/site/src/dc-lite.js', f'{OUT}/assets/dc-lite.js')
+shutil.copyfile('/home/claude/site/src/carousel.js', f'{OUT}/assets/carousel.js')
 
 
 def fix_links(s):
@@ -52,6 +54,7 @@ for g, route in ROUTES.items():
 <template id="dc-tpl">{fix_links(body)}</template>
 <div id="dc-root"></div>
 <script src="/assets/dc-lite.js"></script>
+<script src="/assets/carousel.js" defer></script>
 <script>
 {fix_links(script)}
 DCLite.mount(document.getElementById('dc-root'), document.getElementById('dc-tpl'), Component);
@@ -68,3 +71,14 @@ if (location.hash) setTimeout(() => {{ const el = document.querySelector(locatio
 json.dump({'cleanUrls': True, 'trailingSlash': False,
            'headers': [{'source': '/assets/(.*)', 'headers': [{'key': 'Cache-Control', 'value': 'public, max-age=86400'}]}]},
           open(f'{OUT}/vercel.json', 'w'), indent=2)
+
+# ---- server catalog for /api/checkout ----
+sq = json.load(open('/home/claude/shop/catalog_sq.json'))
+cat = {'products': {p['id']: {'id': p['id'], 'name': p['name'], 'variants': p['variants']} for p in sq['products']},
+       'session': {'name': 'Backyard Chess Club · Winter 2027', 'price_early': 450, 'price': 500, 'per_missed': 55,
+                   'early_until_utc': '2026-12-11T05:00:00Z'},
+       'camps': {'june': {'name': 'Backyard Chess Camp · June 2027', 'dates': 'June 7–11, 2027', 'base': 600, 'lunch': 50},
+                 'july': {'name': 'Backyard Chess Camp · July 2027', 'dates': 'July 26–30, 2027', 'base': 600, 'lunch': 50}}}
+os.makedirs(f'{OUT}/api', exist_ok=True)
+json.dump(cat, open(f'{OUT}/api/_catalog.json', 'w'), ensure_ascii=False, indent=1)
+print('catalog', len(cat['products']), 'products')

@@ -1,0 +1,100 @@
+/* Mobile carousels: any column of 3+ stacked cards becomes a swipe row with arrows, dots and autoplay. */
+(function () {
+  'use strict';
+  var MQ = window.matchMedia('(max-width: 760px)');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var SKIP = '.rgrid, .rcol, .shop2, .sheet, .drawer, footer, header, form, .regwrap, .no-car, .intro';
+
+  function cards(el) {
+    var kids = Array.prototype.filter.call(el.children, function (c) {
+      return c.nodeType === 1 && !c.__dyn && c.getBoundingClientRect().height > 0 && getComputedStyle(c).position !== 'absolute';
+    });
+    return kids;
+  }
+
+  function isStack(el) {
+    if (el.closest(SKIP) || el.__car) return false;
+    var cs = getComputedStyle(el);
+    if (!(cs.display === 'grid' || cs.display === 'flex' || cs.display === 'block')) return false;
+    var k = cards(el);
+    if (k.length < 3) return false;
+    var gc = k.filter(function (c) { return c.classList.contains('gc') || c.querySelector(':scope > .gc'); }).length;
+    if (gc < k.length) return false;
+    var x0 = Math.round(k[0].getBoundingClientRect().left);
+    for (var i = 1; i < k.length; i++) { if (Math.abs(Math.round(k[i].getBoundingClientRect().left) - x0) > 2) return false; }
+    var h = k[k.length - 1].getBoundingClientRect().bottom - k[0].getBoundingClientRect().top;
+    return h > window.innerHeight * 0.7;
+  }
+
+  function build(el) {
+    el.__car = true;
+    el.classList.add('mcar');
+    var ctl = document.createElement('div');
+    ctl.__dyn = true;
+    ctl.className = 'mcar-ctl';
+    ctl.innerHTML = '<button class="mcar-btn" aria-label="Previous">‹</button><span class="mcar-dots"></span><button class="mcar-btn" aria-label="Next">›</button>';
+    el.parentNode.insertBefore(ctl, el.nextSibling);
+    el.__ctl = ctl;
+    var dots = ctl.querySelector('.mcar-dots');
+    var prev = ctl.children[0], next = ctl.children[2];
+    var idx = 0, timer = null, idleUntil = 0, visible = false;
+
+    function items() { return cards(el); }
+    function renderDots() {
+      var n = items().length;
+      if (dots.children.length !== n) {
+        dots.innerHTML = '';
+        for (var i = 0; i < n; i++) { var d = document.createElement('i'); d.setAttribute('data-i', i); dots.appendChild(d); }
+      }
+      Array.prototype.forEach.call(dots.children, function (d, i) { d.className = i === idx ? 'on' : ''; });
+    }
+    function go(i, user) {
+      var k = items(); if (!k.length) return;
+      idx = (i + k.length) % k.length;
+      var t = k[idx];
+      el.scrollTo({ left: t.offsetLeft - el.offsetLeft - (el.clientWidth - t.offsetWidth) / 2, behavior: 'smooth' });
+      renderDots();
+      if (user) idleUntil = Date.now() + 7000;
+    }
+    function nearest() {
+      var k = items(), mid = el.scrollLeft + el.clientWidth / 2, best = 0, bd = 1e9;
+      k.forEach(function (c, i) { var cm = c.offsetLeft - el.offsetLeft + c.offsetWidth / 2; var d = Math.abs(cm - mid); if (d < bd) { bd = d; best = i; } });
+      return best;
+    }
+    prev.addEventListener('click', function () { go(idx - 1, true); });
+    next.addEventListener('click', function () { go(idx + 1, true); });
+    dots.addEventListener('click', function (e) { var i = e.target.getAttribute('data-i'); if (i !== null) go(+i, true); });
+    var st;
+    el.addEventListener('scroll', function () { clearTimeout(st); st = setTimeout(function () { idx = nearest(); renderDots(); }, 80); }, { passive: true });
+    ['touchstart', 'pointerdown', 'wheel'].forEach(function (ev) { el.addEventListener(ev, function () { idleUntil = Date.now() + 7000; }, { passive: true }); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }, { threshold: 0.4 }).observe(el);
+    if (!reduce) timer = setInterval(function () { if (visible && Date.now() > idleUntil && el.__car && !document.hidden) go(idx + 1, false); }, 3000);
+    el.__stop = function () { clearInterval(timer); };
+    renderDots();
+  }
+
+  function teardown(el) {
+    el.__car = false; el.classList.remove('mcar');
+    if (el.__stop) el.__stop();
+    if (el.__ctl && el.__ctl.parentNode) el.__ctl.parentNode.removeChild(el.__ctl);
+  }
+
+  function scan() {
+    var root = document.getElementById('dc-root'); if (!root) return;
+    var on = Array.prototype.slice.call(root.querySelectorAll('.mcar'));
+    if (!MQ.matches) { on.forEach(teardown); return; }
+    // keep class on existing carousels (re-render may strip it)
+    root.querySelectorAll('*').forEach(function (el) {
+      if (el.__car) { el.classList.add('mcar'); if (el.__ctl && !el.__ctl.isConnected) el.parentNode.insertBefore(el.__ctl, el.nextSibling); return; }
+    });
+    root.querySelectorAll('div, ul, ol, section').forEach(function (el) { if (isStack(el)) build(el); });
+  }
+
+  var t = null;
+  function soon() { if (t) return; t = setTimeout(function () { t = null; scan(); }, 250); }
+  window.addEventListener('dc:render', soon);
+  window.addEventListener('load', soon);
+  window.addEventListener('resize', soon);
+  if (MQ.addEventListener) MQ.addEventListener('change', soon);
+  setTimeout(scan, 600);
+})();
