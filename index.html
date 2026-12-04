@@ -157,7 +157,7 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
     </div>
     <div class="rv" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px">
       <sc-for list="{{wins}}" as="r" hint-placeholder-count="3">
-        <figure class="gc" style="margin:0;padding:12px;display:flex;flex-direction:column;gap:14px"><div class="pic"><img src="{{r.img}}" alt="{{r.who}}" style="aspect-ratio:1/1;height:auto;object-fit:cover;object-position:center top"></div><figcaption style="display:flex;flex-direction:column;gap:6px;padding:0 8px 10px"><span class="pill">{{r.place}}</span><strong style="font-size:18px">{{r.who}}</strong><span class="hl" style="font-size:15px">{{r.event}}</span></figcaption></figure>
+        <figure class="gc" style="margin:0;padding:12px;display:flex;flex-direction:column;gap:14px"><div class="pic"><img src="{{r.img}}" alt="{{r.who}}" style="aspect-ratio:3/4;height:auto;object-fit:cover;object-position:center top"></div><figcaption style="display:flex;flex-direction:column;gap:6px;padding:0 8px 10px"><span class="pill">{{r.place}}</span><strong style="font-size:18px">{{r.who}}</strong><span class="hl" style="font-size:15px">{{r.event}}</span></figcaption></figure>
       </sc-for>
     </div>
   </div>
@@ -250,7 +250,7 @@ class Component extends DCLogic {
       this.setState({ sound: on });
     };
     const label = (p) => p === 'Top' || p === 'Prizes' ? 'Top Placement' : /(st|nd|rd|th)$/.test(p) ? p + ' Place' : p;
-    const wins = [{"img": "/assets/432a159c54ee.jpg", "who": "Nikita Mylotskyi", "place": "1st", "event": "FL State K-12 U1100", "year": "2026"}, {"img": "/assets/5fd2fbbf32f6.jpg", "who": "Panos Kyriakou", "place": "1st", "event": "FL State K-8 U1000", "year": "2026"}, {"img": "/assets/0a65cf7a337f.jpg", "who": "Stowe French", "place": "1st", "event": "FL State K-5 U700", "year": "2026"}].map((r) => ({ ...r, place: label(r.place) }));
+    const wins = [{"img": "/assets/2a28dbb65c56.jpg", "who": "Nikita Mylotskyi", "place": "1st", "event": "FL State K-12 U1100", "year": "2026"}, {"img": "/assets/9775c95f640a.jpg", "who": "Panos Kyriakou", "place": "1st", "event": "FL State K-8 U1000", "year": "2026"}, {"img": "/assets/4765b77ccc96.jpg", "who": "Stowe French", "place": "1st", "event": "FL State K-5 U700", "year": "2026"}].map((r) => ({ ...r, place: label(r.place) }));
     const quotes = [{"t": "Chess has definitely improved my critical thinking and forward planning.", "n": "Ethan Hsu"}, {"t": "I value the take-home exercises and challenges BYC provides because it helps me set goals.", "n": "Xander Brink"}, {"t": "Seeing my brother in a chess lesson, the pieces were telling a story I wanted to learn.", "n": "Charlotte Anderson"}];
     const open = (this.state && this.state.open !== undefined) ? this.state.open : 0;
     const mk = (list) => list.map((f, i) => ({ ...f, open: i === open ? 'true' : 'false', isOpen: i === open,
