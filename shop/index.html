@@ -57,6 +57,10 @@ select.fld2 option{background:#0E0C12;color:#FFF}
 @keyframes sheetIn{from{opacity:0;transform:translate(-50%,-46%) scale(.97)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 @keyframes drawerIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
 .cartfab{animation:none}
+select{color-scheme:dark;appearance:none;-webkit-appearance:none;background-color:#15121B!important;color:#FFFFFF!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23FFC83D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 16px center!important;padding-right:42px!important;cursor:pointer}
+select option,select optgroup{background-color:#15121B;color:#FFFFFF}
+select option:checked{background-color:#3A2E12;color:#FFC83D}
+select option[value=""]{color:rgba(255,255,255,0.55)}
 @media (max-width:760px){.clubgrid{grid-template-columns:1fr 1fr!important;gap:10px!important}.clubgrid>button{min-height:84px!important;padding:14px!important}.clubgrid .h{font-size:20px!important}}
 .kidcard{padding:20px;border-radius:16px;border:1px solid rgba(255,200,61,0.28);background:rgba(255,200,61,0.03)}
 .addkid{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;border-radius:14px;border:1.5px dashed rgba(255,200,61,0.55);background:rgba(255,200,61,0.05);color:#FFC83D;font-family:inherit;font-size:16px;font-weight:800;cursor:pointer;transition:all .2s ease}
