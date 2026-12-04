@@ -194,24 +194,23 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
 </section>
 <section style="position:relative;padding:20px 0 60px">
   <div class="wrap" style="display:flex;flex-direction:column;gap:22px">
-    <div role="group" aria-label="Choose a club" class="rv no-car clubgrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
+    <div class="rv no-car clubgrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
       <sc-for list="{{clubs}}" as="c" hint-placeholder-count="3">
-        <button class="gc" onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="{{c.style}}">
+        <a class="gc" href="{{c.href}}" style="{{c.style}}">
           <span class="eb" style="{{c.ebStyle}}">{{c.eb}}</span>
           <span class="h" style="font-size:28px">{{c.name}}</span>
-        </button>
+        </a>
       </sc-for>
     </div>
     <div class="glow rv" style="padding:32px 36px;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between">
       <div style="display:flex;flex-direction:column;gap:8px;max-width:600px">
-        <span class="eb">{{pickedEb}}</span>
-        <strong class="h" style="font-size:34px">{{picked}}</strong>
-        
-        <span class="hl" style="font-size:16px;line-height:1.6">{{pickedText}}</span>
+        <span class="eb">New to BYC?</span>
+        <strong class="h" style="font-size:34px">Try a club for free</strong>
+        <span class="hl" style="font-size:16px;line-height:1.6">Clubs meet at a host family’s home, with a quiet space to learn and a backyard for breaks. Pick a club above or tell us which ones work for you.</span>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:12px"><a class="btn" href="/free-lesson">New to BYC? Start here →</a></div>
     </div>
-    <p class="hl" style="margin:0;font-size:15px;line-height:1.6">We place kids in a club day by age, skill level, availability and friend groups. Want a club near your school? <a class="arrow" href="/free-lesson">Request one →</a></p>
+    <p class="hl" style="margin:0;font-size:15px;line-height:1.6">We place kids in a club day by age, skill level, availability and friend groups. Want a club in your neighborhood? <a class="arrow" href="/free-lesson#club=Request%20a%20club%20in%20my%20neighborhood">Request one →</a></p>
   </div>
 </section>
 
@@ -302,14 +301,11 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
 
 class Component extends DCLogic {
   _rv() {
-    const picked = (this.state && this.state.picked) || 'Audubon Park';
     const SOON = ['DeLand', 'Lake Mary', 'Lake Nona', 'Millenia', 'Oviedo'];
     const clubs = ['Audubon Park', 'Baldwin Park', 'Dr. Phillips', 'Windermere'].concat(SOON).map((n) => { const soon = SOON.includes(n); return {
-      name: n, eb: soon ? 'Coming soon' : 'Orlando', ebStyle: 'font-size:11px;' + (soon ? 'color:#D8A8FF' : ''), on: n === picked ? 'true' : 'false',
-      pick: () => this.setState({ picked: n }),
-      style: 'min-height:110px;padding:22px;display:flex;flex-direction:column;gap:8px;justify-content:center;text-align:left;color:#FFFFFF;cursor:pointer;font-family:inherit;' + (soon && n !== picked ? 'border-style:dashed;opacity:0.85;' : '') +
-        (n === picked ? 'border-color:#FFC83D;box-shadow:0 0 40px -6px rgba(255,200,61,0.55),inset 0 0 0 1px rgba(255,200,61,0.3);background:linear-gradient(180deg,rgba(255,200,61,0.12),rgba(255,200,61,0.03))' : '') }; });
-    const pSoon = SOON.includes(picked);
+      name: n, eb: soon ? 'Coming soon' : 'Orlando', ebStyle: 'font-size:11px;' + (soon ? 'color:#D8A8FF' : ''),
+      href: '/free-lesson#club=' + encodeURIComponent(n),
+      style: 'min-height:110px;padding:22px;display:flex;flex-direction:column;gap:8px;justify-content:center;text-align:left;color:#FFFFFF;text-decoration:none;cursor:pointer;' + (soon ? 'border-style:dashed;opacity:0.85;' : '') }; });
     const sessions = [
       { name: 'Back to School', dates: 'Aug 17 – Oct 11', done: true, note: 'No class Labor Day weekend, Sep 6 and 7.' },
       { name: 'Fall', dates: 'Oct 12 – Dec 6', done: true, note: 'No class Nov 23–29. Includes a hoodie.' },
@@ -319,8 +315,7 @@ class Component extends DCLogic {
     ].map((s) => ({ ...s, tag: s.now ? 'Open now' : s.done ? 'Complete' : 'Upcoming',
       pillStyle: s.now ? 'background:#FFC83D;color:#0A0806;border-color:#FFC83D' : s.done ? 'color:rgba(255,255,255,0.5);border-color:rgba(255,255,255,0.18);background:transparent' : 'opacity:0.85',
       box: 'padding:20px 24px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;' + (s.now ? 'border-color:rgba(255,200,61,0.6);box-shadow:0 0 40px -10px rgba(255,200,61,0.45)' : '') }));
-    return { clubs, picked, sessions, pickedEb: pSoon ? 'Coming soon' : 'Your club',
-      pickedText: pSoon ? 'We are planning a club in ' + picked + '. Tell us about your child and you will be first to know when it opens.' : 'Clubs meet at a host family’s home, with a quiet space to learn and a backyard for breaks. We share the address when you join.' };
+    return { clubs, sessions };
   }
   renderVals() {
     const o = this._rv() || {};

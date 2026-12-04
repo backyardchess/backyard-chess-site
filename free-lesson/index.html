@@ -200,7 +200,8 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
         <label class="lab">Phone<input class="fld" type="tel" placeholder="(407) 555-0123"></label>
         <label class="lab">Email<input class="fld" type="email" placeholder="you@email.com"></label>
         <label class="lab">Child's age<input class="fld" type="text" placeholder="e.g. 8"></label>
-        <label class="lab" style="grid-column:1 / -1">Club<select class="fld"><option>Audubon Park</option><option>Baldwin Park</option><option>Dr. Phillips</option><option>Windermere</option><option>DeLand (coming soon)</option><option>Lake Mary (coming soon)</option><option>Lake Nona (coming soon)</option><option>Millenia (coming soon)</option><option>Oviedo (coming soon)</option><option>Not sure yet</option><option>Request a club in my neighborhood</option></select></label>
+        <label class="lab" style="grid-column:1 / -1">Child's school<input class="fld" type="text" placeholder="e.g. Audubon Park K-8"></label>
+        <div class="lab" style="grid-column:1 / -1"><span>Clubs that work for you <span style="font-weight:500;color:rgba(255,255,255,0.55)">(pick all that work)</span></span><div role="group" aria-label="Clubs that work for you" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px"><sc-for list="{{chips}}" as="c" hint-placeholder-count="11"><button type="button" class="daychip" aria-pressed="{{c.on}}" onClick="{{c.toggle}}" style="{{c.style}}">{{c.name}}</button></sc-for></div></div>
         <label class="lab" style="grid-column:1 / -1">Anything we should know? (optional)<textarea class="fld" rows="3" placeholder="e.g. I’d like Backyard Chess in my neighborhood!" style="padding:14px 16px;min-height:110px;resize:vertical"></textarea></label>
         <button class="btn" type="button" style="grid-column:1 / -1">Request my free lesson</button>
       </form>
@@ -236,7 +237,14 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
 
 class Component extends DCLogic {
   _rv() {
-    return {};
+    const SOON = ['DeLand', 'Lake Mary', 'Lake Nona', 'Millenia', 'Oviedo'];
+    const OPTS = ['Audubon Park', 'Baldwin Park', 'Dr. Phillips', 'Windermere'].concat(SOON, ['Not sure yet', 'Request a club in my neighborhood']);
+    let sel = this.state && this.state.sel;
+    if (!sel) { sel = []; try { const m = location.hash.match(/club=([^&]+)/); if (m) { const v = decodeURIComponent(m[1]); if (OPTS.includes(v)) sel = [v]; } } catch (e) {} }
+    const chips = OPTS.map((n) => ({ name: n + (SOON.includes(n) ? ' (coming soon)' : ''), on: sel.includes(n) ? 'true' : 'false',
+      style: SOON.includes(n) && !sel.includes(n) ? 'border-style:dashed' : '',
+      toggle: () => this.setState({ sel: sel.includes(n) ? sel.filter((x) => x !== n) : sel.concat(n) }) }));
+    return { chips };
   }
   renderVals() {
     const o = this._rv() || {};
