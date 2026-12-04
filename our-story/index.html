@@ -206,10 +206,30 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
 <section style="position:relative;padding:60px 0">
   <div class="wrap" style="display:flex;flex-direction:column;gap:36px">
     <div style="display:flex;flex-direction:column;gap:14px"><span class="eb">What we stand for</span><h2 class="h" style="font-size:clamp(38px,4.6vw,60px)">Not some <span class="g">library club</span></h2></div>
-    <div class="rv" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px">
-      <div class="gc" style="padding:30px;display:flex;flex-direction:column;gap:12px"><span class="eb" style="font-size:11px">Vision</span><strong class="h" style="font-size:26px">Character &amp; confidence</strong><p class="hl" style="margin:0;font-size:16px;line-height:1.65">Backyard Chess Club set out to redefine what a chess club looks like. Competition builds character and community builds confidence: a place where kids challenge each other, improve together and learn life skills that reach far beyond the&nbsp;board.</p></div>
-      <div class="gc" style="padding:30px;display:flex;flex-direction:column;gap:12px"><span class="eb" style="font-size:11px">Uncage the game</span><strong class="h" style="font-size:26px">Out of the quiet corner</strong><p class="hl" style="margin:0;font-size:16px;line-height:1.65">We take chess out of the quiet corner and put it at the center of the action: loud, social, competitive and&nbsp;fun.</p></div>
-      <div class="gc" style="padding:30px;display:flex;flex-direction:column;gap:12px"><img src="/assets/5a91496ec0ba.png" alt="The Backyard Chess crow emblem" style="width:64px;height:auto;filter:drop-shadow(0 0 18px rgba(255,200,61,0.5))"><strong class="h" style="font-size:26px">The <span class="g">Crow</span></strong><p class="hl" style="margin:0;font-size:16px;line-height:1.65">Our emblem stands for intelligence, adaptability and community. Crows move together, and so do we, elevating the game beyond&nbsp;tradition.</p></div>
+    <div class="rv" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px">
+      <div class="gc" style="padding:30px;display:flex;flex-direction:column;gap:12px"><span class="eb" style="font-size:11px">Vision</span><strong class="h" style="font-size:26px">Character &amp; confidence</strong><span class="hl" style="font-size:16px;line-height:1.6">Kids challenge each other, improve together and build skills that last beyond the&nbsp;board.</span></div>
+      <div class="gc" style="padding:30px;display:flex;flex-direction:column;gap:12px"><span class="eb" style="font-size:11px">Uncage the game</span><strong class="h" style="font-size:26px">Out of the quiet corner</strong><span class="hl" style="font-size:16px;line-height:1.6">Chess at the center of the action: loud, social, competitive and&nbsp;fun.</span></div>
+      <div class="gc" style="padding:30px;display:flex;flex-direction:column;gap:12px"><span class="eb" style="font-size:11px">Our emblem</span><strong class="h" style="font-size:26px">The <span class="g">Crow</span></strong><span class="hl" style="font-size:16px;line-height:1.6">Crows are smart, adaptable and move together. So do&nbsp;we.</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="coaches" style="position:relative;padding:60px 0">
+  <div class="orb" aria-hidden="true" style="width:560px;height:420px;right:-220px;top:80px"></div>
+  <div class="wrap" style="position:relative;display:flex;flex-direction:column;gap:32px">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px">
+      <div style="display:flex;flex-direction:column;gap:14px"><span class="eb">The team</span><h2 class="h" style="font-size:clamp(38px,4.6vw,60px)">Meet the <span class="g">coaches</span></h2></div>
+      <span class="hl" style="max-width:420px;font-size:16px;line-height:1.6">A National Master, university grads and our top&nbsp;students.</span>
+    </div>
+    <div class="rv no-car" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px">
+      <sc-for list="{{teams}}" as="t" hint-placeholder-count="3">
+        <div class="gc" style="padding:24px;display:flex;flex-direction:column;gap:18px">
+          <span class="eb" style="font-size:11px">{{t.label}}</span>
+          <sc-for list="{{t.people}}" as="p" hint-placeholder-count="3">
+            <div style="display:flex;align-items:center;gap:16px"><img src="{{p.img}}" alt="{{p.n}}" loading="lazy" style="flex:0 0 auto;width:84px;height:84px;border-radius:50%;object-fit:cover;object-position:center top;border:2px solid rgba(255,200,61,0.45);box-shadow:0 0 24px -6px rgba(255,200,61,0.5)"><div style="min-width:0;display:flex;flex-direction:column;gap:3px"><strong style="font-size:18px">{{p.n}}</strong><span class="hl" style="font-size:14px;line-height:1.4">{{p.school}}</span></div></div>
+          </sc-for>
+        </div>
+      </sc-for>
     </div>
   </div>
 </section>
@@ -223,33 +243,26 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
       <span class="hl" style="font-size:15px">Kiani Walker · Owner</span>
     </div>
     <div style="flex:999 1 600px;min-width:0;display:flex;flex-direction:column;gap:22px">
-      <p class="hl" style="margin:0;font-size:19px;line-height:1.8">I didn’t grow up playing chess. A friend’s dad pulled out a board, brushed me up on the rules and then beat me several games in a row. He didn’t hesitate to throw in countless lines of banter too. Determined to improve, I joined the UCF Chess Club, but was met with an unwelcoming atmosphere. The upside was that a member offered for me to coach at a local school. Though new to the game, my love for working with kids, shaped by years of community service, shone&nbsp;through.</p>
-      <p class="hl" style="margin:0;font-size:19px;line-height:1.8">That first opportunity led to many more. I was quickly noticed by Stephen Crookston, owner of Board One Chess Academy, who invited me to assist at multiple schools. Within a year, I was leading programs at five schools and mentoring private students. My love for teaching chess deepened and as I poured into my students, my own game began to sharpen. I was falling in love with the game as a coach and a&nbsp;player.</p>
-      <p class="hl" style="margin:0;font-size:19px;line-height:1.8">In 2019, I returned to UCF Chess Club and discovered a new chess community that was welcoming, competitive and growth-oriented. Joined by new club friends, I competed in my first rated tournament, the 2019 U.S. Open, placing 2nd and earning an 1100 USCF&nbsp;rating.</p>
-      <p class="hl" style="margin:0;font-size:19px;line-height:1.8">Then came the pandemic. With in-person chess on hold, I adapted to virtual lessons and taught several lessons a day. As schools reopened, I knew I needed a better way to reach students. Remembering a backyard chess club Stephen hosted in Tampa, I reimagined it with&nbsp;intention.</p>
-      <p class="hl" style="margin:0;font-size:19px;line-height:1.8">This spark was the foundation for my next&nbsp;move.</p>
-      <p class="hl" style="margin:0;font-size:19px;line-height:1.8">In 2022, my vision for Backyard Chess Club became a reality, with 12 students at Pooja Trivedi’s home, the first parent to open her backyard to us. The idea took root and blossomed in new&nbsp;neighborhoods.</p>
-      <p class="hl" style="margin:0;font-size:19px;line-height:1.8">Today Backyard Chess Club serves over 100 students, including top players from Audubon Park School, Baldwin Park Elementary and Lake Highland Prep. A vision drives it all: to offer kids the same gift that reignited my love for the game. Chess club that is welcoming, competitive and growth-oriented. My USCF rating has crossed 1700, but the real excitement? My students are right behind me and gaining&nbsp;fast!</p>
+      <p class="hl" style="margin:0;font-size:19px;line-height:1.8">I didn’t grow up playing chess. A friend’s dad beat me game after game, and I’ve been chasing the next move ever since. In 2022 that chase became Backyard Chess Club: 12 kids in one parent’s&nbsp;backyard.</p>
+      <sc-if value="{{storyOpen}}"><div style="display:flex;flex-direction:column;gap:22px">
+        <p class="hl" style="margin:0;font-size:19px;line-height:1.8">I didn’t grow up playing chess. A friend’s dad pulled out a board, brushed me up on the rules and then beat me several games in a row. He didn’t hesitate to throw in countless lines of banter too. Determined to improve, I joined the UCF Chess Club, but was met with an unwelcoming atmosphere. The upside was that a member offered for me to coach at a local school. Though new to the game, my love for working with kids, shaped by years of community service, shone&nbsp;through.</p>
+        <p class="hl" style="margin:0;font-size:19px;line-height:1.8">That first opportunity led to many more. I was quickly noticed by Stephen Crookston, owner of Board One Chess Academy, who invited me to assist at multiple schools. Within a year, I was leading programs at five schools and mentoring private students. My love for teaching chess deepened and as I poured into my students, my own game began to sharpen. I was falling in love with the game as a coach and a&nbsp;player.</p>
+        <p class="hl" style="margin:0;font-size:19px;line-height:1.8">In 2019, I returned to UCF Chess Club and discovered a new chess community that was welcoming, competitive and growth-oriented. Joined by new club friends, I competed in my first rated tournament, the 2019 U.S. Open, placing 2nd and earning an 1100 USCF&nbsp;rating.</p>
+        <p class="hl" style="margin:0;font-size:19px;line-height:1.8">Then came the pandemic. With in-person chess on hold, I adapted to virtual lessons and taught several lessons a day. As schools reopened, I knew I needed a better way to reach students. Remembering a backyard chess club Stephen hosted in Tampa, I reimagined it with&nbsp;intention.</p>
+        <p class="hl" style="margin:0;font-size:19px;line-height:1.8">This spark was the foundation for my next&nbsp;move.</p>
+        <p class="hl" style="margin:0;font-size:19px;line-height:1.8">In 2022, my vision for Backyard Chess Club became a reality, with 12 students at Pooja Trivedi’s home, the first parent to open her backyard to us. The idea took root and blossomed in new&nbsp;neighborhoods.</p>
+        <p class="hl" style="margin:0;font-size:19px;line-height:1.8">Today Backyard Chess Club serves over 100 students, including top players from Audubon Park School, Baldwin Park Elementary and Lake Highland Prep. A vision drives it all: to offer kids the same gift that reignited my love for the game. Chess club that is welcoming, competitive and growth-oriented. My USCF rating has crossed 1700, but the real excitement? My students are right behind me and gaining&nbsp;fast!</p>
+      </div></sc-if>
+      <button type="button" class="arrow" onClick="{{toggleStory}}" aria-expanded="{{storyAria}}" style="align-self:flex-start;background:none;border:0;padding:0;font-family:inherit;font-size:17px;cursor:pointer">{{storyBtn}}</button>
       <p class="h" style="margin:8px 0 0;font-size:clamp(26px,2.8vw,34px);line-height:1.35">Chess is more than a game. It’s how we help the next generation believe in themselves and find their next move. <span class="g">Empowering our kids to be capable learners and uncage the game.</span></p>
       <span style="font-family:'Urbanist',sans-serif;font-style:italic;font-size:22px;color:#FFC83D">— Coach Kiani Walker</span>
     </div>
   </div>
 </section>
 
-<section id="coaches" style="position:relative;padding:60px 0">
-  <div class="orb" aria-hidden="true" style="width:560px;height:420px;right:-220px;top:80px"></div>
-  <div class="wrap" style="position:relative;display:flex;flex-direction:column;gap:36px">
-    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px">
-      <div style="display:flex;flex-direction:column;gap:14px"><span class="eb">Coaches</span><h2 class="h" style="font-size:clamp(38px,4.6vw,60px)">Meet the <span class="g">coaches</span></h2></div>
-      <p class="hl" style="margin:0;max-width:420px;font-size:16px;line-height:1.6">A National Master, university grads and our top&nbsp;students.</p>
-    </div>
-    <div class="rv" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px">
-      <sc-for list="{{coaches}}" as="p" hint-placeholder-count="9">
-        <div class="gc" style="padding:12px 12px 20px;display:flex;flex-direction:column;gap:14px"><div class="pic"><img src="{{p.img}}" alt="{{p.n}}" style="aspect-ratio:1/1;height:auto;object-fit:cover;object-position:center top"></div><div style="padding:0 8px;display:flex;flex-direction:column;gap:4px"><strong style="font-size:17px">{{p.n}}</strong><span class="hl" style="font-size:14px">{{p.r}}</span></div></div>
-      </sc-for>
-    </div>
-  </div>
-</section>
+
+
+
 
 <section id="testimonials" style="position:relative;padding:60px 0">
   <div class="wrap" style="display:flex;flex-direction:column;gap:36px">
@@ -319,7 +332,9 @@ class Component extends DCLogic {
       { n: 'Anson Pileggi', r: 'Helper · WPHS IB Sophomore', img: '/assets/5125eee0b5b7.jpg' }
     ];
     const quotes = [{"t": "My favorite part of BYC is playing with friends… chess games and outside during break!", "n": "Kieran Knoll"}, {"t": "Seeing my brother in a chess lesson, the pieces were telling a story I wanted to learn.", "n": "Charlotte Anderson"}, {"t": "Chess has definitely improved my critical thinking and forward planning.", "n": "Ethan Hsu"}, {"t": "BYC grows my chess skills with interesting lectures and tournaments.", "n": "Ayden Anjarwalla"}, {"t": "Chess means everything to me.", "n": "Nikita Mylotskyi"}, {"t": "I enjoy the BYC skittle games when I can talk with friends and coaches.", "n": "Angad Pareek"}, {"t": "I play chess because it’s challenging.", "n": "Kannan Garg"}, {"t": "I value the take-home exercises and challenges BYC provides because it helps me set goals.", "n": "Xander Brink"}];
-    return { coaches, quotes };
+    const teams = [['Coaches', coaches.slice(0, 3)], ['Assistant coaches', coaches.slice(3, 6)], ['Student helpers', coaches.slice(6)]].map(([label, people]) => ({ label, people: people.map((c) => ({ ...c, school: c.r.split(' · ').slice(1).join(' · ') })) }));
+    const storyOpen = !!(this.state && this.state.story);
+    return { teams, quotes, storyOpen, storyAria: storyOpen ? 'true' : 'false', storyBtn: storyOpen ? 'Show less ↑' : 'Read the full story →', toggleStory: () => this.setState({ story: !storyOpen }) };
   }
   renderVals() {
     const o = this._rv() || {};
