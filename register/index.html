@@ -57,6 +57,14 @@ select.fld2 option{background:#0E0C12;color:#FFF}
 @keyframes sheetIn{from{opacity:0;transform:translate(-50%,-46%) scale(.97)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 @keyframes drawerIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
 .cartfab{animation:none}
+.zenith{list-style:none;border-radius:16px;border:1px solid transparent;background:linear-gradient(#120E18,#120E18) padding-box,linear-gradient(120deg,#B46BFF,#FF6EC7) border-box;animation:zenithGlow 2.2s ease-in-out infinite alternate;transition:transform .25s ease}
+.zenith:hover{transform:translateY(-2px)}
+.zt{background:linear-gradient(90deg,#D8A8FF,#FF9AD8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.zi{background:linear-gradient(135deg,#B46BFF,#FF6EC7)!important;color:#FFF!important}
+.suitebtn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:12px 14px;border-radius:12px;border:1px solid transparent;background:linear-gradient(#120E18,#120E18) padding-box,linear-gradient(120deg,#B46BFF,#FF6EC7) border-box;animation:zenithGlow 2.2s ease-in-out infinite alternate;color:#FFF;font-family:inherit;font-size:14px;font-weight:700;text-align:left;cursor:pointer;transition:all .2s ease}
+.suitebtn:hover{transform:translateY(-1px)}
+.ibtn{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex:none;border-radius:50%;background:#FFC83D;color:#0A0806;font-size:13px;font-weight:800;font-style:italic;font-family:Georgia,serif}
+.suiteic{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;flex:none;border-radius:12px;background:rgba(255,200,61,0.12);color:#FFC83D;font-size:22px}
 @media (max-width:900px){.regwrap{grid-template-columns:1fr!important}.regwrap>.gc{position:static!important}}
 @media (max-width:760px){.g2{grid-template-columns:1fr!important}.sheet-grid{grid-template-columns:1fr;gap:18px}.sheet{padding:18px;top:auto;bottom:0;left:0;right:0;transform:none;width:100%;max-height:92vh;border-radius:24px 24px 0 0;animation:none}.cartfab{right:12px;bottom:12px;left:12px;justify-content:center}}
 .prize-bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(7,6,10,0.25),rgba(7,6,10,0.72));opacity:0;transition:opacity .45s ease;pointer-events:none}
@@ -154,12 +162,11 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
         <span class="hl" style="font-size:15px;line-height:1.6">4 weeks with Suite Passes. No classes Dec 21 – Jan 3.</span>
         <div style="display:flex;flex-direction:column;gap:4px;margin-top:6px"><span><span class="num" style="font-size:44px">$450</span> <span class="hl" style="font-size:15px">early bird through Dec 10</span></span><span class="hl" style="font-size:15px">$500 after Dec 10</span></div>
         <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:8px"><a class="btn" href="/register/winter">Register for Winter 2027 →</a></div>
-        <span class="hl" style="font-size:14px;line-height:1.6">Use PRORATE1, 2 or 3 for missed classes. No refunds.</span>
       </div>
       <ul style="flex:1 1 400px;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px">
         <li class="gc" style="padding:16px 20px;display:flex;flex-direction:column;gap:4px"><strong style="font-size:16px">Weekly 2-hour club, dinner included</strong><span class="hl" style="font-size:15px;line-height:1.55">Lecture, tactics, openings and a ladder game for a weekly trophy.</span></li>
+        <li class="zenith" role="button" tabindex="0" onClick="{{openSuite}}" style="padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer"><span style="display:flex;flex-direction:column;gap:4px"><strong class="zt" style="font-size:16px">Nationals Suite &amp; States Suite passes</strong><span class="hl" style="font-size:15px;line-height:1.55">Coaches all weekend and a private team room.</span></span><span class="ibtn zi" aria-hidden="true">i</span></li>
         <li class="gc" style="padding:16px 20px;display:flex;flex-direction:column;gap:4px"><strong style="font-size:16px">Saturday online tournament</strong><span class="hl" style="font-size:15px;line-height:1.55">1.5 hours on Lichess every Saturday at 5:30 PM.</span></li>
-        <li class="gc" style="padding:16px 20px;display:flex;flex-direction:column;gap:4px"><strong style="font-size:16px">Nationals Suite &amp; States Suite passes</strong><span class="hl" style="font-size:15px;line-height:1.55">Coaching between rounds, a team room and a parent work space.</span></li>
         <li class="gc" style="padding:16px 20px;display:flex;flex-direction:column;gap:4px"><strong style="font-size:16px">Donuts in December</strong><span class="hl" style="font-size:15px;line-height:1.55">This month: score 10 in Puzzle Streak to earn a donut.</span></li>
       </ul>
     </div>
@@ -184,7 +191,27 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
     <div class="gc" style="padding:24px;display:flex;flex-direction:column;gap:8px"><strong style="font-size:17px">Questions?</strong><span class="hl" style="font-size:15px;line-height:1.55">Refunds, prorating and more.</span><a class="arrow" href="/clubs#faq">Read the FAQ →</a></div>
   </div>
 </section>
-<footer style="position:relative;border-top:1px solid rgba(255,255,255,0.08);padding:60px 0 36px">
+<sc-if value="{{suite}}">
+<div class="ovl" onClick="{{closeSuite}}"></div>
+<div class="sheet" role="dialog" aria-modal="true" aria-label="Nationals Suite and States Suite" style="width:min(720px,calc(100vw - 32px))">
+  <button class="xbtn" onClick="{{closeSuite}}" aria-label="Close">×</button>
+  <div style="display:flex;flex-direction:column;gap:18px">
+    <span class="eb">Included with Winter 2027</span>
+    <strong class="h" style="font-size:clamp(28px,4vw,38px);line-height:1.1">Nationals Suite <span class="g">&amp;</span> States Suite</strong>
+    <div class="g2" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="gc" style="padding:18px;display:flex;flex-direction:column;gap:4px"><span class="eb" style="font-size:11px">States Suite Pass</span><span class="num" style="font-size:34px">$110</span><span class="hl" style="font-size:13px">The full States weekend</span></div>
+      <div class="gc" style="padding:18px;display:flex;flex-direction:column;gap:4px"><span class="eb" style="font-size:11px">Nationals Suite Pass</span><span class="num" style="font-size:34px">$110</span><span class="hl" style="font-size:13px">The full Nationals weekend</span></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;gap:12px"><span class="suiteic">♞</span><div style="display:flex;flex-direction:column;gap:4px"><strong style="font-size:16px">Fully staffed by BYC coaches</strong><span class="hl" style="font-size:14px;line-height:1.55">Our coaches are on site from the first round to the last, all weekend, at both States and Nationals.</span></div></div>
+      <div style="display:flex;gap:12px"><span class="suiteic">♛</span><div style="display:flex;flex-direction:column;gap:4px"><strong style="font-size:16px">Game reviews between every round</strong><span class="hl" style="font-size:14px;line-height:1.55">Coaches go over each game with your child, fix mistakes while they are fresh and set a plan for the next round.</span></div></div>
+      <div style="display:flex;gap:12px"><span class="suiteic">♜</span><div style="display:flex;flex-direction:column;gap:4px"><strong style="font-size:16px">A private team room to rest and reset</strong><span class="hl" style="font-size:14px;line-height:1.55">A calm home base away from crowded hallways, so players can recharge and stay sharp game after game.</span></div></div>
+      <div style="display:flex;gap:12px"><span class="suiteic">♝</span><div style="display:flex;flex-direction:column;gap:4px"><strong style="font-size:16px">A space for parents</strong><span class="hl" style="font-size:14px;line-height:1.55">A dedicated area to work, relax and support your child, just steps away.</span></div></div>
+    </div>
+    <div class="gc" style="padding:16px 18px;border-color:rgba(255,200,61,0.45)"><span style="font-size:15px;line-height:1.55">A full weekend of coaching, game reviews and a home base, for just <strong class="g">$110 per pass.</strong></span></div>
+  </div>
+</div>
+</sc-if><footer style="position:relative;border-top:1px solid rgba(255,255,255,0.08);padding:60px 0 36px">
   <div class="wrap" style="display:flex;flex-wrap:wrap;gap:40px;justify-content:space-between">
     <div style="flex:1 1 260px;display:flex;flex-direction:column;gap:14px">
       <img src="/assets/fbed770f423c.png" alt="Backyard Chess Club" style="height:42px;width:auto;align-self:flex-start">
@@ -205,7 +232,8 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
 
 class Component extends DCLogic {
   _rv() {
-    return {};
+    const st = this.state || {};
+    return { suite: !!st.suite, openSuite: () => this.setState({ suite: true }), closeSuite: () => this.setState({ suite: false }) };
   }
   renderVals() {
     const o = this._rv() || {};

@@ -77,18 +77,21 @@ module.exports = async (req, res) => {
     meta('kind', 'shop'); meta('order', summary.join('; '));
   } else if (body.type === 'session') {
     const s = CAT.session;
-    const missed = Math.floor(Number(body.missed));
+    const DAYS = { Monday: ['Dec 7', 'Dec 14', 'Jan 4', 'Jan 11'], Tuesday: ['Dec 8', 'Dec 15', 'Jan 5', 'Jan 12'], Thursday: ['Dec 10', 'Dec 17', 'Jan 7', 'Jan 14'], Sunday: ['Dec 13', 'Dec 20', 'Jan 10', 'Jan 17'] };
     const student = clean(body.student, 80), grade = clean(body.grade, 10), club = clean(body.club, 60), parent = clean(body.parent, 80);
-    if (!(missed >= 0 && missed <= 3)) return bad(res, 'Please choose how many classes you will miss.');
     if (student.length < 3 || !GRADES.includes(grade) || !CLUBS.includes(club) || parent.length < 2) return bad(res, 'Please fill in every required field.');
+    const classDates = DAYS[club.split(' · ')[1]] || [];
+    const missedDates = [...new Set((Array.isArray(body.missedDates) ? body.missedDates : []).map((d) => clean(d, 10)))].filter((d) => classDates.includes(d));
+    if (missedDates.length > 3) return bad(res, 'You can miss up to 3 classes.');
+    const missed = missedDates.length;
     const early = Date.now() < Date.parse(s.early_until_utc);
     const base = early ? s.price_early : s.price;
     const total = base - missed * s.per_missed;
-    line(0, s.name, `${student} · ${grade} · ${club}${missed ? ` · ${missed} missed class${missed > 1 ? 'es' : ''} (−$${missed * s.per_missed})` : ''}${early ? ' · early bird' : ''}`, total * 100, 1);
+    line(0, s.name, `${student} · ${grade} · ${club}${missed ? ` · missing ${missedDates.join(', ')} (−$${missed * s.per_missed})` : ''}${early ? ' · early bird' : ''}`, total * 100, 1);
     params.cancel_url = `${origin}/register/winter`;
     params.payment_intent_data.description = `${s.name}: ${student}`;
     meta('kind', 'session'); meta('student', student); meta('grade', grade); meta('club', club); meta('parent', parent);
-    meta('missed_classes', String(missed)); meta('lichess', body.lichess); meta('notes', body.notes); meta('pricing', early ? 'early bird' : 'regular');
+    meta('missed_classes', String(missed)); meta('missed_dates', missedDates.join(', ') || 'none'); meta('lichess', body.lichess); meta('pricing', early ? 'early bird' : 'regular');
   } else if (body.type === 'camp') {
     const week = body.week === 'july' ? 'july' : body.week === 'june' ? 'june' : '';
     const care = CARE[body.care] ? body.care : '';
