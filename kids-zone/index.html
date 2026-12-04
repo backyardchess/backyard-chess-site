@@ -244,7 +244,7 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
             <sc-if value="{{me.isChamp}}"><sc-for list="{{me.champ}}" as="c" hint-placeholder-count="1"><div style="{{c.box}}"><span style="font-size:52px;line-height:1;filter:drop-shadow(0 0 8px {{c.glow}})">🏆</span><div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;font-weight:800;letter-spacing:0.16em;color:{{c.col}}">{{c.title}}</span><strong class="h" style="font-size:30px">{{c.year}}</strong><span class="hl" style="font-size:13px">{{c.note}}</span></div></div></sc-for></sc-if>
             <sc-if value="{{me.hasTrophies}}">
               <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px">
-                <sc-for list="{{me.trophies}}" as="t" hint-placeholder-count="3"><div class="gc" style="padding:16px;display:flex;flex-direction:column;gap:6px;align-items:flex-start"><span style="font-size:36px;line-height:1">{{t.icon}}</span><strong style="font-size:15px">{{t.title}}</strong><span class="hl" style="font-size:13px;line-height:1.4">{{t.sub}}</span></div></sc-for>
+                <sc-for list="{{me.trophies}}" as="t" hint-placeholder-count="3"><div class="gc" style="padding:16px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;position:relative;{{t.box}}"><span style="{{t.tagStyle}}">RARE</span><span style="font-size:36px;line-height:1">{{t.icon}}</span><strong style="font-size:15px">{{t.title}}</strong><span class="hl" style="font-size:13px;line-height:1.4">{{t.sub}}</span></div></sc-for>
               </div>
             </sc-if>
             <sc-if value="{{me.noTrophies}}"><p class="hl" style="margin:0;font-size:15px;line-height:1.6">No yearly medals yet. Finish top 3 in BYC wins, 1st place finishes or games played this year to win one on December&nbsp;31.</p></sc-if>
@@ -629,6 +629,28 @@ class Component extends DCLogic {
       me.tierNext = nt ? 'Next: ' + nt[1] + ' crow in ' + (nt[0] - months) + (nt[0] - months === 1 ? ' month' : ' months') + '.' : 'You have every crow. Legend.';
       const c0 = D.coach[x.id];
       const tr = (medalsOf[x.id] || []).slice().sort((a, b) => a.place - b.place || b.yr - a.yr).map((m) => ({ icon: ICON[m.place], title: ['1st', '2nd', '3rd'][m.place] + ' · ' + m.yr, sub: m.title }));
+      tr.forEach((t) => { t.box = ''; t.tagStyle = 'display:none'; });
+      const pkMax = Math.max(0, ...['bullet', 'blitz', 'rapid', 'classical'].map((k) => (x.pk && x.pk[k] ? x.pk[k][0] : 0)));
+      const firm = (k, r) => x.p[k] && !x.p[k][2] && x.p[k][0] >= r;
+      const cst = c0 && c0.st, stN = cst ? cst.w + cst.l + cst.d : 0, ac = (D.act && D.act.d && D.act.d[x.id]) || null;
+      const RARE = [
+        [x.coach, '🎓', 'Coach', 'Teaches at Backyard Chess Club'],
+        [x.fe && x.fe[1] < 1664582400000, '🌱', 'Founding Crow', 'Played in our first BYC arenas, summer 2022'],
+        [x.t >= 25, '🦅', 'Arena Ace', x.t + ' BYC arena titles'],
+        [x.tp >= 100, '🧱', 'Iron Crow', x.tp + ' BYC tournaments played'],
+        [x.g >= 1000, '💯', 'Century Grinder', fmt(x.g) + ' BYC tournament games'],
+        [pkMax >= 2000, '👑', '2000 Club', 'Peaked at ' + pkMax + ' in a time control'],
+        [firm('bullet', 1500) && firm('blitz', 1500) && firm('rapid', 1500), '🎯', 'Triple Threat', '1500+ in bullet, blitz and rapid'],
+        [x.p.bullet && x.p.bullet[1] >= 5000, '⚡', 'Lightning Hands', fmt(x.p.bullet ? x.p.bullet[1] : 0) + ' bullet games'],
+        [x.p.puzzle && x.p.puzzle[1] >= 5000, '🧩', 'Puzzle Machine', fmt(x.p.puzzle ? x.p.puzzle[1] : 0) + ' rated puzzles'],
+        [x.p.storm && x.p.storm[0] >= 40, '🌪️', 'Storm Chaser', x.p.storm ? x.p.storm[0] + ' in Puzzle Storm' : ''],
+        [cst && cst.mate >= 35, '🗡️', 'Checkmate Artist', cst ? cst.mate + ' checkmates in recent games' : ''],
+        [cst && stN >= 20 && cst.resign === 0, '🛡️', 'Never Surrenders', 'No resignations in ' + stN + ' recent games'],
+        [ac && ac[3] >= 600, '🔥', 'December Grinder', ac ? Math.round(ac[3] / 60) + ' hours on Lichess this month' : '']
+      ].filter((r) => r[0]).map(([, icon, title, sub]) => ({ icon, title, sub,
+        box: 'border-color:rgba(216,168,255,0.55);background:linear-gradient(160deg,rgba(180,107,255,0.16),rgba(255,110,199,0.05));box-shadow:0 0 28px -8px rgba(180,107,255,0.6)',
+        tagStyle: 'position:absolute;top:12px;right:12px;font-size:9px;font-weight:800;letter-spacing:0.16em;padding:3px 8px;border-radius:999px;color:#FFFFFF;background:linear-gradient(90deg,#B46BFF,#FF6EC7)' }));
+      tr.push(...RARE);
       me.trophies = tr; me.hasTrophies = tr.length > 0; me.noTrophies = tr.length === 0;
       const earned = BADGES.map(([icon, name, fn, th, unit, raw]) => {
         const v = fn(x) || 0; let lv = -1; th.forEach((t, i) => { if (v >= t) lv = i; });
