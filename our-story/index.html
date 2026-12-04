@@ -18,6 +18,9 @@ a{color:#FFC83D}a:hover{color:#FFE08A}
 .g{color:#FFC83D;font-style:italic;text-shadow:0 0 32px rgba(255,200,61,0.55)}
 .eb{font-size:12px;font-weight:700;letter-spacing:0.28em;text-transform:uppercase;color:#FFC83D}
 .hl{color:rgba(255,255,255,0.64);transition:color .45s ease}
+.hl,blockquote{text-align:justify;text-wrap:pretty;hyphens:auto;-webkit-hyphens:auto;hyphenate-limit-chars:7 3 3}
+.btn,.btn2{white-space:nowrap}
+[style*="text-align:center"] .hl,[style*="text-align: center"] .hl,.hl[style*="text-align:center"]{text-align-last:center}
 .hl:hover,.gc:hover .hl{color:#FFFFFF}
 .gc{background:linear-gradient(180deg,rgba(255,255,255,0.05),rgba(255,255,255,0.015));border:1px solid rgba(255,255,255,0.09);border-radius:18px;transition:transform .5s cubic-bezier(.2,.8,.2,1),border-color .5s ease,box-shadow .5s ease,background-color .5s ease}
 .gc:hover{transform:translateY(-6px);border-color:rgba(255,200,61,0.65);background:linear-gradient(180deg,rgba(255,200,61,0.09),rgba(255,200,61,0.02));box-shadow:0 24px 60px -20px rgba(255,200,61,0.5),inset 0 0 0 1px rgba(255,200,61,0.15)}
@@ -108,7 +111,7 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
     <div style="flex:999 1 480px;min-width:0;display:flex;flex-direction:column;gap:18px">
       <span class="eb">Our story</span>
       <h1 class="h" style="font-size:clamp(48px,6.2vw,84px)">Why Backyard <span class="g">Chess Club?</span></h1>
-      <p class="hl" style="margin:0;font-size:20px;line-height:1.7;color:rgba(255,255,255,0.85)">Because we build more than skill. We build confidence, competition and community. Backyard Chess Club was founded on a simple belief that players of all ages learn best through friendly, yet fiery competition.</p>
+      <p class="hl" style="margin:0;font-size:20px;line-height:1.7;color:rgba(255,255,255,0.85)">We build more than skill: confidence, competition and community.</p>
     </div>
   </div>
 </section>
@@ -151,7 +154,7 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
   <div class="wrap" style="position:relative;display:flex;flex-direction:column;gap:36px">
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px">
       <div style="display:flex;flex-direction:column;gap:14px"><span class="eb">Coaches</span><h2 class="h" style="font-size:clamp(38px,4.6vw,60px)">Meet the <span class="g">coaches</span></h2></div>
-      <p class="hl" style="margin:0;max-width:420px;font-size:16px;line-height:1.6">A National Master, university grads and our own strongest students, coaching every club.</p>
+      <p class="hl" style="margin:0;max-width:420px;font-size:16px;line-height:1.6">A National Master, university grads and our top students.</p>
     </div>
     <div class="rv" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px">
       <sc-for list="{{coaches}}" as="p" hint-placeholder-count="9">
@@ -191,7 +194,7 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
   <div class="wrap" style="display:flex;flex-wrap:wrap;gap:40px;justify-content:space-between">
     <div style="flex:1 1 260px;display:flex;flex-direction:column;gap:14px">
       <img src="/assets/fbed770f423c.png" alt="Backyard Chess Club" style="height:42px;width:auto;align-self:flex-start">
-      <p class="hl" style="margin:0;font-size:15px;line-height:1.6;max-width:300px">Kids' chess clubs, summer camps and a tournament team in Orlando.</p>
+      <p class="hl" style="margin:0;font-size:15px;line-height:1.6;max-width:300px">Kids' chess clubs and camps in Orlando.</p>
     </div>
     <div style="display:flex;flex-direction:column;gap:12px;font-size:15px"><span class="eb">Play</span><a class="flink" href="/clubs">Find a club</a><a class="flink" href="/register">Register</a><a class="flink" href="/camps">Summer camp</a><a class="flink" href="/clubs#schedule">Schedule</a><a class="flink" href="/faq">FAQ</a></div>
     <div style="display:flex;flex-direction:column;gap:12px;font-size:15px"><span class="eb">Club</span><a class="flink" href="/results">Results</a><a class="flink" href="/kids-zone">Kids Zone</a><a class="flink" href="/our-story">Our story</a><a class="flink" href="/our-story#coaches">Coaches</a><a class="flink" href="/our-story#testimonials">Testimonials</a><a class="flink" href="/#guide">Free how-to-play guide</a></div>
