@@ -207,8 +207,8 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
 </div>
 </template>
 <div id="dc-root"></div>
-<script src="/assets/dc-lite.js?v=2686649b"></script>
-<script src="/assets/carousel.js?v=2686649b" defer></script>
+<script src="/assets/dc-lite.js?v=755744f8"></script>
+<script src="/assets/carousel.js?v=755744f8" defer></script>
 <script>
 
 class Component extends DCLogic {
@@ -226,7 +226,7 @@ class Component extends DCLogic {
       if (!ok) seen = !false || window.__bycIntroSeen === true;
       try { if (/[?&]intro\b/.test(location.search)) seen = false; } catch (e) {}
       window.__bycIntroSeen = true;
-      this._intro = seen ? 'q' : '';
+      this._intro = '';
     }
     o.introCls = this._intro;
     return o;

@@ -114,7 +114,7 @@
       if (!eb) return;
       done = true;
       var y0 = Math.max(0, Math.min(140, window.scrollY + eb.getBoundingClientRect().top - hdr0 - 28));
-      if (y0 > 8) window.scrollTo({ top: y0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      if (y0 > 8) window.scrollTo({ top: y0, behavior: 'instant' });
       return;
     }
     done = true;
@@ -125,8 +125,10 @@
     if (r.height + hdr + 32 <= vh) y = window.scrollY + r.bottom - vh + 24;
     else y = window.scrollY + r.top - hdr - 16;
     y = Math.max(0, Math.min(y, window.scrollY + r.top - hdr - 16));
-    if (y > 8) window.scrollTo({ top: y, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    if (y > 8) window.scrollTo({ top: y, behavior: 'instant' });
   }
-  window.addEventListener('load', function () { setTimeout(go, 350); });
-  setTimeout(go, 900);
+  try { history.scrollRestoration = 'manual'; } catch (e) {}
+  window.addEventListener('dc:render', function () { requestAnimationFrame(go); });
+  window.addEventListener('load', go);
+  setTimeout(go, 200);
 })();
