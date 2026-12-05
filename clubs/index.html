@@ -204,7 +204,7 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
     <nav class="nav" aria-label="Main" style="display:flex;gap:4px"><a href="/clubs" class="on" aria-current="page">Clubs</a><a href="/camps">Camps</a><a href="/our-story">Our story</a><a href="/results">Results</a><a href="/faq">FAQ</a><a href="/shop">Shop</a><a href="/kids-zone">Kids Zone</a></nav>
     <div style="display:flex;gap:8px;align-items:center"><a class="btn2 hide-m" href="/free-lesson" style="min-height:44px;padding:0 18px;font-size:15px">Free lesson</a><a class="btn" href="/register" style="min-height:44px;padding:0 20px;font-size:15px">Register</a></div>
   </div>
-</header><section style="position:relative;padding:96px 0 56px">
+</header><section style="position:relative;padding:64px 0 34px">
   <div class="orb" aria-hidden="true" style="width:520px;height:520px;top:-180px;left:50%;margin-left:-260px"></div>
   <div class="wrap" style="position:relative;display:flex;flex-direction:column;gap:18px;align-items:flex-start">
     <span class="eb">Weekly clubs</span>
@@ -389,7 +389,7 @@ class Component extends DCLogic {
     const clubs = ['Audubon Park', 'Baldwin Park', 'Dr. Phillips', 'Windermere'].concat(SOON).map((n) => { const soon = SOON.includes(n); return {
       name: n, eb: soon ? 'Coming soon' : 'Orlando', ebStyle: 'font-size:11px;' + (soon ? 'color:#D8A8FF' : ''),
       href: '/free-lesson#club=' + encodeURIComponent(n),
-      style: 'min-height:110px;padding:22px;display:flex;flex-direction:column;gap:8px;justify-content:center;text-align:left;color:#FFFFFF;text-decoration:none;cursor:pointer;' + (soon ? 'border-style:dashed;opacity:0.85;' : '') }; });
+      style: 'min-height:92px;padding:18px 22px;display:flex;flex-direction:column;gap:8px;justify-content:center;text-align:left;color:#FFFFFF;text-decoration:none;cursor:pointer;' + (soon ? 'border-style:dashed;opacity:0.85;' : '') }; });
     const sessions = [
       { name: 'Back to School', dates: 'Aug 17 – Oct 11', done: true, note: 'No class Labor Day weekend, Sep 6 and 7.' },
       { name: 'Fall', dates: 'Oct 12 – Dec 6', done: true, note: 'No class Nov 23–29. Includes a hoodie.' },
