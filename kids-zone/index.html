@@ -596,9 +596,9 @@ class Component extends DCLogic {
       const T = (t, x0, y0, font, color, align) => { g.font = font; g.fillStyle = color; g.textAlign = align || 'left'; g.fillText(t, x0, y0); };
       const fit = (t, font0, size, maxW) => { let s = size; g.font = font0.replace('SZ', String(s)); while (g.measureText(t).width > maxW && s > 20) { s -= 2; g.font = font0.replace('SZ', String(s)); } return font0.replace('SZ', String(s)); };
       if (story) {
-        T('BACKYARD CHESS CLUB', 80, 140, '800 34px Urbanist, sans-serif', '#FFFFFF'); T('BYC PLAYER CARD', W - 80, 140, '800 30px Urbanist, sans-serif', '#FFC83D', 'right');
-        T('BYC Member Since ' + me.sinceShort, 80, 290, '600 40px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.7)');
-        g.font = fit(me.u, '800 SZpx Urbanist, sans-serif', 120, W - 160); g.fillStyle = gold(300, 420); g.textAlign = 'left'; g.fillText(me.u, 80, 410);
+        T('BACKYARD CHESS CLUB', 80, 150, '800 34px Urbanist, sans-serif', '#FFFFFF'); T('BYC PLAYER CARD', W - 80, 150, '800 30px Urbanist, sans-serif', '#FFC83D', 'right');
+        T('BYC Member Since ' + me.sinceShort, 80, 250, '600 40px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.7)');
+        g.font = fit(me.u, '800 SZpx Urbanist, sans-serif', 128, W - 160); g.fillStyle = gold(270, 390); g.textAlign = 'left'; g.fillText(me.u, 76, 380);
         g.font = '800 230px Urbanist, sans-serif'; g.fillStyle = gold(480, 700); g.fillText(wr.big, 70, 690);
         T(wr.bigL, 80, 770, '600 42px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.9)');
         wr.cells.forEach((c, i) => { const cx = 80 + (i % 2) * 470, cy = 840 + Math.floor(i / 2) * 260; g.fillStyle = 'rgba(255,255,255,0.06)'; g.strokeStyle = 'rgba(255,255,255,0.12)'; g.lineWidth = 2; rr(cx, cy, 450, 230, 36); g.fill(); g.stroke();
@@ -606,12 +606,12 @@ class Component extends DCLogic {
         let yy = 1400;
         if (wr.hasLegend) { T('LEGENDARY', 80, yy, '800 30px Urbanist, sans-serif', 'rgba(255,255,255,0.55)'); wr.legend.slice(0, wr.hasMedals ? 2 : 3).forEach((l, i) => T(l.icon + '  ' + l.t, 80, yy + 60 + i * 50, '700 36px "Plus Jakarta Sans", sans-serif', '#FFFFFF')); yy += 70 + Math.min(wr.hasMedals ? 2 : 3, wr.legend.length) * 50; }
         if (wr.hasMedals) { T('ACHIEVEMENTS', 80, yy, '800 30px Urbanist, sans-serif', 'rgba(255,255,255,0.55)'); T(wr.medals, 80, yy + 80, '60px sans-serif', '#FFFFFF'); yy += 130; }
-        if (wr.hasOpW && yy + 40 <= 1680) { T('Favorite Opening (White): ' + wr.opW, 80, yy + 40, '600 32px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.85)'); yy += 48; }
-        if (wr.hasOpB && yy + 40 <= 1680) { T('Favorite Defense (Black): ' + wr.opB, 80, yy + 40, '600 32px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.85)'); }
-        g.fillStyle = 'rgba(255,200,61,0.35)'; g.fillRect(80, 1712, W - 160, 3);
-        T('Think you can beat me?', 80, 1786, '800 54px Urbanist, sans-serif', '#FFFFFF');
-        T('Follow me on Lichess', 80, 1846, '700 40px "Plus Jakarta Sans", sans-serif', '#FFC83D');
-        T('lichess.org/@/' + me.u, 80, 1892, '500 34px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.6)');
+        if (wr.hasOpW && yy + 40 <= 1656) { T('Favorite Opening (White): ' + wr.opW, 80, yy + 40, '600 32px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.85)'); yy += 48; }
+        if (wr.hasOpB && yy + 40 <= 1656) { T('Favorite Defense (Black): ' + wr.opB, 80, yy + 40, '600 32px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.85)'); }
+        g.fillStyle = 'rgba(255,200,61,0.35)'; g.fillRect(80, 1688, W - 160, 3);
+        T('Think you can beat me?', 80, 1762, '800 54px Urbanist, sans-serif', '#FFFFFF');
+        T('Follow me on Lichess', 80, 1820, '700 40px "Plus Jakarta Sans", sans-serif', '#FFC83D');
+        T('lichess.org/@/' + me.u, 80, 1864, '500 34px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.6)');
       } else {
         T('BACKYARD CHESS CLUB', 80, 112, '800 30px Urbanist, sans-serif', '#FFFFFF'); T('BYC PLAYER CARD', W - 80, 112, '800 28px Urbanist, sans-serif', '#FFC83D', 'right');
         T('BYC Member Since ' + me.sinceShort, 80, 184, '600 34px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.7)');
