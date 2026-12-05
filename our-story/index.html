@@ -23,6 +23,7 @@
 <meta name="twitter:description" content="Why Backyard Chess Club exists, what we stand for and the coaches who make it happen.">
 <meta name="twitter:image" content="https://backyard-chess-site.vercel.app/assets/og-image.jpg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>.intro:not(.go),.intro:not(.go) *{animation-play-state:paused!important}</style>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Urbanist:ital,wght@0,500;0,600;0,700;0,800;1,600;1,700&amp;display=swap" rel="stylesheet">
@@ -185,7 +186,7 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
 
 
 .intro{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden;animation:inGone 0s linear 3.1s forwards}
-.intro .hole{position:absolute;left:50%;top:50%;width:0;height:0;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 300vmax #07060A,0 0 70px 8px rgba(255,200,61,0.7),inset 0 0 50px 6px rgba(255,200,61,0.5);animation:inHole 1.3s cubic-bezier(.75,0,.2,1) 1.35s forwards}
+@property --hr{syntax:'<length>';inherits:false;initial-value:0px}.intro .hole{position:absolute;inset:0;--hr:0px;background:radial-gradient(circle at 50% 50%,rgba(7,6,10,0) 0,rgba(7,6,10,0) max(0px,calc(var(--hr) - 46px)),rgba(255,200,61,0.42) max(1px,calc(var(--hr) - 6px)),rgba(255,214,110,0.9) max(2px,var(--hr)),#07060A max(3px,calc(var(--hr) + 3px)));animation:inHole 1.3s cubic-bezier(.75,0,.2,1) 1.35s forwards}
 .intro .glow{position:absolute;left:50%;top:46%;width:80vmin;height:80vmin;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,200,61,0.38),rgba(255,200,61,0.08) 45%,rgba(255,200,61,0) 70%);opacity:0;animation:inGlow 1.7s ease-out forwards}
 .intro .king{position:absolute;left:50%;top:46%;width:min(80vmin,520px);transform:translate(-50%,-50%) scale(.7);opacity:0;animation:inKing 1.45s cubic-bezier(.2,.8,.2,1) forwards}
 .intro .king svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 0 18px rgba(255,200,61,0.45))}
@@ -201,7 +202,7 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
 @keyframes inKing{0%{opacity:0;transform:translate(-50%,-50%) scale(.6);filter:blur(0)}25%{opacity:1}55%{transform:translate(-50%,-50%) scale(1)}82%{opacity:1;transform:translate(-50%,-50%) scale(1.04);filter:blur(0)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.3);filter:blur(8px)}}
 @keyframes inBurst{0%{opacity:0;transform:translate(0,0) scale(.35) rotate(var(--r))}10%{opacity:1}70%{opacity:1;filter:blur(0)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(var(--s)) rotate(var(--r));filter:blur(var(--b))}}
 @keyframes inFeather{0%{opacity:0;transform:translate(0,0) rotate(0deg) scale(.6)}12%{opacity:1}70%{opacity:.8}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--rot)) scale(1)}}
-@keyframes inHole{0%{width:0;height:0}100%{width:260vmax;height:260vmax}}
+@keyframes inHole{0%{--hr:0px}100%{--hr:130vmax}}
 @keyframes inGone{to{visibility:hidden}}
 .intro.q{animation:inGone 0s linear 2.1s forwards}
 .intro.q .king{display:none}
@@ -398,6 +399,10 @@ class Component extends DCLogic {
 
 DCLite.mount(document.getElementById('dc-root'), document.getElementById('dc-tpl'), Component);
 document.querySelectorAll('[data-yr]').forEach((e) => { e.textContent = new Date().getFullYear(); });
+(function () { var i = document.querySelector('.intro'); if (!i) return; var on = false;
+  var go = function () { if (on) return; on = true; i.classList.add('go'); };
+  requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(go, 60); }); });
+  setTimeout(go, 6000); })();
 if (/^#[A-Za-z][\w-]*$/.test(location.hash)) setTimeout(() => { const el = document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView(); }, 300);
 </script>
 </body>
