@@ -517,7 +517,8 @@ class Component extends DCLogic {
 
     // ---- badges ----
     const best = (x) => { let b = null; for (const [k, l] of MAIN) { const v = x.p[k]; if (v && !v[2] && v[1] >= 10 && (!b || v[0] > b[0])) b = [v[0], l]; } return b; };
-    const peakOf = (x, k) => Math.max(x.pk && x.pk[k] ? x.pk[k][0] : 0, x.p[k] && !x.p[k][2] ? x.p[k][0] : 0);
+    const okK = (x, k) => !!(x.p && x.p[k] && !x.p[k][2]);
+    const peakOf = (x, k) => okK(x, k) ? Math.max(x.pk && x.pk[k] ? x.pk[k][0] : 0, x.p[k][0]) : 0;
     const BADGES = [
       ['💥', 'Bullet', (x) => peakOf(x, 'bullet'), [1100, 1500, 1800, 2100, 2500], 'peak rating', true],
       ['⚡', 'Blitz', (x) => peakOf(x, 'blitz'), [1100, 1400, 1700, 2000, 2300], 'peak rating', true],
@@ -657,7 +658,7 @@ class Component extends DCLogic {
       const tr = (medalsOf[x.id] || []).slice().sort((a, b) => a.place - b.place || b.yr - a.yr).map((m) => ({ icon: ICON[m.place], title: ['1st', '2nd', '3rd'][m.place] + ' · ' + m.yr, sub: m.title }));
       const SHORT = { 'Most BYC wins': 'Wins', 'Most BYC 1st places': '1st places', 'Most BYC games played': 'Games' };
       tr.forEach((t, i) => { const m = (medalsOf[x.id] || []).slice().sort((a, b) => a.place - b.place || b.yr - a.yr)[i]; t.cls = ['r-gold', 'r-silver', 'r-bronze'][m.place]; t.l1 = String(m.yr); t.l2 = SHORT[m.title] || m.title; });
-      const pkMax = Math.max(0, ...['bullet', 'blitz', 'rapid', 'classical'].map((k) => (x.pk && x.pk[k] ? x.pk[k][0] : 0)), ...['ultraBullet', 'bullet', 'blitz', 'rapid', 'classical'].map((k) => (x.p[k] ? x.p[k][0] : 0)));
+      const pkMax = Math.max(0, ...['ultraBullet', 'bullet', 'blitz', 'rapid', 'classical'].map((k) => peakOf(x, k)));
       const firm = (k, r) => x.p[k] && !x.p[k][2] && x.p[k][0] >= r;
       const cst = c0 && c0.st, stN = cst ? cst.w + cst.l + cst.d : 0, ac = (D.act && D.act.d && D.act.d[x.id]) || null;
       const RARE = [
@@ -713,9 +714,9 @@ class Component extends DCLogic {
       const medalList = [...allCh.map((c) => ({ icon: '🏆', tip: ((c.place || 1) === 1 ? 'Champion' : c.place === 2 ? '2nd place' : '3rd place') + ' · ' + c.year + ' ' + c.event + (c.section && c.section !== 'Overall' ? ' ' + c.section : '') })),
         ...(me.rareList || []).map((r) => ({ icon: r.icon, tip: r.title + ' · ' + r.sub })),
         ...(medalsOf[x.id] || []).slice().sort((a, b) => a.place - b.place || b.yr - a.yr).map((m) => ({ icon: ICON[m.place], tip: ['1st', '2nd', '3rd'][m.place] + ' · ' + m.yr + ' · ' + m.title }))];
-      const pk = (() => { let b = null; for (const [k, l] of MAIN) { const v = x.pk && x.pk[k]; if (v && (!b || v[0] > b[0])) b = [v[0], l, v[1]]; } return b; })();
+      const pk = (() => { let b = null; for (const [k, l] of MAIN) { const v = okK(x, k) && x.pk && x.pk[k]; if (v && (!b || v[0] > b[0])) b = [v[0], l, v[1]]; } return b; })();
       const mon = (t) => new Date(t).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
-      wr = { big: pk ? String(pk[0]) : (br ? String(br[0]) + (br[2] ? '?' : '') : fmt(gamesAll)), bigL: pk ? 'Peak rating · ' + pk[1] + ' · ' + mon(pk[2]) : (br ? 'Best rating · ' + br[1] : 'games played'),
+      wr = { big: pk ? String(pk[0]) : (br && !br[2] ? String(br[0]) : fmt(gamesAll)), bigL: pk ? 'Peak rating · ' + pk[1] + ' · ' + mon(pk[2]) : (br && !br[2] ? 'Best rating · ' + br[1] : 'games played'),
         cells: cells.slice(0, 4), legend, hasLegend: legend.length > 0, medalList, medals: tc, hasMedals: !!tc, opW: opW ? opW[0].slice(2) : '', hasOpW: !!opW, opB: opB ? opB[0].slice(2) : '', hasOpB: !!opB,
         anim: 'animation:' + (st.flip ? 'popA' : 'popB') + ' .8s cubic-bezier(.2,.8,.2,1) backwards' };
       me.isCoach = !!x.coach; me.notCoach = !x.coach;
@@ -765,8 +766,8 @@ class Component extends DCLogic {
     const resStyle = 'animation:' + (st.flip ? 'popA' : 'popB') + ' .6s cubic-bezier(.2,.8,.2,1) backwards';
 
     const allQ = ((st.allQ || '') + '').trim().toLowerCase();
-    const allPeak = (x) => { let b = 0; for (const k of ['ultraBullet', 'bullet', 'blitz', 'rapid', 'classical']) { const v = (x.pk && x.pk[k] && x.pk[k][0]) || (x.p && x.p[k] && x.p[k][0]) || 0; if (v > b) b = v; } return b; };
-    const toBtn = (x) => ({ u: x.u, sub: allPeak(x) ? 'Peak ' + allPeak(x) : 'New player', pick: () => { this.setState({ showAll: false }); run(x.u); } });
+    const allPeak = (x) => { let b = 0; for (const k of ['ultraBullet', 'bullet', 'blitz', 'rapid', 'classical']) { const v = peakOf(x, k); if (v > b) b = v; } return b; };
+    const toBtn = (x) => ({ u: x.u, sub: allPeak(x) ? 'Peak ' + allPeak(x) : ((n) => n ? fmt(n) + ' games' : 'New player')(Object.entries(x.p || {}).filter(([k]) => !['puzzle', 'storm', 'racer', 'streak'].includes(k)).reduce((a, [, v]) => a + v[1], 0)), pick: () => { this.setState({ showAll: false }); run(x.u); } });
     const byName = (a, b) => a.u.toLowerCase().localeCompare(b.u.toLowerCase());
     const allGroups = [['Coaches', (D.coaches || [])], ['Players', K]].map(([label, L]) => ({ label: label + ' (' + L.filter((x) => !allQ || x.u.toLowerCase().includes(allQ)).length + ')', people: L.filter((x) => !allQ || x.u.toLowerCase().includes(allQ)).slice().sort(byName).map(toBtn) })).filter((g) => g.people.length);
     return { showAll: !!st.showAll, openAll, closeAll, filterAll, allGroups, allNone: allGroups.length === 0, allCount: (K.length + (D.coaches || []).length) + ' players and coaches', guide, openGuide, closeGuide, showGuide: !!st.showGuide && !!me0, openTiers, closeTiers, showTiers: !!st.showTiers && !!me0, champYears: [...new Set(CH.map((c) => c.year))].sort((a, b) => b - a).map((yr) => { const rs = CH.filter((c) => c.year === yr).sort((a, b) => (a.place || 1) - (b.place || 1)); return { year: String(yr), event: rs[0].event, rows: rs.map((c) => ({ ...TC(c.place || 1), icon: '', name: c.name || c.u, label: (c.section && c.section !== 'Overall' ? c.section + ' · ' : '') + ((c.place || 1) === 1 ? '1st place' : c.place === 2 ? '2nd place' : '3rd place'), url: c.u ? prof(c.u) : '#' })) }; }), hasChamps: CH.length > 0, stats, setStats, boards, halls, active, hasActive: active.length > 0, years, race, wr, setCard, shareCard, downloadCard, shareMsg: st.shareMsg || '', hasShareMsg: !!st.shareMsg, setInput, lookup, sugg, hasSugg: sugg.length > 0, q, found: !!me0, notFound: !!q && !me0, me, coach, resStyle };
