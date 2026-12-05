@@ -217,6 +217,7 @@ a.wow:hover,a.wow:focus-visible,a.wow.zen{border-color:transparent;background:li
 a.wow:hover .wow-t,a.wow:focus-visible .wow-t,a.wow.zen .wow-t{color:#FFD9F1;text-shadow:0 0 18px rgba(255,110,199,0.75)}
 a.wow:hover .wow-ic,a.wow:focus-visible .wow-ic,a.wow.zen .wow-ic{background:linear-gradient(135deg,#B46BFF,#FF6EC7);box-shadow:0 0 22px rgba(255,110,199,0.9)}
 a.wow.zen{animation:zenithGlow .35s ease-in-out 2 alternate}
+.zsheet{border:1px solid transparent!important;background:linear-gradient(180deg,#171021,#0E0A14) padding-box,linear-gradient(120deg,#B46BFF,#FF6EC7) border-box!important;box-shadow:0 30px 90px -20px rgba(180,107,255,0.55),0 0 60px -20px rgba(255,110,199,0.45)!important}.zsheet .eb{color:#D8A8FF}.zsheet .g{color:#FF8BD5;text-shadow:0 0 28px rgba(255,110,199,0.6)}.zsheet .num{background:linear-gradient(120deg,#C98CFF,#FF7ACB);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(200,120,255,0.45))}.zsheet .gc{border-color:rgba(180,107,255,0.28);background:linear-gradient(180deg,rgba(180,107,255,0.08),rgba(255,110,199,0.03))}.zsheet .gc:hover{border-color:rgba(255,110,199,0.6);background:linear-gradient(180deg,rgba(180,107,255,0.14),rgba(255,110,199,0.05));box-shadow:0 24px 60px -20px rgba(180,107,255,0.55)}.zsheet .suiteic{background:linear-gradient(135deg,rgba(180,107,255,0.22),rgba(255,110,199,0.16));color:#F0C6FF}.zsheet .xbtn{border-color:rgba(255,110,199,0.55)!important;color:#FFB8E8!important}.zsheet .zfoot{border:1px solid transparent;background:linear-gradient(#1A1124,#1A1124) padding-box,linear-gradient(120deg,#B46BFF,#FF6EC7) border-box;animation:zenithGlow 2.2s ease-in-out infinite alternate}.zsheet .zfoot strong.g{color:#FF8BD5}
 @keyframes zenithGlow{from{box-shadow:0 0 14px -4px rgba(180,107,255,0.7)}to{box-shadow:0 0 28px 2px rgba(255,110,199,0.75)}}
 .tipw{position:relative;display:inline-block;cursor:default;outline:none}.tipw:hover,.tipw:focus{z-index:60}.tipw .tipt{position:absolute;left:-4px;bottom:calc(100% + 8px);transform:translateY(4px);white-space:nowrap;background:#16131C;color:#FFFFFF;border:1px solid rgba(255,200,61,0.6);border-radius:10px;padding:6px 10px;font:600 12px 'Plus Jakarta Sans',sans-serif;letter-spacing:0;box-shadow:0 8px 24px rgba(0,0,0,0.6);opacity:0;pointer-events:none;transition:opacity .15s ease,transform .15s ease;z-index:60}.tipw:hover .tipt,.tipw:focus .tipt{opacity:1;transform:translateY(0)}
 </style>
@@ -284,7 +285,7 @@ a.wow.zen{animation:zenithGlow .35s ease-in-out 2 alternate}
 </section>
 <sc-if value="{{suite}}">
 <div class="ovl" onClick="{{closeSuite}}"></div>
-<div class="sheet" role="dialog" aria-modal="true" aria-label="Nationals Suite and States Suite" style="width:min(720px,calc(100vw - 32px))">
+<div class="sheet zsheet" role="dialog" aria-modal="true" aria-label="Nationals Suite and States Suite" style="width:min(720px,calc(100vw - 32px))">
   <button class="xbtn" onClick="{{closeSuite}}" aria-label="Close">×</button>
   <div style="display:flex;flex-direction:column;gap:18px">
     <span class="eb">Included with Winter 2027</span>
@@ -299,7 +300,7 @@ a.wow.zen{animation:zenithGlow .35s ease-in-out 2 alternate}
       <div style="display:flex;gap:12px"><span class="suiteic">♜</span><div style="display:flex;flex-direction:column;gap:4px"><strong style="font-size:16px">A private team room to rest and reset</strong><span class="hl" style="font-size:14px;line-height:1.55">A calm home base away from crowded hallways, so players can recharge and stay sharp game after game.</span></div></div>
       <div style="display:flex;gap:12px"><span class="suiteic">♝</span><div style="display:flex;flex-direction:column;gap:4px"><strong style="font-size:16px">A space for parents</strong><span class="hl" style="font-size:14px;line-height:1.55">A dedicated area to work, relax and support your child, just steps away.</span></div></div>
     </div>
-    <div class="gc" style="padding:16px 18px;border-color:rgba(255,200,61,0.45)"><span style="font-size:15px;line-height:1.55">A full weekend of coaching, game reviews and a home base, for just <strong class="g">$110 per pass.</strong></span></div>
+    <div class="gc zfoot" style="padding:16px 18px"><span style="font-size:15px;line-height:1.55">A full weekend of coaching, game reviews and a home base, for just <strong class="g">$110 per pass.</strong></span></div>
   </div>
 </div>
 </sc-if><footer style="position:relative;border-top:1px solid rgba(255,255,255,0.08);padding:60px 0 36px">
