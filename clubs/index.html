@@ -23,7 +23,7 @@
 <meta name="twitter:description" content="Weekly kids’ chess clubs in Audubon Park, Baldwin Park, Dr. Phillips and Windermere. See the 2026–27 schedule and try a club free.">
 <meta name="twitter:image" content="https://backyard-chess-site.vercel.app/assets/og-image.jpg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<style>.intro:not(.go),.intro:not(.go) *{animation-play-state:paused!important}</style>
+<style>html:not(.intro-go) .intro,html:not(.intro-go) .intro *{animation-play-state:paused!important}</style>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Urbanist:ital,wght@0,500;0,600;0,700;0,800;1,600;1,700&amp;display=swap" rel="stylesheet">
@@ -464,10 +464,9 @@ class Component extends DCLogic {
 
 DCLite.mount(document.getElementById('dc-root'), document.getElementById('dc-tpl'), Component);
 document.querySelectorAll('[data-yr]').forEach((e) => { e.textContent = new Date().getFullYear(); });
-(function () { var i = document.querySelector('.intro'); if (!i) return; var on = false;
-  var go = function () { if (on) return; on = true; i.classList.add('go'); };
+(function () { var h = document.documentElement; var go = function () { h.classList.add('intro-go'); };
   requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(go, 60); }); });
-  setTimeout(go, 6000); })();
+  setTimeout(go, 2500); })();
 if (/^#[A-Za-z][\w-]*$/.test(location.hash)) setTimeout(() => { const el = document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView(); }, 300);
 </script>
 </body>
