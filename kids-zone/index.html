@@ -234,7 +234,7 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
               <sc-if value="{{wr.hasMedals}}"><div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:10px;font-weight:800;letter-spacing:0.18em;color:rgba(255,255,255,0.55)">TROPHY CASE</span><div style="display:flex;flex-wrap:wrap;gap:4px"><sc-for list="{{wr.medalList}}" as="m" hint-placeholder-count="3"><span class="tipw" tabindex="0" aria-label="{{m.tip}}" style="font-size:22px;line-height:1.2">{{m.icon}}<span class="tipt">{{m.tip}}</span></span></sc-for></div></div></sc-if>
               <sc-if value="{{wr.hasOpW}}"><span style="font-size:12px;color:rgba(255,255,255,0.75);line-height:1.4">Favorite Opening (White): <strong style="color:#FFFFFF">{{wr.opW}}</strong></span></sc-if>
               <sc-if value="{{wr.hasOpB}}"><span style="font-size:12px;color:rgba(255,255,255,0.75);line-height:1.4;margin-top:-8px">Favorite Defense (Black): <strong style="color:#FFFFFF">{{wr.opB}}</strong></span></sc-if>
-              <div style="margin-top:auto;display:flex;flex-direction:column;gap:4px;border-top:1px solid rgba(255,200,61,0.25);padding-top:12px"><strong style="font-size:14px">Think you can beat me?</strong><a href="https://lichess.org/team/backyard-club" target="_blank" rel="noopener" style="font-size:12px;color:#FFC83D;font-weight:700;text-decoration:none;align-self:flex-start">Join the Backyard Club on Lichess →</a><a href="https://lichess.org/team/backyard-club" target="_blank" rel="noopener" style="font-size:11px;color:rgba(255,255,255,0.55);text-decoration:none;align-self:flex-start">lichess.org/team/backyard-club</a></div>
+              <div style="margin-top:auto;display:flex;flex-direction:column;gap:4px;border-top:1px solid rgba(255,200,61,0.25);padding-top:12px"><strong style="font-size:14px">Think you can beat me?</strong><a href="{{me.url}}" target="_blank" rel="noopener" style="font-size:12px;color:#FFC83D;font-weight:700;text-decoration:none;align-self:flex-start">Follow me on Lichess →</a><a href="{{me.url}}" target="_blank" rel="noopener" style="font-size:11px;color:rgba(255,255,255,0.55);text-decoration:none;align-self:flex-start">lichess.org/@/{{me.u}}</a></div>
             </div>
             <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="btn" type="button" onClick="{{shareCard}}" style="min-height:48px;padding:0 22px;font-size:15px">Share my card</button><button class="btn2" type="button" onClick="{{downloadCard}}" style="min-height:48px;padding:0 20px;font-size:15px">Download</button></div>
             <sc-if value="{{hasShareMsg}}"><span class="hl" style="font-size:13px">{{shareMsg}}</span></sc-if>
@@ -242,7 +242,8 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
           <div style="flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:18px">
             <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span class="eb">Trophy case</span><a class="arrow" href="{{me.url}}" style="font-size:15px;white-space:nowrap">Lichess profile →</a></div>
             <sc-if value="{{me.isChamp}}"><sc-for list="{{me.champ}}" as="c" hint-placeholder-count="1"><div style="{{c.box}}"><span style="font-size:52px;line-height:1;filter:drop-shadow(0 0 8px {{c.glow}})">🏆</span><div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;font-weight:800;letter-spacing:0.16em;color:{{c.col}}">{{c.title}}</span><strong class="h" style="font-size:30px">{{c.year}}</strong><span class="hl" style="font-size:13px">{{c.note}}</span></div></div></sc-for></sc-if>
-            <sc-if value="{{me.hasTrophies}}">
+            <sc-if value="{{me.hasTrophies}}"><button type="button" class="btn2" onClick="{{toggleCase}}" aria-expanded="{{caseAria}}" style="align-self:flex-start;min-height:44px;padding:0 22px;font-size:15px">{{caseBtn}}</button></sc-if>
+            <sc-if value="{{caseShow}}">
               <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px">
                 <sc-for list="{{me.trophies}}" as="t" hint-placeholder-count="3"><div class="gc" style="padding:16px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;position:relative;{{t.box}}"><span style="{{t.tagStyle}}">RARE</span><span style="font-size:36px;line-height:1">{{t.icon}}</span><strong style="font-size:15px">{{t.title}}</strong><span class="hl" style="font-size:13px;line-height:1.4">{{t.sub}}</span></div></sc-for>
               </div>
@@ -434,7 +435,7 @@ class Component extends DCLogic {
     const reduce = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const prog = reduce ? 1 : (st.p !== undefined ? st.p : 0);
     const ease = (v) => 1 - Math.pow(1 - v, 3);
-    const stats = [[300, 'BYC tournaments since 2022'], [15663, 'BYC tournament games'], [1530, 'hours played in BYC tournaments'], [K.length, 'players on the team']]
+    const stats = [[300, 'BYC tournaments since 2022'], [15663, 'BYC tournament games'], [1530, 'BYC tournament hours'], [K.length, 'players on the team']]
       .map(([n, label]) => ({ val: Math.round(n * ease(prog)).toLocaleString('en-US'), label }));
     const setStats = (el) => {
       if (!el || this.statsObs) return;
@@ -532,14 +533,14 @@ class Component extends DCLogic {
       wr.cells.forEach((c, i) => { const cx = 80 + (i % 2) * 470, cy = 840 + Math.floor(i / 2) * 260; g.fillStyle = 'rgba(255,255,255,0.06)'; g.strokeStyle = 'rgba(255,255,255,0.12)'; g.lineWidth = 2; g.beginPath(); if (g.roundRect) g.roundRect(cx, cy, 450, 230, 36); else g.rect(cx, cy, 450, 230); g.fill(); g.stroke();
         T(String(c.v), cx + 36, cy + 120, '800 84px Urbanist, sans-serif', '#FFC83D'); T(c.l, cx + 36, cy + 185, '600 32px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.75)'); });
       let yy = 1400;
-      if (wr.hasLegend) { T('LEGENDARY', 80, yy, '800 30px Urbanist, sans-serif', 'rgba(255,255,255,0.55)'); wr.legend.slice(0, 3).forEach((l, i) => T(l.icon + '  ' + l.t, 80, yy + 60 + i * 50, '700 36px "Plus Jakarta Sans", sans-serif', '#FFFFFF')); yy += 70 + Math.min(3, wr.legend.length) * 50; }
-      if (wr.hasMedals) { T('TROPHY CASE', 80, yy, '800 30px Urbanist, sans-serif', 'rgba(255,255,255,0.55)'); T(wr.medals, 80, yy + 90, '72px sans-serif', '#FFFFFF'); yy += 150; }
-      if (wr.hasOpW) { T('Favorite Opening (White): ' + wr.opW, 80, yy + 40, '600 32px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.85)'); yy += 48; }
-      if (wr.hasOpB) { T('Favorite Defense (Black): ' + wr.opB, 80, yy + 40, '600 32px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.85)'); }
-      g.fillStyle = 'rgba(255,200,61,0.35)'; g.fillRect(80, 1650, W - 160, 3);
-      T('Think you can beat me?', 80, 1730, '800 54px Urbanist, sans-serif', '#FFFFFF');
-      T('Join the Backyard Club on Lichess', 80, 1800, '700 40px "Plus Jakarta Sans", sans-serif', '#FFC83D');
-      T('lichess.org/team/backyard-club', 80, 1855, '500 34px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.6)');
+      if (wr.hasLegend) { T('LEGENDARY', 80, yy, '800 30px Urbanist, sans-serif', 'rgba(255,255,255,0.55)'); wr.legend.slice(0, wr.hasMedals ? 2 : 3).forEach((l, i) => T(l.icon + '  ' + l.t, 80, yy + 60 + i * 50, '700 36px "Plus Jakarta Sans", sans-serif', '#FFFFFF')); yy += 70 + Math.min(wr.hasMedals ? 2 : 3, wr.legend.length) * 50; }
+      if (wr.hasMedals) { T('TROPHY CASE', 80, yy, '800 30px Urbanist, sans-serif', 'rgba(255,255,255,0.55)'); T(wr.medals, 80, yy + 80, '60px sans-serif', '#FFFFFF'); yy += 130; }
+      if (wr.hasOpW && yy + 40 <= 1680) { T('Favorite Opening (White): ' + wr.opW, 80, yy + 40, '600 32px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.85)'); yy += 48; }
+      if (wr.hasOpB && yy + 40 <= 1680) { T('Favorite Defense (Black): ' + wr.opB, 80, yy + 40, '600 32px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.85)'); }
+      g.fillStyle = 'rgba(255,200,61,0.35)'; g.fillRect(80, 1712, W - 160, 3);
+      T('Think you can beat me?', 80, 1786, '800 54px Urbanist, sans-serif', '#FFFFFF');
+      T('Follow me on Lichess', 80, 1846, '700 40px "Plus Jakarta Sans", sans-serif', '#FFC83D');
+      T('lichess.org/@/' + me.u, 80, 1892, '500 34px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.6)');
       return await new Promise((res) => cv.toBlob(res, 'image/png'));
     };
     const fileName = () => 'byc-player-card-' + (me0 ? me0.id : 'me') + '.png';
@@ -548,7 +549,7 @@ class Component extends DCLogic {
     const shareCard = async () => {
       const b = await drawCard(); if (!b) return;
       const file = new File([b], fileName(), { type: 'image/png' });
-      const text = 'My Backyard Chess Club player card. Think you can beat me? Join the team: https://lichess.org/team/backyard-club';
+      const text = 'My Backyard Chess Club player card. Think you can beat me? Follow me on Lichess: https://lichess.org/@/' + me.u;
       try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
       saveBlob(b); this.setState({ shareMsg: 'Card saved. Send it to your friends or post it to your story.' });
     };
@@ -572,7 +573,7 @@ class Component extends DCLogic {
       const step = (now) => { const t = Math.min(1, (now - t0) / dur); window.scrollTo(0, y0 + (tgt() - y0) * ease(t)); if (t < 1) requestAnimationFrame(step); };
       requestAnimationFrame(step);
     };
-    const run = (v) => { const q = (v || '').trim(); if (this.inp) this.inp.value = q; this.setState({ q, typed: q, flip: !st.flip, shareMsg: '' }); if (q && ALL.some((x) => x.id === q.toLowerCase())) setTimeout(landFx, 60); };
+    const run = (v) => { const q = (v || '').trim(); if (this.inp) this.inp.value = q; this.setState({ q, typed: q, flip: !st.flip, shareMsg: '', caseOpen: false }); if (q && ALL.some((x) => x.id === q.toLowerCase())) setTimeout(landFx, 60); };
     const lookup = (e) => { if (e && e.preventDefault) e.preventDefault(); run(this.inp ? this.inp.value : st.typed); };
     const typed = (st.typed || '').trim().toLowerCase();
     const q = (st.q || '').trim();
@@ -635,22 +636,13 @@ class Component extends DCLogic {
       const cst = c0 && c0.st, stN = cst ? cst.w + cst.l + cst.d : 0, ac = (D.act && D.act.d && D.act.d[x.id]) || null;
       const RARE = [
         [x.coach, '🎓', 'Coach', 'Teaches at Backyard Chess Club'],
-        [x.fe && x.fe[1] < 1664582400000, '🌱', 'Founding Crow', 'Played in our first BYC arenas, summer 2022'],
-        [x.t >= 25, '🦅', 'Arena Ace', x.t + ' BYC arena titles'],
         [x.tp >= 100, '🧱', 'Iron Crow', x.tp + ' BYC tournaments played'],
-        [x.g >= 1000, '💯', 'Century Grinder', fmt(x.g) + ' BYC tournament games'],
         [pkMax >= 2000, '👑', '2000 Club', 'Peaked at ' + pkMax + ' in a time control'],
-        [firm('bullet', 1500) && firm('blitz', 1500) && firm('rapid', 1500), '🎯', 'Triple Threat', '1500+ in bullet, blitz and rapid'],
-        [x.p.bullet && x.p.bullet[1] >= 5000, '⚡', 'Lightning Hands', fmt(x.p.bullet ? x.p.bullet[1] : 0) + ' bullet games'],
-        [x.p.puzzle && x.p.puzzle[1] >= 5000, '🧩', 'Puzzle Machine', fmt(x.p.puzzle ? x.p.puzzle[1] : 0) + ' rated puzzles'],
-        [x.p.storm && x.p.storm[0] >= 40, '🌪️', 'Storm Chaser', x.p.storm ? x.p.storm[0] + ' in Puzzle Storm' : ''],
-        [cst && cst.mate >= 35, '🗡️', 'Checkmate Artist', cst ? cst.mate + ' checkmates in recent games' : ''],
-        [cst && stN >= 20 && cst.resign === 0, '🛡️', 'Never Surrenders', 'No resignations in ' + stN + ' recent games'],
-        [ac && ac[3] >= 600, '🔥', 'December Grinder', ac ? Math.round(ac[3] / 60) + ' hours on Lichess this month' : '']
+        [firm('bullet', 1500) && firm('blitz', 1500) && firm('rapid', 1500), '🎯', 'Triple Threat', '1500+ in bullet, blitz and rapid']
       ].filter((r) => r[0]).map(([, icon, title, sub]) => ({ icon, title, sub,
         box: 'border-color:rgba(216,168,255,0.55);background:linear-gradient(160deg,rgba(180,107,255,0.16),rgba(255,110,199,0.05));box-shadow:0 0 28px -8px rgba(180,107,255,0.6)',
         tagStyle: 'position:absolute;top:12px;right:12px;font-size:9px;font-weight:800;letter-spacing:0.16em;padding:3px 8px;border-radius:999px;color:#FFFFFF;background:linear-gradient(90deg,#B46BFF,#FF6EC7)' }));
-      tr.push(...RARE);
+      tr.push(...RARE); me.rareList = RARE;
       me.trophies = tr; me.hasTrophies = tr.length > 0; me.noTrophies = tr.length === 0;
       const earned = BADGES.map(([icon, name, fn, th, unit, raw]) => {
         const v = fn(x) || 0; let lv = -1; th.forEach((t, i) => { if (v >= t) lv = i; });
@@ -687,13 +679,14 @@ class Component extends DCLogic {
       const LVI = ['🥉', '🥈', '🥇', '💎', '🔮'];
       const legend = earned.filter((b) => b.lvN >= 2).slice(0, 4).map((b) => ({ t: b.level + ' · ' + b.name, icon: LVI[b.lvN], style: 'display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;padding:5px 9px;border-radius:99px;' + (b.lvN === 4 ? 'background:linear-gradient(90deg,rgba(180,107,255,0.35),rgba(255,110,199,0.3));border:1px solid #FF6EC7' : 'background:rgba(255,255,255,0.06);border:1px solid ' + LV[b.lvN][1]) }));
       const chIcons = allCh.map(() => '🏆').join('');
-      const tc = chIcons + mdl(x.id);
+      const tc = chIcons + mdl(x.id) + (me.rareList || []).map((r) => r.icon).join('');
       const BLK = /Defen[cs]e|Countergambit|Declined|Accepted|Gambit Refused|Englund Gambit|Elephant Gambit|Latvian Gambit|Rat Defense/; const WHT = /^(Italian Game|Ruy Lopez|Scotch Game|Vienna Game|Bishop's Opening|London System|English Opening|Zukertort Opening|Réti Opening|King's Gambit|Ponziani Opening|Danish Gambit|Center Game|Queen's Gambit|Catalan Opening|Trompowsky Attack|Bird Opening|Colle System|Torre Attack|Evans Gambit|Nimzo-Larsen Attack|Van't Kruijs Opening|Grob Opening|Polish Opening)$/; const GEN = /^(King's Pawn Game|Queen's Pawn Game|King's Knight Opening|Queen's Knight|Indian Game|Horwitz Defense|Owen Defense|Mieses Opening|Kádas Opening)$/;
       const wOps = ops.filter((o) => o[0][0] === 'w'); const bOps = ops.filter((o) => o[0][0] === 'b');
       const opW = wOps.find((o) => WHT.test(o[0].slice(2))) || wOps.find((o) => !BLK.test(o[0]) && !GEN.test(o[0].slice(2))) || wOps.find((o) => !BLK.test(o[0])) || null;
       const opB = bOps.find((o) => BLK.test(o[0])) || bOps.find((o) => !GEN.test(o[0].slice(2)) && !WHT.test(o[0].slice(2))) || null;
       const medalList = [...allCh.map((c) => ({ icon: '🏆', tip: ((c.place || 1) === 1 ? 'Champion' : c.place === 2 ? '2nd place' : '3rd place') + ' · ' + c.year + ' ' + c.event + (c.section && c.section !== 'Overall' ? ' ' + c.section : '') })),
-        ...(medalsOf[x.id] || []).slice().sort((a, b) => a.place - b.place || b.yr - a.yr).map((m) => ({ icon: ICON[m.place], tip: ['1st', '2nd', '3rd'][m.place] + ' · ' + m.yr + ' · ' + m.title }))];
+        ...(medalsOf[x.id] || []).slice().sort((a, b) => a.place - b.place || b.yr - a.yr).map((m) => ({ icon: ICON[m.place], tip: ['1st', '2nd', '3rd'][m.place] + ' · ' + m.yr + ' · ' + m.title })),
+        ...(me.rareList || []).map((r) => ({ icon: r.icon, tip: 'Rare · ' + r.title + ' · ' + r.sub }))];
       const pk = (() => { let b = null; for (const [k, l] of MAIN) { const v = x.pk && x.pk[k]; if (v && (!b || v[0] > b[0])) b = [v[0], l, v[1]]; } return b; })();
       const mon = (t) => new Date(t).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
       wr = { big: pk ? String(pk[0]) : (br ? String(br[0]) + (br[2] ? '?' : '') : fmt(gamesAll)), bigL: pk ? 'Peak rating · ' + pk[1] + ' · ' + mon(pk[2]) : (br ? 'Best rating · ' + br[1] : 'games played'),
@@ -744,7 +737,8 @@ class Component extends DCLogic {
       return { hi: 'Hey ' + name + ', Coach Kiani here.', paras, hw: hw.slice(0, 3), hasHw: true, note: 'Coach Kiani AI is in preview. This feedback is built from your recent rated Lichess games. On the live site it reads your newest games every time you look yourself up.' };
     }
     const resStyle = 'animation:' + (st.flip ? 'popA' : 'popB') + ' .6s cubic-bezier(.2,.8,.2,1) backwards';
-    return { guide, openGuide, closeGuide, showGuide: !!st.showGuide && !!me0, openTiers, closeTiers, showTiers: !!st.showTiers && !!me0, champYears: [...new Set(CH.map((c) => c.year))].sort((a, b) => b - a).map((yr) => { const rs = CH.filter((c) => c.year === yr).sort((a, b) => (a.place || 1) - (b.place || 1)); return { year: String(yr), event: rs[0].event, rows: rs.map((c) => ({ ...TC(c.place || 1), icon: '', name: c.name || c.u, label: (c.section && c.section !== 'Overall' ? c.section + ' · ' : '') + ((c.place || 1) === 1 ? '1st place' : c.place === 2 ? '2nd place' : '3rd place'), url: c.u ? prof(c.u) : '#' })) }; }), hasChamps: CH.length > 0, stats, setStats, boards, halls, active, hasActive: active.length > 0, years, race, wr, setCard, shareCard, downloadCard, shareMsg: st.shareMsg || '', hasShareMsg: !!st.shareMsg, setInput, lookup, sugg, hasSugg: sugg.length > 0, q, found: !!me0, notFound: !!q && !me0, me, coach, resStyle };
+    const caseOpen = !!st.caseOpen && me.hasTrophies; const nT = me.trophies.length;
+    return { caseShow: caseOpen, caseAria: caseOpen ? 'true' : 'false', caseBtn: caseOpen ? 'Hide trophy case ↑' : 'Explore trophy case (' + nT + ') →', toggleCase: () => this.setState({ caseOpen: !caseOpen }), guide, openGuide, closeGuide, showGuide: !!st.showGuide && !!me0, openTiers, closeTiers, showTiers: !!st.showTiers && !!me0, champYears: [...new Set(CH.map((c) => c.year))].sort((a, b) => b - a).map((yr) => { const rs = CH.filter((c) => c.year === yr).sort((a, b) => (a.place || 1) - (b.place || 1)); return { year: String(yr), event: rs[0].event, rows: rs.map((c) => ({ ...TC(c.place || 1), icon: '', name: c.name || c.u, label: (c.section && c.section !== 'Overall' ? c.section + ' · ' : '') + ((c.place || 1) === 1 ? '1st place' : c.place === 2 ? '2nd place' : '3rd place'), url: c.u ? prof(c.u) : '#' })) }; }), hasChamps: CH.length > 0, stats, setStats, boards, halls, active, hasActive: active.length > 0, years, race, wr, setCard, shareCard, downloadCard, shareMsg: st.shareMsg || '', hasShareMsg: !!st.shareMsg, setInput, lookup, sugg, hasSugg: sugg.length > 0, q, found: !!me0, notFound: !!q && !me0, me, coach, resStyle };
   }
   renderVals() {
     const o = this._rv() || {};
