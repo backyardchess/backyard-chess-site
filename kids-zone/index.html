@@ -636,7 +636,7 @@ class Component extends DCLogic {
       const cst = c0 && c0.st, stN = cst ? cst.w + cst.l + cst.d : 0, ac = (D.act && D.act.d && D.act.d[x.id]) || null;
       const RARE = [
         [x.coach, '🎓', 'Coach', 'Teaches at Backyard Chess Club'],
-        [x.tp >= 100, '🧱', 'Iron Crow', x.tp + ' BYC tournaments played'],
+        [x.tp >= 100, '💯', 'Iron Crow', x.tp + ' BYC tournaments played'],
         [pkMax >= 2000, '👑', '2000 Club', 'Peaked at ' + pkMax + ' in a time control'],
         [firm('bullet', 1500) && firm('blitz', 1500) && firm('rapid', 1500), '🎯', 'Triple Threat', '1500+ in bullet, blitz and rapid']
       ].filter((r) => r[0]).map(([, icon, title, sub]) => ({ icon, title, sub,
