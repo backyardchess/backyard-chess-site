@@ -637,12 +637,12 @@ class Component extends DCLogic {
       const RARE = [
         [x.coach, '🎓', 'Coach', 'Teaches at Backyard Chess Club'],
         [x.tp >= 100, '💯', 'Iron Crow', x.tp + ' BYC tournaments played'],
-        [pkMax >= 2000, '👑', '2000 Club', 'Peaked at ' + pkMax + ' in a time control'],
-        [firm('bullet', 1500) && firm('blitz', 1500) && firm('rapid', 1500), '🎯', 'Triple Threat', '1500+ in bullet, blitz and rapid']
+        [firm('bullet', 1500) && firm('blitz', 1500) && firm('rapid', 1500), '🎯', 'Triple Threat', '1500+ in bullet, blitz and rapid'],
+        [pkMax >= 2000, '👑', '2000 Club', 'Peaked at ' + pkMax + ' in a time control']
       ].filter((r) => r[0]).map(([, icon, title, sub]) => ({ icon, title: 'Rare · ' + title, sub, circ: CIRC + 'background:linear-gradient(160deg,rgba(180,107,255,0.22),rgba(255,110,199,0.08));border:1.5px solid rgba(216,168,255,0.7);box-shadow:0 0 18px -4px rgba(180,107,255,0.7)',
         box: 'border-color:rgba(216,168,255,0.55);background:linear-gradient(160deg,rgba(180,107,255,0.16),rgba(255,110,199,0.05));box-shadow:0 0 28px -8px rgba(180,107,255,0.6)',
         tagStyle: 'position:absolute;top:12px;right:12px;font-size:9px;font-weight:800;letter-spacing:0.16em;padding:3px 8px;border-radius:999px;color:#FFFFFF;background:linear-gradient(90deg,#B46BFF,#FF6EC7)' }));
-      tr.push(...RARE); me.rareList = RARE;
+      tr.unshift(...RARE); me.rareList = RARE;
       me.trophies = tr; me.hasTrophies = tr.length > 0; me.noTrophies = tr.length === 0;
       const earned = BADGES.map(([icon, name, fn, th, unit, raw]) => {
         const v = fn(x) || 0; let lv = -1; th.forEach((t, i) => { if (v >= t) lv = i; });
@@ -679,14 +679,14 @@ class Component extends DCLogic {
       const LVI = ['🥉', '🥈', '🥇', '💎', '🔮'];
       const legend = earned.filter((b) => b.lvN >= 2).slice(0, 4).map((b) => ({ t: b.level + ' · ' + b.name, icon: LVI[b.lvN], style: 'display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;padding:5px 9px;border-radius:99px;' + (b.lvN === 4 ? 'background:linear-gradient(90deg,rgba(180,107,255,0.35),rgba(255,110,199,0.3));border:1px solid #FF6EC7' : 'background:rgba(255,255,255,0.06);border:1px solid ' + LV[b.lvN][1]) }));
       const chIcons = allCh.map(() => '🏆').join('');
-      const tc = chIcons + mdl(x.id) + (me.rareList || []).map((r) => r.icon).join('');
+      const tc = chIcons + (me.rareList || []).map((r) => r.icon).join('') + mdl(x.id);
       const BLK = /Defen[cs]e|Countergambit|Declined|Accepted|Gambit Refused|Englund Gambit|Elephant Gambit|Latvian Gambit|Rat Defense/; const WHT = /^(Italian Game|Ruy Lopez|Scotch Game|Vienna Game|Bishop's Opening|London System|English Opening|Zukertort Opening|Réti Opening|King's Gambit|Ponziani Opening|Danish Gambit|Center Game|Queen's Gambit|Catalan Opening|Trompowsky Attack|Bird Opening|Colle System|Torre Attack|Evans Gambit|Nimzo-Larsen Attack|Van't Kruijs Opening|Grob Opening|Polish Opening)$/; const GEN = /^(King's Pawn Game|Queen's Pawn Game|King's Knight Opening|Queen's Knight|Indian Game|Horwitz Defense|Owen Defense|Mieses Opening|Kádas Opening)$/;
       const wOps = ops.filter((o) => o[0][0] === 'w'); const bOps = ops.filter((o) => o[0][0] === 'b');
       const opW = wOps.find((o) => WHT.test(o[0].slice(2))) || wOps.find((o) => !BLK.test(o[0]) && !GEN.test(o[0].slice(2))) || wOps.find((o) => !BLK.test(o[0])) || null;
       const opB = bOps.find((o) => BLK.test(o[0])) || bOps.find((o) => !GEN.test(o[0].slice(2)) && !WHT.test(o[0].slice(2))) || null;
       const medalList = [...allCh.map((c) => ({ icon: '🏆', tip: ((c.place || 1) === 1 ? 'Champion' : c.place === 2 ? '2nd place' : '3rd place') + ' · ' + c.year + ' ' + c.event + (c.section && c.section !== 'Overall' ? ' ' + c.section : '') })),
-        ...(medalsOf[x.id] || []).slice().sort((a, b) => a.place - b.place || b.yr - a.yr).map((m) => ({ icon: ICON[m.place], tip: ['1st', '2nd', '3rd'][m.place] + ' · ' + m.yr + ' · ' + m.title })),
-        ...(me.rareList || []).map((r) => ({ icon: r.icon, tip: r.title + ' · ' + r.sub }))];
+        ...(me.rareList || []).map((r) => ({ icon: r.icon, tip: r.title + ' · ' + r.sub })),
+        ...(medalsOf[x.id] || []).slice().sort((a, b) => a.place - b.place || b.yr - a.yr).map((m) => ({ icon: ICON[m.place], tip: ['1st', '2nd', '3rd'][m.place] + ' · ' + m.yr + ' · ' + m.title }))];
       const pk = (() => { let b = null; for (const [k, l] of MAIN) { const v = x.pk && x.pk[k]; if (v && (!b || v[0] > b[0])) b = [v[0], l, v[1]]; } return b; })();
       const mon = (t) => new Date(t).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
       wr = { big: pk ? String(pk[0]) : (br ? String(br[0]) + (br[2] ? '?' : '') : fmt(gamesAll)), bigL: pk ? 'Peak rating · ' + pk[1] + ' · ' + mon(pk[2]) : (br ? 'Best rating · ' + br[1] : 'games played'),
