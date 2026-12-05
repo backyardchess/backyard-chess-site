@@ -582,38 +582,58 @@ class Component extends DCLogic {
 
 
     const setCard = (el) => { this.cardEl = el; };
-    const drawCard = async () => {
+    const drawCard = async (story) => {
       if (!me0) return null;
       try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
-      const W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+      // share = 4:5, which Messages shows whole (border included); download = 9:16 for stories
+      const W = 1080, H = story ? 1920 : 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
       g.fillStyle = '#0B0910'; g.fillRect(0, 0, W, H);
-      let gr = g.createRadialGradient(W / 2, 0, 0, W / 2, 0, 1300); gr.addColorStop(0, 'rgba(255,200,61,0.42)'); gr.addColorStop(1, 'rgba(11,9,16,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      let gr = g.createRadialGradient(W / 2, 0, 0, W / 2, 0, story ? 1300 : 1000); gr.addColorStop(0, 'rgba(255,200,61,0.42)'); gr.addColorStop(1, 'rgba(11,9,16,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
       gr = g.createRadialGradient(W, H, 0, W, H, 900); gr.addColorStop(0, 'rgba(255,170,40,0.25)'); gr.addColorStop(1, 'rgba(11,9,16,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-      g.strokeStyle = 'rgba(255,200,61,0.6)'; g.lineWidth = 6; g.strokeRect(3, 3, W - 6, H - 6);
+      const rr = (x, y, w, h, r) => { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); };
+      g.strokeStyle = 'rgba(255,200,61,0.75)'; g.lineWidth = 6; rr(22, 22, W - 44, H - 44, 52); g.stroke();
       const gold = (y0, y1) => { const l = g.createLinearGradient(0, y0, 0, y1); l.addColorStop(0, '#FFE08A'); l.addColorStop(1, '#FFB21F'); return l; };
       const T = (t, x0, y0, font, color, align) => { g.font = font; g.fillStyle = color; g.textAlign = align || 'left'; g.fillText(t, x0, y0); };
-      const fit = (t, font0, size, maxW) => { let s = size; g.font = font0.replace('SZ', s + 'px'); while (g.measureText(t).width > maxW && s > 40) { s -= 4; g.font = font0.replace('SZ', s + 'px'); } return font0.replace('SZ', s + 'px'); };
-      T('BACKYARD CHESS CLUB', 80, 140, '800 34px Urbanist, sans-serif', '#FFFFFF'); T('BYC PLAYER CARD', W - 80, 140, '800 30px Urbanist, sans-serif', '#FFC83D', 'right');
-      T('BYC Member Since ' + me.sinceShort, 80, 290, '600 40px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.7)');
-      g.font = fit(me.u, '800 SZpx Urbanist, sans-serif', 120, W - 160); g.fillStyle = gold(300, 420); g.textAlign = 'left'; g.fillText(me.u, 80, 410);
-      g.font = '800 230px Urbanist, sans-serif'; g.fillStyle = gold(480, 700); g.fillText(wr.big, 70, 690);
-      T(wr.bigL, 80, 770, '600 42px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.9)');
-      wr.cells.forEach((c, i) => { const cx = 80 + (i % 2) * 470, cy = 840 + Math.floor(i / 2) * 260; g.fillStyle = 'rgba(255,255,255,0.06)'; g.strokeStyle = 'rgba(255,255,255,0.12)'; g.lineWidth = 2; g.beginPath(); if (g.roundRect) g.roundRect(cx, cy, 450, 230, 36); else g.rect(cx, cy, 450, 230); g.fill(); g.stroke();
-        T(String(c.v), cx + 36, cy + 120, '800 84px Urbanist, sans-serif', '#FFC83D'); T(c.l, cx + 36, cy + 185, '600 32px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.75)'); });
-      let yy = 1400;
-      if (wr.hasLegend) { T('LEGENDARY', 80, yy, '800 30px Urbanist, sans-serif', 'rgba(255,255,255,0.55)'); wr.legend.slice(0, wr.hasMedals ? 2 : 3).forEach((l, i) => T(l.icon + '  ' + l.t, 80, yy + 60 + i * 50, '700 36px "Plus Jakarta Sans", sans-serif', '#FFFFFF')); yy += 70 + Math.min(wr.hasMedals ? 2 : 3, wr.legend.length) * 50; }
-      if (wr.hasMedals) { T('ACHIEVEMENTS', 80, yy, '800 30px Urbanist, sans-serif', 'rgba(255,255,255,0.55)'); T(wr.medals, 80, yy + 80, '60px sans-serif', '#FFFFFF'); yy += 130; }
-      if (wr.hasOpW && yy + 40 <= 1680) { T('Favorite Opening (White): ' + wr.opW, 80, yy + 40, '600 32px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.85)'); yy += 48; }
-      if (wr.hasOpB && yy + 40 <= 1680) { T('Favorite Defense (Black): ' + wr.opB, 80, yy + 40, '600 32px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.85)'); }
-      g.fillStyle = 'rgba(255,200,61,0.35)'; g.fillRect(80, 1712, W - 160, 3);
-      T('Think you can beat me?', 80, 1786, '800 54px Urbanist, sans-serif', '#FFFFFF');
-      T('Follow me on Lichess', 80, 1846, '700 40px "Plus Jakarta Sans", sans-serif', '#FFC83D');
-      T('lichess.org/@/' + me.u, 80, 1892, '500 34px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.6)');
+      const fit = (t, font0, size, maxW) => { let s = size; g.font = font0.replace('SZ', String(s)); while (g.measureText(t).width > maxW && s > 20) { s -= 2; g.font = font0.replace('SZ', String(s)); } return font0.replace('SZ', String(s)); };
+      if (story) {
+        T('BACKYARD CHESS CLUB', 80, 140, '800 34px Urbanist, sans-serif', '#FFFFFF'); T('BYC PLAYER CARD', W - 80, 140, '800 30px Urbanist, sans-serif', '#FFC83D', 'right');
+        T('BYC Member Since ' + me.sinceShort, 80, 290, '600 40px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.7)');
+        g.font = fit(me.u, '800 SZpx Urbanist, sans-serif', 120, W - 160); g.fillStyle = gold(300, 420); g.textAlign = 'left'; g.fillText(me.u, 80, 410);
+        g.font = '800 230px Urbanist, sans-serif'; g.fillStyle = gold(480, 700); g.fillText(wr.big, 70, 690);
+        T(wr.bigL, 80, 770, '600 42px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.9)');
+        wr.cells.forEach((c, i) => { const cx = 80 + (i % 2) * 470, cy = 840 + Math.floor(i / 2) * 260; g.fillStyle = 'rgba(255,255,255,0.06)'; g.strokeStyle = 'rgba(255,255,255,0.12)'; g.lineWidth = 2; rr(cx, cy, 450, 230, 36); g.fill(); g.stroke();
+          T(String(c.v), cx + 36, cy + 120, '800 84px Urbanist, sans-serif', '#FFC83D'); T(c.l, cx + 36, cy + 185, '600 32px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.75)'); });
+        let yy = 1400;
+        if (wr.hasLegend) { T('LEGENDARY', 80, yy, '800 30px Urbanist, sans-serif', 'rgba(255,255,255,0.55)'); wr.legend.slice(0, wr.hasMedals ? 2 : 3).forEach((l, i) => T(l.icon + '  ' + l.t, 80, yy + 60 + i * 50, '700 36px "Plus Jakarta Sans", sans-serif', '#FFFFFF')); yy += 70 + Math.min(wr.hasMedals ? 2 : 3, wr.legend.length) * 50; }
+        if (wr.hasMedals) { T('ACHIEVEMENTS', 80, yy, '800 30px Urbanist, sans-serif', 'rgba(255,255,255,0.55)'); T(wr.medals, 80, yy + 80, '60px sans-serif', '#FFFFFF'); yy += 130; }
+        if (wr.hasOpW && yy + 40 <= 1680) { T('Favorite Opening (White): ' + wr.opW, 80, yy + 40, '600 32px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.85)'); yy += 48; }
+        if (wr.hasOpB && yy + 40 <= 1680) { T('Favorite Defense (Black): ' + wr.opB, 80, yy + 40, '600 32px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.85)'); }
+        g.fillStyle = 'rgba(255,200,61,0.35)'; g.fillRect(80, 1712, W - 160, 3);
+        T('Think you can beat me?', 80, 1786, '800 54px Urbanist, sans-serif', '#FFFFFF');
+        T('Follow me on Lichess', 80, 1846, '700 40px "Plus Jakarta Sans", sans-serif', '#FFC83D');
+        T('lichess.org/@/' + me.u, 80, 1892, '500 34px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.6)');
+      } else {
+        T('BACKYARD CHESS CLUB', 80, 112, '800 30px Urbanist, sans-serif', '#FFFFFF'); T('BYC PLAYER CARD', W - 80, 112, '800 28px Urbanist, sans-serif', '#FFC83D', 'right');
+        T('BYC Member Since ' + me.sinceShort, 80, 184, '600 34px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.7)');
+        g.font = fit(me.u, '800 SZpx Urbanist, sans-serif', 96, W - 160); g.fillStyle = gold(210, 300); g.textAlign = 'left'; g.fillText(me.u, 80, 292);
+        g.font = '800 196px Urbanist, sans-serif'; g.fillStyle = gold(340, 500); g.fillText(wr.big, 70, 492);
+        T(wr.bigL, 80, 556, '600 38px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.9)');
+        wr.cells.forEach((c, i) => { const cx = 80 + (i % 2) * 470, cy = 600 + Math.floor(i / 2) * 206; g.fillStyle = 'rgba(255,255,255,0.06)'; g.strokeStyle = 'rgba(255,255,255,0.12)'; g.lineWidth = 2; rr(cx, cy, 450, 186, 32); g.fill(); g.stroke();
+          T(String(c.v), cx + 34, cy + 96, fit(String(c.v), '800 SZpx Urbanist, sans-serif', 74, 380), '#FFC83D'); T(c.l, cx + 34, cy + 150, '600 30px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.75)'); });
+        const by = 1046, colW = wr.hasLegend && wr.hasMedals ? 560 : W - 160;
+        if (wr.hasLegend) { T('LEGENDARY', 80, by, '800 26px Urbanist, sans-serif', 'rgba(255,255,255,0.55)'); wr.legend.slice(0, 2).forEach((l, i) => { const t = l.icon + '  ' + l.t; T(t, 80, by + 48 + i * 42, fit(t, '700 SZpx "Plus Jakarta Sans", sans-serif', 32, colW - 20), '#FFFFFF'); }); }
+        if (wr.hasMedals) { const mx = wr.hasLegend ? 80 + colW : 80; T('ACHIEVEMENTS', mx, by, '800 26px Urbanist, sans-serif', 'rgba(255,255,255,0.55)'); T(wr.medals, mx, by + 66, fit(wr.medals, 'SZpx sans-serif', 52, W - 80 - mx), '#FFFFFF'); }
+        g.fillStyle = 'rgba(255,200,61,0.35)'; g.fillRect(80, 1150, W - 160, 3);
+        T('Think you can beat me?', 80, 1218, '800 48px Urbanist, sans-serif', '#FFFFFF');
+        T('Follow me on Lichess', 80, 1272, '700 34px "Plus Jakarta Sans", sans-serif', '#FFC83D');
+        g.font = '700 34px "Plus Jakarta Sans", sans-serif'; const fw = g.measureText('Follow me on Lichess').width;
+        const url = 'lichess.org/@/' + me.u; T(url, W - 80, 1272, fit(url, '500 SZpx "Plus Jakarta Sans", sans-serif', 30, W - 200 - fw), 'rgba(255,255,255,0.6)', 'right');
+      }
       return await new Promise((res) => cv.toBlob(res, 'image/png'));
     };
     const fileName = () => 'byc-player-card-' + (me0 ? me0.id : 'me') + '.png';
     const saveBlob = (blob) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileName(); document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); };
-    const downloadCard = async () => { const b = await drawCard(); if (b) { saveBlob(b); this.setState({ shareMsg: 'Saved. Post it to your story and tag your friends.' }); } };
+    const downloadCard = async () => { const b = await drawCard(true); if (b) { saveBlob(b); this.setState({ shareMsg: 'Saved. Post it to your story and tag your friends.' }); } };
     const shareCard = async () => {
       const b = await drawCard(); if (!b) return;
       const file = new File([b], fileName(), { type: 'image/png' });
