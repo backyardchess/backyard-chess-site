@@ -47,65 +47,72 @@ module.exports = async (req, res) => {
     params.line_items[i] = { quantity: qty, price_data: { currency: 'usd', unit_amount: cents, product_data: Object.assign({ name: clean(name, 120) }, desc ? { description: clean(desc, 300) } : {}) } };
   };
 
-  if (body.type === 'shop') {
-    const items = Array.isArray(body.items) ? body.items.slice(0, 30) : [];
-    if (!items.length) return bad(res, 'Your cart is empty.');
+  let li = 0; const kinds = []; const desc = []; let parentName = '';
+  const fail = (msg) => { throw Object.assign(new Error(msg), { user: true }); };
+
+  const addShop = (rawItems) => {
+    const items = Array.isArray(rawItems) ? rawItems.slice(0, 30) : [];
+    if (!items.length) return;
     const merged = {};
     for (const it of items) {
       const p = CAT.products[clean(it.id, 60)];
       const size = clean(it.size, 40);
       const qty = Math.floor(Number(it.qty));
-      if (!p || !p.variants[size] || !(qty >= 1 && qty <= 20)) return bad(res, 'Something in your cart is no longer available. Please refresh the page.');
+      if (!p || !p.variants[size] || !(qty >= 1 && qty <= 20)) fail('Something in your cart is no longer available. Please refresh the page.');
       const k = p.id + '|' + size;
       merged[k] = (merged[k] || 0) + qty;
     }
-    let i = 0; const summary = [];
+    const summary = [];
     for (const [k, qty] of Object.entries(merged)) {
       const [id, size] = k.split('|');
       const p = CAT.products[id]; const [price, stock] = p.variants[size];
-      if (stock !== null && qty > stock) return bad(res, stock > 0 ? `Only ${stock} left of ${p.name} (${size}).` : `${p.name} (${size}) just sold out.`);
+      if (stock !== null && qty > stock) fail(stock > 0 ? `Only ${stock} left of ${p.name} (${size}).` : `${p.name} (${size}) just sold out.`);
       const one = Object.keys(p.variants).length === 1;
-      line(i++, p.name, one ? '' : 'Size: ' + size, price * 100, qty);
+      line(li++, p.name, one ? '' : 'Size: ' + size, price * 100, qty);
       summary.push(`${qty}x ${p.name}${one ? '' : ' (' + size + ')'}`);
     }
-    params.cancel_url = `${origin}/shop`;
     params.custom_fields = {
-      0: { key: 'pickup', type: 'dropdown', label: { type: 'custom', custom: 'Pickup at club' }, dropdown: { options: Object.fromEntries(PICKUP.map(([l, v], n) => [n, { label: l, value: v }])) } },
+      0: { key: 'pickup', type: 'dropdown', label: { type: 'custom', custom: 'Apparel pickup at club' }, dropdown: { options: Object.fromEntries(PICKUP.map(([l, v], n) => [n, { label: l, value: v }])) } },
       1: { key: 'student', type: 'text', optional: 'true', label: { type: 'custom', custom: 'Student name (for pickup)' } },
     };
-    params.payment_intent_data.description = 'BYC shop order';
-    meta('kind', 'shop'); meta('order', summary.join('; '));
-  } else if (body.type === 'session') {
+    kinds.push('shop'); desc.push('BYC shop order'); meta('order', summary.join('; '));
+  };
+
+  const addSession = (b) => {
+    if (!b) return;
     const s = CAT.session;
     const DAYS = { Monday: ['Dec 7', 'Dec 14', 'Jan 4', 'Jan 11'], Tuesday: ['Dec 8', 'Dec 15', 'Jan 5', 'Jan 12'], Thursday: ['Dec 10', 'Dec 17', 'Jan 7', 'Jan 14'], Sunday: ['Dec 13', 'Dec 20', 'Jan 10', 'Jan 17'] };
-    const parent = clean(body.parent, 80);
-    const kids = Array.isArray(body.kids) ? body.kids : [];
-    if (!kids.length || kids.length > 6) return bad(res, 'Please add between 1 and 6 students.');
-    if (parent.length < 2) return bad(res, 'Please fill in every required field.');
+    const parent = clean(b.parent, 80);
+    const kids = Array.isArray(b.kids) ? b.kids : [];
+    if (!kids.length || kids.length > 6) fail('Please add between 1 and 6 students.');
+    if (parent.length < 2) fail('Please fill in every required field.');
     const early = Date.now() < Date.parse(s.early_until_utc);
     const base = early ? s.price_early : s.price;
     const names = [];
     for (let n = 0; n < kids.length; n++) {
       const k = kids[n];
       const student = clean(k.student, 80), grade = clean(k.grade, 10), club = clean(k.club, 60);
-      if (student.length < 3 || !GRADES.includes(grade) || !CLUBS.includes(club)) return bad(res, 'Please fill in every required field.');
+      if (student.length < 3 || !GRADES.includes(grade) || !CLUBS.includes(club)) fail('Please fill in every required field for the Winter session.');
       const classDates = DAYS[club.split(' · ')[1]] || [];
       const missedDates = [...new Set((Array.isArray(k.missedDates) ? k.missedDates : []).map((d) => clean(d, 10)))].filter((d) => classDates.includes(d));
-      if (missedDates.length > 3) return bad(res, 'Each student can miss up to 3 classes.');
+      if (missedDates.length > 3) fail('Each student can miss up to 3 classes.');
       const missed = missedDates.length;
-      line(n, s.name, `${student} · ${grade} · ${club}${missed ? ` · missing ${missedDates.join(', ')} (−$${missed * s.per_missed})` : ''}${early ? ' · early bird' : ''}`, (base - missed * s.per_missed) * 100, 1);
+      line(li++, s.name, `${student} · ${grade} · ${club}${missed ? ` · missing ${missedDates.join(', ')} (−$${missed * s.per_missed})` : ''}${early ? ' · early bird' : ''}`, (base - missed * s.per_missed) * 100, 1);
       meta(`student_${n + 1}`, `${student} | ${grade} | ${club} | missing: ${missedDates.join(', ') || 'none'} | lichess: ${clean(k.lichess, 40) || '-'}`);
       names.push(student);
     }
-    params.cancel_url = `${origin}/register/winter`;
-    params.payment_intent_data.description = `${s.name}: ${names.join(', ')}`;
-    meta('kind', 'session'); meta('parent', parent); meta('students', String(kids.length)); meta('pricing', early ? 'early bird' : 'regular');
-  } else if (body.type === 'camp') {
-    const parent = clean(body.parent, 80);
-    const kids = Array.isArray(body.kids) ? body.kids : [];
-    if (!kids.length || kids.length > 6) return bad(res, 'Please add between 1 and 6 campers.');
-    if (parent.length < 2) return bad(res, 'Please fill in every required field.');
-    let i = 0; const names = [];
+    parentName = parentName || parent;
+    kinds.push('session'); desc.push(`${s.name}: ${names.join(', ')}`);
+    meta('session_parent', parent); meta('students', String(kids.length)); meta('pricing', early ? 'early bird' : 'regular');
+  };
+
+  const addCamp = (b) => {
+    if (!b) return;
+    const parent = clean(b.parent, 80);
+    const kids = Array.isArray(b.kids) ? b.kids : [];
+    if (!kids.length || kids.length > 6) fail('Please add between 1 and 6 campers.');
+    if (parent.length < 2) fail('Please fill in every required field.');
+    const names = [];
     for (let n = 0; n < kids.length; n++) {
       const k = kids[n];
       const week = k.week === 'july' ? 'july' : k.week === 'june' ? 'june' : '';
@@ -113,20 +120,34 @@ module.exports = async (req, res) => {
       const lunch = k.lunch === true;
       const c = CAT.camps[week];
       const student = clean(k.student, 80), grade = clean(k.grade, 10);
-      if (!c || !care) return bad(res, 'Please choose a camp week and schedule.');
-      if (student.length < 3 || !GRADES.includes(grade)) return bad(res, 'Please fill in every required field.');
-      line(i++, c.name, `${student} · ${grade} · ${c.dates}`, c.base * 100, 1);
-      if (CARE[care][1]) line(i++, 'Camp · ' + CARE[care][0], `${student} · ${c.dates}`, CARE[care][1] * 100, 1);
-      if (lunch) line(i++, 'Camp · Lunch all week', `${student} · ${c.dates}`, c.lunch * 100, 1);
+      if (!c || !care) fail('Please choose a camp week and schedule.');
+      if (student.length < 3 || !GRADES.includes(grade)) fail('Please fill in every required field for camp.');
+      line(li++, c.name, `${student} · ${grade} · ${c.dates}`, c.base * 100, 1);
+      if (CARE[care][1]) line(li++, 'Camp · ' + CARE[care][0], `${student} · ${c.dates}`, CARE[care][1] * 100, 1);
+      if (lunch) line(li++, 'Camp · Lunch all week', `${student} · ${c.dates}`, c.lunch * 100, 1);
       meta(`camper_${n + 1}`, `${student} | ${grade} | ${c.dates} | ${CARE[care][0]} | lunch: ${lunch ? 'yes' : 'no'}`);
       names.push(student);
     }
-    params.cancel_url = `${origin}/register/camp`;
-    params.payment_intent_data.description = `BYC Summer Camp 2027: ${names.join(', ')}`;
-    meta('kind', 'camp'); meta('parent', parent); meta('campers', String(kids.length)); meta('notes', body.notes);
-  } else {
-    return bad(res, 'Unknown checkout type.');
+    parentName = parentName || parent;
+    kinds.push('camp'); desc.push(`BYC Summer Camp 2027: ${names.join(', ')}`);
+    meta('camp_parent', parent); meta('campers', String(kids.length)); meta('notes', b.notes);
+  };
+
+  try {
+    if (body.type === 'shop') { addShop(body.items); if (!li) fail('Your cart is empty.'); }
+    else if (body.type === 'session') addSession(body);
+    else if (body.type === 'camp') addCamp(body);
+    else if (body.type === 'cart') { addSession(body.session); addCamp(body.camp); addShop(body.items); if (!li) fail('Your cart is empty.'); }
+    else fail('Unknown checkout type.');
+  } catch (e) {
+    if (e && e.user) return bad(res, e.message);
+    throw e;
   }
+  if (li > 100) return bad(res, 'Your cart is too large for one checkout. Please split it into two.');
+  const back = clean(body.back, 80);
+  params.cancel_url = origin + (/^\/[a-z0-9\-\/]*$/i.test(back) ? back : '/');
+  params.payment_intent_data.description = clean(desc.join(' + '), 900);
+  meta('kind', kinds.join('+')); if (parentName) meta('parent', parentName);
 
   try {
     const r = await fetch('https://api.stripe.com/v1/checkout/sessions', {

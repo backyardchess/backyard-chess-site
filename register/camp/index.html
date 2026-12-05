@@ -222,7 +222,7 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
 <div class="lines" aria-hidden="true"></div>
 <header class="top">
   <div class="wrap" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;padding-top:12px;padding-bottom:12px">
-    <a href="/" style="display:flex;align-items:center"><img decoding="async" src="/assets/fbed770f423c.png" alt="Backyard Chess Club home" style="height:42px;width:auto;display:block"></a>
+    <a href="/" style="display:flex;align-items:center"><img decoding="async" src="/assets/fbed770f423c.png?v=15cab6" alt="Backyard Chess Club home" style="height:42px;width:auto;display:block"></a>
     <nav class="nav" aria-label="Main" style="display:flex;gap:4px"><a href="/clubs">Clubs</a><a href="/camps" class="on" aria-current="page">Camps</a><a href="/our-story">Our story</a><a href="/results">Results</a><a href="/faq">FAQ</a><a href="/shop">Shop</a><a href="/kids-zone">Kids Zone</a></nav>
     <div style="display:flex;gap:8px;align-items:center"><a class="btn2 hide-m" href="/free-lesson" style="min-height:44px;padding:0 18px;font-size:15px">Free lesson</a><a class="btn" href="/register" style="min-height:44px;padding:0 20px;font-size:15px">Register</a></div>
   </div>
@@ -237,15 +237,16 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
 </section><section style="position:relative;padding:0 0 100px"><div class="wrap regwrap" data-focus style="display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:start"><div class="gc" style="padding:28px;display:flex;flex-direction:column;gap:18px"><sc-if value="{{single}}"><span class="eb">Camper</span></sc-if><sc-for list="{{kids}}" as="k"><div class="{{k.cls}}" style="display:flex;flex-direction:column;gap:16px"><sc-if value="{{multi}}"><div style="display:flex;justify-content:space-between;align-items:center"><span class="eb">{{k.title}}</span><sc-if value="{{k.canRemove}}"><button class="lnk" onClick="{{k.remove}}">Remove</button></sc-if></div></sc-if><div class="g2" style="display:grid;grid-template-columns:1fr 1fr;gap:14px"><label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:700">Camper first name<input class="fld2" type="text" autocomplete="off" ref="{{k.ref_first}}" onInput="{{k.set_first}}" placeholder="First name"></label><label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:700">Camper last name<input class="fld2" type="text" autocomplete="off" ref="{{k.ref_last}}" onInput="{{k.set_last}}" placeholder="Last name"></label></div><label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:700">Grade<select class="fld2" ref="{{k.ref_grade}}" onChange="{{k.set_grade}}"><option value="">Select grade</option><option>K</option><option>1st</option><option>2nd</option><option>3rd</option><option>4th</option><option>5th</option><option>6th</option><option>7th</option><option>8th</option><option>9th</option><option>10th</option><option>11th</option><option>12th</option></select></label><span class="eb" style="margin-top:4px">Camp week</span><div class="g2" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><sc-for list="{{k.weeks}}" as="o"><button class="opt" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="flex-direction:column;align-items:flex-start;gap:4px"><strong style="font-size:18px">{{o.label}}</strong><span class="hl" style="font-size:13px">{{o.sub}}</span></button></sc-for></div><span class="eb" style="margin-top:4px">Schedule</span><div class="g2" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><sc-for list="{{k.cares}}" as="o"><button class="opt" onClick="{{o.pick}}" aria-pressed="{{o.on}}"><span>{{o.label}}</span><span class="hl" style="font-size:13px;white-space:nowrap">{{o.sub}}</span></button></sc-for></div><span class="eb" style="margin-top:4px">Lunch</span><div class="g2" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><sc-for list="{{k.lunches}}" as="o"><button class="opt" onClick="{{o.pick}}" aria-pressed="{{o.on}}"><span>{{o.label}}</span><span class="hl" style="font-size:13px;white-space:nowrap">{{o.sub}}</span></button></sc-for></div></div></sc-for><button class="addkid" onClick="{{addKid}}"><span class="addkid-plus" aria-hidden="true">+</span><span>{{addLabel}}</span></button><span class="eb" style="margin-top:6px">Parent</span><label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:700">Parent name<input class="fld2" type="text" autocomplete="name" ref="{{refParent}}" onInput="{{setParent}}" placeholder="Your full name"></label><label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:700">Allergies or notes (optional)<textarea class="fld2" rows="3" ref="{{refNotes}}" onInput="{{setNotes}}" placeholder="Allergies, medications, swim level, friends at camp"></textarea></label></div><div class="gc" style="padding:28px;display:flex;flex-direction:column;gap:14px;position:sticky;top:96px"><span class="eb">Summary</span>
       <sc-for list="{{lines}}" as="l"><div style="display:flex;justify-content:space-between;gap:12px"><span class="hl" style="font-size:15px">{{l.k}}</span><span style="font-weight:700;white-space:nowrap">{{l.v}}</span></div></sc-for>
       <div style="display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid rgba(255,255,255,0.1);padding-top:14px"><span style="font-weight:700">Total</span><span class="num" style="font-size:40px">{{total}}</span></div><span class="hl" style="font-size:13px">2304 Caribbean Ct, Orlando. Friday pick-up at 12:00 PM.</span><sc-if value="{{err}}"><span style="font-size:14px;color:#FF8A8A">{{err}}</span></sc-if>
-      <button class="btn" onClick="{{pay}}" disabled="{{busy}}" style="justify-content:center;min-height:56px;font-size:17px">{{payLabel}}</button>
-      <span style="font-size:12px;color:rgba(255,255,255,0.45);text-align:center">Secure checkout by Stripe. No refunds.</span></div></div></section><footer style="position:relative;border-top:1px solid rgba(255,255,255,0.08);padding:60px 0 36px">
+      <button class="btn" onClick="{{addCart}}" style="justify-content:center;min-height:56px;font-size:17px">{{cartLabel}}</button>
+      <button class="btn2" onClick="{{pay}}" disabled="{{busy}}" style="justify-content:center;min-height:50px;font-size:16px">{{payLabel}}</button>
+      <span style="font-size:12px;color:rgba(255,255,255,0.45);text-align:center">Add camp or apparel and check out once. Secure checkout by Stripe. No refunds.</span></div></div></section><footer style="position:relative;border-top:1px solid rgba(255,255,255,0.08);padding:60px 0 36px">
   <div class="wrap" style="display:flex;flex-wrap:wrap;gap:40px;justify-content:space-between">
     <div style="flex:1 1 260px;display:flex;flex-direction:column;gap:14px">
-      <img decoding="async" src="/assets/fbed770f423c.png" alt="Backyard Chess Club" style="height:42px;width:auto;align-self:flex-start">
+      <img decoding="async" src="/assets/fbed770f423c.png?v=15cab6" alt="Backyard Chess Club" style="height:42px;width:auto;align-self:flex-start">
       <p class="hl" style="margin:0;font-size:15px;line-height:1.6;max-width:300px">Kids’ chess clubs and camps in&nbsp;Orlando.</p>
     </div>
     <div style="display:flex;flex-direction:column;gap:12px;font-size:15px"><span class="eb">Play</span><a class="flink" href="/clubs">Find a club</a><a class="flink" href="/register">Register</a><a class="flink" href="/camps">Summer camp</a><a class="flink" href="/clubs#schedule">Schedule</a><a class="flink" href="/faq">FAQ</a></div>
-    <div style="display:flex;flex-direction:column;gap:12px;font-size:15px"><span class="eb">Club</span><a class="flink" href="/results">Results</a><a class="flink" href="/kids-zone">Kids Zone</a><a class="flink" href="/our-story">Our story</a><a class="flink" href="/our-story#coaches">Coaches</a><a class="flink" href="/our-story#testimonials">Testimonials</a><a class="flink" href="/#guide">Free how-to-play guide</a></div>
+    <div style="display:flex;flex-direction:column;gap:12px;font-size:15px"><span class="eb">Club</span><a class="flink" href="/results">Results</a><a class="flink" href="/kids-zone">Kids Zone</a><a class="flink" href="/our-story">Our story</a><a class="flink" href="/our-story#coaches">Coaches</a><a class="flink" href="/our-story#testimonials">Kids’ testimonials</a><a class="flink" href="/#guide">Free how-to-play guide</a></div>
     <div style="display:flex;flex-direction:column;gap:12px;font-size:15px"><span class="eb">Shop</span><a class="flink" href="/shop">Apparel</a><a class="flink" href="/shop#supplies">Chess supplies</a></div>
     <div style="display:flex;flex-direction:column;gap:12px;font-size:15px"><span class="eb">Families</span><a class="flink" href="#login">Log in</a><a class="flink" href="https://groupme.com/join_group/100008807/YpJSPdzp">Join GroupMe</a><a class="flink" href="https://www.instagram.com/backyardchessclub">Instagram</a><a class="flink" href="mailto:info@backyardchessclub.com">info@backyardchessclub.com</a><a class="flink" href="tel:4072234466">(407) 223-4466</a></div>
   </div>
@@ -254,18 +255,22 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
 </div>
 </template>
 <div id="dc-root"></div>
-<script src="/assets/dc-lite.js?v=755744f8"></script>
-<script src="/assets/carousel.js?v=755744f8" defer></script>
+<script src="/assets/dc-lite.js?v=f4ca5dca"></script>
+<script src="/assets/carousel.js?v=f4ca5dca" defer></script>
+<script src="/assets/cart.js?v=f4ca5dca" defer></script>
 <script>
 
 class Component extends DCLogic {
   _rv() {
     let wk0 = 'june'; try { if (/july/i.test(location.hash)) wk0 = 'july'; } catch (e) {}
     const blank = () => ({ first: '', last: '', grade: '', week: wk0, care: 'regular', lunch: false });
+    const REGKIND = 'camp';
+    const fromSaved = (k) => { const nm = String(k.student || '').split(' '); return { first: nm.shift() || '', last: nm.join(' '), grade: k.grade || '', week: k.week || wk0, care: k.care || 'regular', lunch: !!k.lunch }; };
     const copyFrom = (n, prev) => { n.week = prev.week; n.care = prev.care; n.lunch = prev.lunch; };
     const st = this.state || {};
     const money = (n) => '$' + n;
-    if (!this.K) this.K = [blank()];
+    if (!this.K) { this.K = [blank()]; try { const sv = (JSON.parse(localStorage.getItem('byc_reg') || '{}') || {})[REGKIND];
+      if (sv && Array.isArray(sv.kids) && sv.kids.length) { this.K = sv.kids.map(fromSaved); this.parent = sv.parent || ''; this.notes = sv.notes || ''; this.saved = 1; } } catch (e) {} }
     const K = this.K;
     const redraw = () => this.setState({ v: (st.v || 0) + 1, err: '' });
     const bindText = (kid, key) => ({
@@ -304,15 +309,19 @@ class Component extends DCLogic {
       lines.push({ k: (multi ? nm + ' · ' : 'Camp · ') + WK[kid.week], v: money(600) }); total += 600;
       if (CARE[kid.care][1]) { lines.push({ k: (multi ? nm + ' · ' : '') + CARE[kid.care][0], v: '+' + money(CARE[kid.care][1]) }); total += CARE[kid.care][1]; }
       if (kid.lunch) { lines.push({ k: (multi ? nm + ' · ' : '') + 'Lunch all week', v: '+$50' }); total += 50; } });
-    const pay = () => {
+    const collect = () => {
       const bad = [];
       K.forEach((kid, i) => { const who = multi ? 'Camper ' + (i + 1) + ': ' : ''; ['first', 'last', 'grade'].forEach((f) => { if (!String(kid[f] || '').trim()) bad.push(who + { first: 'first name', last: 'last name', grade: 'grade' }[f]); }); });
       if (!String(this.parent || '').trim()) bad.push('parent name');
-      if (bad.length) { this.setState({ err: 'Please fill in: ' + bad.join(', ') + '.' }); return; }
-      send({ type: 'camp', parent: this.parent, notes: this.notes || '', kids: K.map((kid) => ({ student: kid.first.trim() + ' ' + kid.last.trim(), grade: kid.grade, week: kid.week, care: kid.care, lunch: kid.lunch })) });
+      if (bad.length) { this.setState({ err: 'Please fill in: ' + bad.join(', ') + '.' }); return null; }
+      return { parent: this.parent, notes: this.notes || '', kids: K.map((kid) => ({ student: kid.first.trim() + ' ' + kid.last.trim(), grade: kid.grade, week: kid.week, care: kid.care, lunch: kid.lunch })),
+        lines: lines.map((l) => ({ k: l.k, v: l.v })), total };
     };
+    const toCart = () => { const d = collect(); if (!d || !window.BYCCart) return false; window.BYCCart.setReg('camp', d); this.saved = 1; if (st.err) this.setState({ err: '' }); return true; };
+    const addCart = () => { if (toCart()) window.BYCCart.open(); };
+    const pay = () => { if (toCart()) window.BYCCart.checkout(); };
     return { kids, multi, single: !multi, addKid, addLabel: multi ? 'Add another camper' : 'Register multiple kids', lines, total: money(total), refParent, setParent, refNotes, setNotes,
-      err: st.err || '', busy: !!st.busy, pay, payLabel: st.busy ? 'Opening secure checkout…' : 'Continue to payment · ' + money(total) };
+      err: st.err || '', busy: false, pay, addCart, cartLabel: (this.saved ? 'Update cart · ' : 'Add to cart · ') + money(total), payLabel: 'Check out now' };
   }
   renderVals() {
     const o = this._rv() || {};
