@@ -143,3 +143,42 @@ document.addEventListener('click', function (e) {
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   setTimeout(function () { location.href = go; }, reduce ? 0 : 450);
 });
+
+/* Whole-card click: any card (.gc / .glow) with one destination link is clickable anywhere in its empty space. */
+(function () {
+  function target(card) {
+    if (!card || card.tagName === 'A' || card.closest('a')) return null;
+    if (card.querySelector('input,select,textarea,.mspanel')) return null;
+    var links = [].slice.call(card.querySelectorAll('a[href]')).filter(function (a) {
+      if (a.parentElement && a.parentElement.closest('.gc, .glow') !== card) return false;
+      var h = a.getAttribute('href') || '';
+      return h && h !== '#' && !/^(tel|mailto|sms):/i.test(h);
+    });
+    if (!links.length) return null;
+    var first = links[0].href;
+    for (var i = 1; i < links.length; i++) if (links[i].href !== first) return null;
+    return links[0];
+  }
+  function mark() {
+    [].forEach.call(document.querySelectorAll('.gc, .glow'), function (c) {
+      var t = target(c);
+      c.classList.toggle('cardlink', !!t);
+    });
+  }
+  var st = document.createElement('style');
+  st.textContent = '.cardlink{cursor:pointer}.cardlink:hover .arrow,.cardlink:hover a.btn{filter:brightness(1.12)}.cardlink:hover .arrow{color:#FFE08A}';
+  document.head.appendChild(st);
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button) return;
+    if (e.target.closest('a,button,input,select,textarea,label,summary,[onclick],[role="button"]')) return;
+    var card = e.target.closest('.gc, .glow');
+    var a = target(card);
+    if (!a) return;
+    if (window.getSelection && String(window.getSelection()).length > 2) return;
+    a.click();
+  });
+  var t; function soon() { clearTimeout(t); t = setTimeout(mark, 120); }
+  window.addEventListener('dc:render', soon); window.addEventListener('load', soon);
+  try { new MutationObserver(soon).observe(document.getElementById('dc-root') || document.body, { childList: true, subtree: true }); } catch (e) {}
+  setTimeout(mark, 400);
+})();
