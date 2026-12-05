@@ -210,6 +210,12 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
 .intro.q .fk,.intro.q .fe{animation-delay:calc(var(--d) - 1.05s)}
 @media (prefers-reduced-motion: reduce){.intro{display:none}}
 @media (max-width:700px){.shop2{gap:22px 12px!important}.shopname{font-size:15px!important}}
+a.wow{text-decoration:none;cursor:pointer;pointer-events:auto;position:relative;z-index:3;transition:border-color .35s ease,box-shadow .35s ease,background .35s ease,transform .35s cubic-bezier(.2,.8,.2,1)}
+a.wow .wow-t{transition:color .35s ease,text-shadow .35s ease}a.wow .wow-ic{transition:background .35s ease,box-shadow .35s ease}
+a.wow:hover,a.wow:focus-visible,a.wow.zen{border-color:transparent;background:linear-gradient(90deg,rgba(40,16,48,0.92),rgba(30,12,36,0.85)) padding-box,linear-gradient(120deg,#B46BFF,#FF6EC7) border-box;box-shadow:0 0 34px -2px rgba(180,107,255,0.75),0 0 60px -10px rgba(255,110,199,0.7);transform:translateY(-1px)}
+a.wow:hover .wow-t,a.wow:focus-visible .wow-t,a.wow.zen .wow-t{color:#FFD9F1;text-shadow:0 0 18px rgba(255,110,199,0.75)}
+a.wow:hover .wow-ic,a.wow:focus-visible .wow-ic,a.wow.zen .wow-ic{background:linear-gradient(135deg,#B46BFF,#FF6EC7);box-shadow:0 0 22px rgba(255,110,199,0.9)}
+a.wow.zen{animation:zenithGlow .35s ease-in-out 2 alternate}
 @keyframes zenithGlow{from{box-shadow:0 0 14px -4px rgba(180,107,255,0.7)}to{box-shadow:0 0 28px 2px rgba(255,110,199,0.75)}}
 .tipw{position:relative;display:inline-block;cursor:default;outline:none}.tipw:hover,.tipw:focus{z-index:60}.tipw .tipt{position:absolute;left:-4px;bottom:calc(100% + 8px);transform:translateY(4px);white-space:nowrap;background:#16131C;color:#FFFFFF;border:1px solid rgba(255,200,61,0.6);border-radius:10px;padding:6px 10px;font:600 12px 'Plus Jakarta Sans',sans-serif;letter-spacing:0;box-shadow:0 8px 24px rgba(0,0,0,0.6);opacity:0;pointer-events:none;transition:opacity .15s ease,transform .15s ease;z-index:60}.tipw:hover .tipt,.tipw:focus .tipt{opacity:1;transform:translateY(0)}
 </style>
@@ -277,9 +283,9 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
 </div>
 </template>
 <div id="dc-root"></div>
-<script src="/assets/dc-lite.js?v=f4ca5dca"></script>
-<script src="/assets/carousel.js?v=f4ca5dca" defer></script>
-<script src="/assets/cart.js?v=f4ca5dca" defer></script>
+<script src="/assets/dc-lite.js?v=59fe9cf5"></script>
+<script src="/assets/carousel.js?v=59fe9cf5" defer></script>
+<script src="/assets/cart.js?v=59fe9cf5" defer></script>
 <script>
 
 class Component extends DCLogic {

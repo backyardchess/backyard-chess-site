@@ -132,3 +132,14 @@
   window.addEventListener('load', go);
   setTimeout(go, 200);
 })();
+
+/* Hero badge: flash the zenith glow, then go to the 5-star reviews. */
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a.wow');
+  if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+  e.preventDefault();
+  a.classList.add('zen');
+  var go = a.getAttribute('href');
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(function () { location.href = go; }, reduce ? 0 : 450);
+});

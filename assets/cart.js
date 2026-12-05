@@ -33,6 +33,7 @@
   }
 
   var css = '' +
+    '.bc-fab[hidden],.bc-scrim[hidden],.bc-panel[hidden]{display:none!important}' +
     '.bc-fab{position:fixed;right:20px;bottom:20px;z-index:60;display:inline-flex;align-items:center;gap:10px;min-height:54px;padding:0 22px 0 18px;border-radius:999px;border:0;background:#FFC83D;color:#0A0806;font:800 16px "Plus Jakarta Sans",sans-serif;cursor:pointer;box-shadow:0 10px 40px -6px rgba(255,200,61,0.65),0 0 0 1px rgba(255,255,255,0.25) inset;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s ease;animation:bcIn .45s cubic-bezier(.2,.8,.2,1)}' +
     '.bc-fab:hover{transform:translateY(-2px);box-shadow:0 14px 50px -6px rgba(255,200,61,0.85)}' +
     '.bc-fab .bc-n{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:#0A0806;color:#FFC83D;font-size:13px}' +
