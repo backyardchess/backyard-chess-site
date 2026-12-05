@@ -242,10 +242,9 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
           <div style="flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:18px">
             <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span class="eb">Trophy case</span><a class="arrow" href="{{me.url}}" style="font-size:15px;white-space:nowrap">Lichess profile →</a></div>
             <sc-if value="{{me.isChamp}}"><sc-for list="{{me.champ}}" as="c" hint-placeholder-count="1"><div style="{{c.box}}"><span style="font-size:52px;line-height:1;filter:drop-shadow(0 0 8px {{c.glow}})">🏆</span><div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;font-weight:800;letter-spacing:0.16em;color:{{c.col}}">{{c.title}}</span><strong class="h" style="font-size:30px">{{c.year}}</strong><span class="hl" style="font-size:13px">{{c.note}}</span></div></div></sc-for></sc-if>
-            <sc-if value="{{me.hasTrophies}}"><button type="button" class="btn2" onClick="{{toggleCase}}" aria-expanded="{{caseAria}}" style="align-self:flex-start;min-height:44px;padding:0 22px;font-size:15px">{{caseBtn}}</button></sc-if>
-            <sc-if value="{{caseShow}}">
-              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px">
-                <sc-for list="{{me.trophies}}" as="t" hint-placeholder-count="3"><div class="gc" style="padding:16px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;position:relative;{{t.box}}"><span style="{{t.tagStyle}}">RARE</span><span style="font-size:36px;line-height:1">{{t.icon}}</span><strong style="font-size:15px">{{t.title}}</strong><span class="hl" style="font-size:13px;line-height:1.4">{{t.sub}}</span></div></sc-for>
+            <sc-if value="{{me.hasTrophies}}">
+              <div style="display:flex;flex-wrap:wrap;gap:10px">
+                <sc-for list="{{me.trophies}}" as="t" hint-placeholder-count="5"><span class="tipw" tabindex="0" aria-label="{{t.title}} · {{t.sub}}" style="{{t.circ}}"><span style="font-size:26px;line-height:1">{{t.icon}}</span><span class="tipt">{{t.title}} · {{t.sub}}</span></span></sc-for>
               </div>
             </sc-if>
             <sc-if value="{{me.noTrophies}}"><p class="hl" style="margin:0;font-size:15px;line-height:1.6">No yearly medals yet. Finish top 3 in BYC wins, 1st place finishes or games played this year to win one on December&nbsp;31.</p></sc-if>
@@ -630,7 +629,8 @@ class Component extends DCLogic {
       me.tierNext = nt ? 'Next: ' + nt[1] + ' crow in ' + (nt[0] - months) + (nt[0] - months === 1 ? ' month' : ' months') + '.' : 'You have every crow. Legend.';
       const c0 = D.coach[x.id];
       const tr = (medalsOf[x.id] || []).slice().sort((a, b) => a.place - b.place || b.yr - a.yr).map((m) => ({ icon: ICON[m.place], title: ['1st', '2nd', '3rd'][m.place] + ' · ' + m.yr, sub: m.title }));
-      tr.forEach((t) => { t.box = ''; t.tagStyle = 'display:none'; });
+      const CIRC = 'width:54px;height:54px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:default;';
+      tr.forEach((t) => { t.circ = CIRC + 'background:rgba(255,255,255,0.05);border:1.5px solid rgba(255,200,61,0.45)'; });
       const pkMax = Math.max(0, ...['bullet', 'blitz', 'rapid', 'classical'].map((k) => (x.pk && x.pk[k] ? x.pk[k][0] : 0)), ...['ultraBullet', 'bullet', 'blitz', 'rapid', 'classical'].map((k) => (x.p[k] ? x.p[k][0] : 0)));
       const firm = (k, r) => x.p[k] && !x.p[k][2] && x.p[k][0] >= r;
       const cst = c0 && c0.st, stN = cst ? cst.w + cst.l + cst.d : 0, ac = (D.act && D.act.d && D.act.d[x.id]) || null;
@@ -639,7 +639,7 @@ class Component extends DCLogic {
         [x.tp >= 100, '💯', 'Iron Crow', x.tp + ' BYC tournaments played'],
         [pkMax >= 2000, '👑', '2000 Club', 'Peaked at ' + pkMax + ' in a time control'],
         [firm('bullet', 1500) && firm('blitz', 1500) && firm('rapid', 1500), '🎯', 'Triple Threat', '1500+ in bullet, blitz and rapid']
-      ].filter((r) => r[0]).map(([, icon, title, sub]) => ({ icon, title, sub,
+      ].filter((r) => r[0]).map(([, icon, title, sub]) => ({ icon, title: 'Rare · ' + title, sub, circ: CIRC + 'background:linear-gradient(160deg,rgba(180,107,255,0.22),rgba(255,110,199,0.08));border:1.5px solid rgba(216,168,255,0.7);box-shadow:0 0 18px -4px rgba(180,107,255,0.7)',
         box: 'border-color:rgba(216,168,255,0.55);background:linear-gradient(160deg,rgba(180,107,255,0.16),rgba(255,110,199,0.05));box-shadow:0 0 28px -8px rgba(180,107,255,0.6)',
         tagStyle: 'position:absolute;top:12px;right:12px;font-size:9px;font-weight:800;letter-spacing:0.16em;padding:3px 8px;border-radius:999px;color:#FFFFFF;background:linear-gradient(90deg,#B46BFF,#FF6EC7)' }));
       tr.push(...RARE); me.rareList = RARE;
@@ -686,7 +686,7 @@ class Component extends DCLogic {
       const opB = bOps.find((o) => BLK.test(o[0])) || bOps.find((o) => !GEN.test(o[0].slice(2)) && !WHT.test(o[0].slice(2))) || null;
       const medalList = [...allCh.map((c) => ({ icon: '🏆', tip: ((c.place || 1) === 1 ? 'Champion' : c.place === 2 ? '2nd place' : '3rd place') + ' · ' + c.year + ' ' + c.event + (c.section && c.section !== 'Overall' ? ' ' + c.section : '') })),
         ...(medalsOf[x.id] || []).slice().sort((a, b) => a.place - b.place || b.yr - a.yr).map((m) => ({ icon: ICON[m.place], tip: ['1st', '2nd', '3rd'][m.place] + ' · ' + m.yr + ' · ' + m.title })),
-        ...(me.rareList || []).map((r) => ({ icon: r.icon, tip: 'Rare · ' + r.title + ' · ' + r.sub }))];
+        ...(me.rareList || []).map((r) => ({ icon: r.icon, tip: r.title + ' · ' + r.sub }))];
       const pk = (() => { let b = null; for (const [k, l] of MAIN) { const v = x.pk && x.pk[k]; if (v && (!b || v[0] > b[0])) b = [v[0], l, v[1]]; } return b; })();
       const mon = (t) => new Date(t).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
       wr = { big: pk ? String(pk[0]) : (br ? String(br[0]) + (br[2] ? '?' : '') : fmt(gamesAll)), bigL: pk ? 'Peak rating · ' + pk[1] + ' · ' + mon(pk[2]) : (br ? 'Best rating · ' + br[1] : 'games played'),
@@ -737,8 +737,8 @@ class Component extends DCLogic {
       return { hi: 'Hey ' + name + ', Coach Kiani here.', paras, hw: hw.slice(0, 3), hasHw: true, note: 'Coach Kiani AI is in preview. This feedback is built from your recent rated Lichess games. On the live site it reads your newest games every time you look yourself up.' };
     }
     const resStyle = 'animation:' + (st.flip ? 'popA' : 'popB') + ' .6s cubic-bezier(.2,.8,.2,1) backwards';
-    const caseOpen = !!st.caseOpen && me.hasTrophies; const nT = me.trophies.length;
-    return { caseShow: caseOpen, caseAria: caseOpen ? 'true' : 'false', caseBtn: caseOpen ? 'Hide trophy case ↑' : 'Explore trophy case (' + nT + ') →', toggleCase: () => this.setState({ caseOpen: !caseOpen }), guide, openGuide, closeGuide, showGuide: !!st.showGuide && !!me0, openTiers, closeTiers, showTiers: !!st.showTiers && !!me0, champYears: [...new Set(CH.map((c) => c.year))].sort((a, b) => b - a).map((yr) => { const rs = CH.filter((c) => c.year === yr).sort((a, b) => (a.place || 1) - (b.place || 1)); return { year: String(yr), event: rs[0].event, rows: rs.map((c) => ({ ...TC(c.place || 1), icon: '', name: c.name || c.u, label: (c.section && c.section !== 'Overall' ? c.section + ' · ' : '') + ((c.place || 1) === 1 ? '1st place' : c.place === 2 ? '2nd place' : '3rd place'), url: c.u ? prof(c.u) : '#' })) }; }), hasChamps: CH.length > 0, stats, setStats, boards, halls, active, hasActive: active.length > 0, years, race, wr, setCard, shareCard, downloadCard, shareMsg: st.shareMsg || '', hasShareMsg: !!st.shareMsg, setInput, lookup, sugg, hasSugg: sugg.length > 0, q, found: !!me0, notFound: !!q && !me0, me, coach, resStyle };
+
+    return { guide, openGuide, closeGuide, showGuide: !!st.showGuide && !!me0, openTiers, closeTiers, showTiers: !!st.showTiers && !!me0, champYears: [...new Set(CH.map((c) => c.year))].sort((a, b) => b - a).map((yr) => { const rs = CH.filter((c) => c.year === yr).sort((a, b) => (a.place || 1) - (b.place || 1)); return { year: String(yr), event: rs[0].event, rows: rs.map((c) => ({ ...TC(c.place || 1), icon: '', name: c.name || c.u, label: (c.section && c.section !== 'Overall' ? c.section + ' · ' : '') + ((c.place || 1) === 1 ? '1st place' : c.place === 2 ? '2nd place' : '3rd place'), url: c.u ? prof(c.u) : '#' })) }; }), hasChamps: CH.length > 0, stats, setStats, boards, halls, active, hasActive: active.length > 0, years, race, wr, setCard, shareCard, downloadCard, shareMsg: st.shareMsg || '', hasShareMsg: !!st.shareMsg, setInput, lookup, sugg, hasSugg: sugg.length > 0, q, found: !!me0, notFound: !!q && !me0, me, coach, resStyle };
   }
   renderVals() {
     const o = this._rv() || {};
