@@ -665,7 +665,7 @@ class Component extends DCLogic {
         [x.coach, '🎓', 'Coach', 'Coach at Backyard Chess Club'],
         [x.tp >= 100, '💯', 'Iron Crow', 'Play 100 BYC tournaments'],
         [firm('bullet', 1500) && firm('blitz', 1500) && firm('rapid', 1500), '🎯', 'Triple Threat', 'Reach 1500 in bullet, blitz and rapid'],
-        [pkMax >= 2000, '👑', '2000 Club', 'Reach 2000 in ultrabullet, bullet, blitz, rapid or classical']
+        [pkMax >= 2000, '👑', '2000 Club', 'Reach 2000 in any time control']
       ].filter((r) => r[0]).map(([, icon, title, sub]) => ({ icon, title: 'Rare · ' + title, sub, cls: 'r-rare', l1: title, l2: 'Rare',
         box: 'border-color:rgba(216,168,255,0.55);background:linear-gradient(160deg,rgba(180,107,255,0.16),rgba(255,110,199,0.05));box-shadow:0 0 28px -8px rgba(180,107,255,0.6)',
         tagStyle: 'position:absolute;top:12px;right:12px;font-size:9px;font-weight:800;letter-spacing:0.16em;padding:3px 8px;border-radius:999px;color:#FFFFFF;background:linear-gradient(90deg,#B46BFF,#FF6EC7)' }));
