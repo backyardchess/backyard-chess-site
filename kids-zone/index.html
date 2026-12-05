@@ -74,6 +74,20 @@ select option[value=""]{color:rgba(255,255,255,0.55)}
 .msopt:hover{background:rgba(255,255,255,0.06)}
 .msbox{flex:0 0 auto;width:20px;height:20px;border-radius:6px;border:1.5px solid rgba(255,255,255,0.35);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#0A0806}
 .msopt[aria-selected="true"] .msbox{background:#FFC83D;border-color:#FFC83D}
+.achv{width:78px;display:flex !important;flex-direction:column;align-items:center;gap:4px;text-align:center;cursor:default;outline:none}
+.achv-ring{position:relative;width:58px;height:58px;border-radius:50%;padding:3px;display:block;transition:transform .2s}
+.achv:hover .achv-ring,.achv:focus-visible .achv-ring{transform:translateY(-3px) scale(1.06)}
+.achv-in{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2A2622,#0E0C0A 70%);display:flex;align-items:center;justify-content:center;font-size:26px;line-height:1}
+.achv-l1{display:block;font-size:12px;font-weight:800;color:#FFFFFF;line-height:1.2;white-space:nowrap}
+.achv-l2{display:block;font-size:11px;font-weight:600;color:rgba(255,255,255,0.55);line-height:1.2;white-space:nowrap}
+.r-gold{background:conic-gradient(from 210deg,#FFE9A3,#FFC83D,#B8860B,#FFE9A3);box-shadow:0 0 16px -4px rgba(255,200,61,0.7)}
+.r-silver{background:conic-gradient(from 210deg,#FFFFFF,#C9C9D1,#7E7E8C,#FFFFFF)}
+.r-bronze{background:conic-gradient(from 210deg,#F2C29A,#C9814D,#7A4A26,#F2C29A)}
+.r-rare{background:conic-gradient(from var(--ra,0deg),#B46BFF,#FF6EC7,#8FE3FF,#B46BFF);box-shadow:0 0 22px -4px rgba(180,107,255,0.85);animation:raspin 6s linear infinite}
+.r-rare .achv-in{background:radial-gradient(circle at 35% 30%,#2C2140,#100B18 70%)}
+@property --ra{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes raspin{to{--ra:360deg}}
+@media (prefers-reduced-motion:reduce){.r-rare{animation:none}}
 .daychip[aria-pressed="true"]{background:#FFC83D;color:#0A0806;border-color:#FFC83D}
 @media (min-width:761px) and (max-width:1199px){
 .top .wrap{display:grid!important;grid-template-columns:auto 1fr;align-items:center;row-gap:6px!important}
@@ -232,7 +246,7 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
                 <sc-for list="{{wr.cells}}" as="c" hint-placeholder-count="4"><div style="border-radius:14px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);padding:10px 12px;display:flex;flex-direction:column;gap:2px"><strong class="h" style="font-size:22px;color:#FFC83D">{{c.v}}</strong><span style="font-size:11px;color:rgba(255,255,255,0.7);line-height:1.3">{{c.l}}</span></div></sc-for>
               </div>
               <sc-if value="{{wr.hasLegend}}"><div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:10px;font-weight:800;letter-spacing:0.18em;color:rgba(255,255,255,0.55)">LEGENDARY</span><div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{wr.legend}}" as="l" hint-placeholder-count="3"><span style="{{l.style}}"><span>{{l.icon}}</span>{{l.t}}</span></sc-for></div></div></sc-if>
-              <sc-if value="{{wr.hasMedals}}"><div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:10px;font-weight:800;letter-spacing:0.18em;color:rgba(255,255,255,0.55)">TROPHY CASE</span><div style="display:flex;flex-wrap:wrap;gap:4px"><sc-for list="{{wr.medalList}}" as="m" hint-placeholder-count="3"><span class="tipw" tabindex="0" aria-label="{{m.tip}}" style="font-size:22px;line-height:1.2">{{m.icon}}<span class="tipt">{{m.tip}}</span></span></sc-for></div></div></sc-if>
+              <sc-if value="{{wr.hasMedals}}"><div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:10px;font-weight:800;letter-spacing:0.18em;color:rgba(255,255,255,0.55)">ACHIEVEMENTS</span><div style="display:flex;flex-wrap:wrap;gap:4px"><sc-for list="{{wr.medalList}}" as="m" hint-placeholder-count="3"><span class="tipw" tabindex="0" aria-label="{{m.tip}}" style="font-size:22px;line-height:1.2">{{m.icon}}<span class="tipt">{{m.tip}}</span></span></sc-for></div></div></sc-if>
               <sc-if value="{{wr.hasOpW}}"><span style="font-size:12px;color:rgba(255,255,255,0.75);line-height:1.4">Favorite Opening (White): <strong style="color:#FFFFFF">{{wr.opW}}</strong></span></sc-if>
               <sc-if value="{{wr.hasOpB}}"><span style="font-size:12px;color:rgba(255,255,255,0.75);line-height:1.4;margin-top:-8px">Favorite Defense (Black): <strong style="color:#FFFFFF">{{wr.opB}}</strong></span></sc-if>
               <div style="margin-top:auto;display:flex;flex-direction:column;gap:4px;border-top:1px solid rgba(255,200,61,0.25);padding-top:12px"><strong style="font-size:14px">Think you can beat me?</strong><a href="{{me.url}}" target="_blank" rel="noopener" style="font-size:12px;color:#FFC83D;font-weight:700;text-decoration:none;align-self:flex-start">Follow me on Lichess →</a><a href="{{me.url}}" target="_blank" rel="noopener" style="font-size:11px;color:rgba(255,255,255,0.55);text-decoration:none;align-self:flex-start">lichess.org/@/{{me.u}}</a></div>
@@ -241,11 +255,11 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
             <sc-if value="{{hasShareMsg}}"><span class="hl" style="font-size:13px">{{shareMsg}}</span></sc-if>
           </div>
           <div style="flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:18px">
-            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span class="eb">Trophy case</span><a class="arrow" href="{{me.url}}" style="font-size:15px;white-space:nowrap">Lichess profile →</a></div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span class="eb">Achievements</span><a class="arrow" href="{{me.url}}" style="font-size:15px;white-space:nowrap">Lichess profile →</a></div>
             <sc-if value="{{me.isChamp}}"><sc-for list="{{me.champ}}" as="c" hint-placeholder-count="1"><div style="{{c.box}}"><span style="font-size:52px;line-height:1;filter:drop-shadow(0 0 8px {{c.glow}})">🏆</span><div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;font-weight:800;letter-spacing:0.16em;color:{{c.col}}">{{c.title}}</span><strong class="h" style="font-size:30px">{{c.year}}</strong><span class="hl" style="font-size:13px">{{c.note}}</span></div></div></sc-for></sc-if>
             <sc-if value="{{me.hasTrophies}}">
-              <div style="display:flex;flex-wrap:wrap;gap:10px">
-                <sc-for list="{{me.trophies}}" as="t" hint-placeholder-count="5"><span class="tipw" tabindex="0" aria-label="{{t.title}} · {{t.sub}}" style="{{t.circ}}"><span style="font-size:26px;line-height:1">{{t.icon}}</span><span class="tipt">{{t.title}} · {{t.sub}}</span></span></sc-for>
+              <div style="display:flex;flex-wrap:wrap;gap:14px 10px">
+                <sc-for list="{{me.trophies}}" as="t" hint-placeholder-count="5"><span class="tipw achv" tabindex="0" aria-label="{{t.title}} · {{t.sub}}"><span class="achv-ring {{t.cls}}"><span class="achv-in">{{t.icon}}</span></span><span class="achv-l1">{{t.l1}}</span><span class="achv-l2">{{t.l2}}</span><span class="tipt">{{t.title}} · {{t.sub}}</span></span></sc-for>
               </div>
             </sc-if>
             <sc-if value="{{me.noTrophies}}"><p class="hl" style="margin:0;font-size:15px;line-height:1.6">No yearly medals yet. Finish top 3 in BYC wins, 1st place finishes or games played this year to win one on December&nbsp;31.</p></sc-if>
@@ -542,7 +556,7 @@ class Component extends DCLogic {
         T(String(c.v), cx + 36, cy + 120, '800 84px Urbanist, sans-serif', '#FFC83D'); T(c.l, cx + 36, cy + 185, '600 32px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.75)'); });
       let yy = 1400;
       if (wr.hasLegend) { T('LEGENDARY', 80, yy, '800 30px Urbanist, sans-serif', 'rgba(255,255,255,0.55)'); wr.legend.slice(0, wr.hasMedals ? 2 : 3).forEach((l, i) => T(l.icon + '  ' + l.t, 80, yy + 60 + i * 50, '700 36px "Plus Jakarta Sans", sans-serif', '#FFFFFF')); yy += 70 + Math.min(wr.hasMedals ? 2 : 3, wr.legend.length) * 50; }
-      if (wr.hasMedals) { T('TROPHY CASE', 80, yy, '800 30px Urbanist, sans-serif', 'rgba(255,255,255,0.55)'); T(wr.medals, 80, yy + 80, '60px sans-serif', '#FFFFFF'); yy += 130; }
+      if (wr.hasMedals) { T('ACHIEVEMENTS', 80, yy, '800 30px Urbanist, sans-serif', 'rgba(255,255,255,0.55)'); T(wr.medals, 80, yy + 80, '60px sans-serif', '#FFFFFF'); yy += 130; }
       if (wr.hasOpW && yy + 40 <= 1680) { T('Favorite Opening (White): ' + wr.opW, 80, yy + 40, '600 32px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.85)'); yy += 48; }
       if (wr.hasOpB && yy + 40 <= 1680) { T('Favorite Defense (Black): ' + wr.opB, 80, yy + 40, '600 32px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.85)'); }
       g.fillStyle = 'rgba(255,200,61,0.35)'; g.fillRect(80, 1712, W - 160, 3);
@@ -641,8 +655,8 @@ class Component extends DCLogic {
       me.tierNext = nt ? 'Next: ' + nt[1] + ' crow in ' + (nt[0] - months) + (nt[0] - months === 1 ? ' month' : ' months') + '.' : 'You have every crow. Legend.';
       const c0 = D.coach[x.id];
       const tr = (medalsOf[x.id] || []).slice().sort((a, b) => a.place - b.place || b.yr - a.yr).map((m) => ({ icon: ICON[m.place], title: ['1st', '2nd', '3rd'][m.place] + ' · ' + m.yr, sub: m.title }));
-      const CIRC = 'width:54px;height:54px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:default;';
-      tr.forEach((t) => { t.circ = CIRC + 'background:rgba(255,255,255,0.05);border:1.5px solid rgba(255,200,61,0.45)'; });
+      const SHORT = { 'Most BYC wins': 'Wins', 'Most BYC 1st places': '1st places', 'Most BYC games played': 'Games' };
+      tr.forEach((t, i) => { const m = (medalsOf[x.id] || []).slice().sort((a, b) => a.place - b.place || b.yr - a.yr)[i]; t.cls = ['r-gold', 'r-silver', 'r-bronze'][m.place]; t.l1 = String(m.yr); t.l2 = SHORT[m.title] || m.title; });
       const pkMax = Math.max(0, ...['bullet', 'blitz', 'rapid', 'classical'].map((k) => (x.pk && x.pk[k] ? x.pk[k][0] : 0)), ...['ultraBullet', 'bullet', 'blitz', 'rapid', 'classical'].map((k) => (x.p[k] ? x.p[k][0] : 0)));
       const firm = (k, r) => x.p[k] && !x.p[k][2] && x.p[k][0] >= r;
       const cst = c0 && c0.st, stN = cst ? cst.w + cst.l + cst.d : 0, ac = (D.act && D.act.d && D.act.d[x.id]) || null;
@@ -651,7 +665,7 @@ class Component extends DCLogic {
         [x.tp >= 100, '💯', 'Iron Crow', 'Play 100 BYC tournaments'],
         [firm('bullet', 1500) && firm('blitz', 1500) && firm('rapid', 1500), '🎯', 'Triple Threat', 'Reach 1500 in bullet, blitz and rapid'],
         [pkMax >= 2000, '👑', '2000 Club', 'Reach 2000 in ultrabullet, bullet, blitz, rapid or classical']
-      ].filter((r) => r[0]).map(([, icon, title, sub]) => ({ icon, title: 'Rare · ' + title, sub, circ: CIRC + 'background:linear-gradient(160deg,rgba(180,107,255,0.22),rgba(255,110,199,0.08));border:1.5px solid rgba(216,168,255,0.7);box-shadow:0 0 18px -4px rgba(180,107,255,0.7)',
+      ].filter((r) => r[0]).map(([, icon, title, sub]) => ({ icon, title: 'Rare · ' + title, sub, cls: 'r-rare', l1: title, l2: 'Rare',
         box: 'border-color:rgba(216,168,255,0.55);background:linear-gradient(160deg,rgba(180,107,255,0.16),rgba(255,110,199,0.05));box-shadow:0 0 28px -8px rgba(180,107,255,0.6)',
         tagStyle: 'position:absolute;top:12px;right:12px;font-size:9px;font-weight:800;letter-spacing:0.16em;padding:3px 8px;border-radius:999px;color:#FFFFFF;background:linear-gradient(90deg,#B46BFF,#FF6EC7)' }));
       tr.unshift(...RARE); me.rareList = RARE;

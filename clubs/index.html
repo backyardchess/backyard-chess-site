@@ -74,6 +74,20 @@ select option[value=""]{color:rgba(255,255,255,0.55)}
 .msopt:hover{background:rgba(255,255,255,0.06)}
 .msbox{flex:0 0 auto;width:20px;height:20px;border-radius:6px;border:1.5px solid rgba(255,255,255,0.35);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#0A0806}
 .msopt[aria-selected="true"] .msbox{background:#FFC83D;border-color:#FFC83D}
+.achv{width:78px;display:flex !important;flex-direction:column;align-items:center;gap:4px;text-align:center;cursor:default;outline:none}
+.achv-ring{position:relative;width:58px;height:58px;border-radius:50%;padding:3px;display:block;transition:transform .2s}
+.achv:hover .achv-ring,.achv:focus-visible .achv-ring{transform:translateY(-3px) scale(1.06)}
+.achv-in{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2A2622,#0E0C0A 70%);display:flex;align-items:center;justify-content:center;font-size:26px;line-height:1}
+.achv-l1{display:block;font-size:12px;font-weight:800;color:#FFFFFF;line-height:1.2;white-space:nowrap}
+.achv-l2{display:block;font-size:11px;font-weight:600;color:rgba(255,255,255,0.55);line-height:1.2;white-space:nowrap}
+.r-gold{background:conic-gradient(from 210deg,#FFE9A3,#FFC83D,#B8860B,#FFE9A3);box-shadow:0 0 16px -4px rgba(255,200,61,0.7)}
+.r-silver{background:conic-gradient(from 210deg,#FFFFFF,#C9C9D1,#7E7E8C,#FFFFFF)}
+.r-bronze{background:conic-gradient(from 210deg,#F2C29A,#C9814D,#7A4A26,#F2C29A)}
+.r-rare{background:conic-gradient(from var(--ra,0deg),#B46BFF,#FF6EC7,#8FE3FF,#B46BFF);box-shadow:0 0 22px -4px rgba(180,107,255,0.85);animation:raspin 6s linear infinite}
+.r-rare .achv-in{background:radial-gradient(circle at 35% 30%,#2C2140,#100B18 70%)}
+@property --ra{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes raspin{to{--ra:360deg}}
+@media (prefers-reduced-motion:reduce){.r-rare{animation:none}}
 .daychip[aria-pressed="true"]{background:#FFC83D;color:#0A0806;border-color:#FFC83D}
 @media (min-width:761px) and (max-width:1199px){
 .top .wrap{display:grid!important;grid-template-columns:auto 1fr;align-items:center;row-gap:6px!important}
