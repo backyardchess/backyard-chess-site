@@ -96,7 +96,8 @@ module.exports = async (req, res) => {
     const base = early ? s.price_early : s.price;
     const names = [];
     const host = hostOf(b.hostCode);
-    if (host) meta('host_family', 'yes');
+    if (host && b.hostAgreed !== true) fail('Please read and agree to the Host Family Requirements.');
+    if (host) meta('host_family', 'yes, agreed to Host Family Requirements');
     for (let n = 0; n < kids.length; n++) {
       const k = kids[n];
       const student = clean(k.student, 80), grade = clean(k.grade, 10), club = clean(k.club, 60);
