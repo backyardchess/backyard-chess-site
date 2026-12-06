@@ -8,6 +8,7 @@ const HOST_HASHES = ['0324281b77b5d194de50f017a24a30a11b0804fc97464ac8a05715fcd5
 const hostOf = (code) => { const c = clean(code, 40); return !!c && HOST_HASHES.includes(crypto.createHash('sha256').update(c).digest('hex')); };
 
 const PICKUP = [['Audubon Park', 'audubon'], ['Baldwin Park', 'baldwin'], ['Dr. Phillips', 'drphillips'], ['Windermere', 'windermere']];
+const CAMP_OPEN = false; // camp registration closed until Dec 11
 const CLUBS = ['Winter Park · Monday', 'Audubon Park · Tuesday', 'Baldwin Park · Thursday', 'Windermere · Thursday', 'Dr. Phillips · Sunday'];
 // club days with no class (e.g. coaches at Nationals): taken off automatically
 const NO_CLASS = { 'Dr. Phillips · Sunday': ['Dec 13'] };
@@ -136,6 +137,7 @@ module.exports = async (req, res) => {
 
   const addCamp = (b) => {
     if (!b) return;
+    if (!CAMP_OPEN) fail('Summer camp registration opens December 11.');
     const parent = clean(b.parent, 80);
     const kids = Array.isArray(b.kids) ? b.kids : [];
     if (!kids.length || kids.length > 6) fail('Please add between 1 and 6 campers.');
