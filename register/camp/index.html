@@ -139,6 +139,7 @@ select.fld2 option{background:#0E0C12;color:#FFF}
 .wvsign{color:#fff;font-weight:600}
 .wvsigned{display:inline-block;font-family:"Brush Script MT","Segoe Script","Snell Roundhand",cursive;font-size:26px;font-weight:400;color:#fff;border-bottom:1px solid rgba(255,255,255,0.4);padding:0 18px 2px 2px;margin-bottom:4px}
 .wvhl{color:#fff;font-weight:800;background:rgba(255,200,61,0.16);border-radius:4px;padding:0 2px;margin:0 -2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.wvblank{display:inline-block;min-width:150px;border-bottom:1px dashed rgba(255,200,61,0.7)}
 .hostmode .wvhl{background:rgba(200,139,255,0.2)}
 .opt.skipchip.wvchk[aria-pressed="true"]{border-color:#FFC83D!important;background:rgba(255,200,61,0.1)!important;box-shadow:0 0 24px -8px rgba(255,200,61,0.5)!important}
 .opt.skipchip.wvchk[aria-pressed="true"] .skipbox{background:#FFC83D!important;border-color:#FFC83D!important;color:#0A0806}
@@ -377,7 +378,7 @@ class Component extends DCLogic {
     const addKid = () => { if (K.length >= 6) return; const n = blank(); copyFrom(n, K[K.length - 1]); K.push(n); redraw(); };
     const removeKid = (i) => { K.splice(i, 1); redraw(); };
     let parent = this.parent || '';
-    const setParent = (e) => { this.parent = e && e.target ? e.target.value : ''; if (st.err) this.setState({ err: '' }); };
+    const setParent = (e) => { this.parent = e && e.target ? e.target.value : ''; if (st.err) this.setState({ err: '' }); else redraw(); };
     const refParent = (el) => { if (el && document.activeElement !== el && el.value !== (this.parent || '')) el.value = this.parent || ''; };
     const capName = (v) => String(v || '').replace(/\s+/g, ' ').trim().replace(/(^|[\s\-'’])(\p{Ll})/gu, (m, a, b) => a + b.toUpperCase());
     const capParent = (e) => { const v = capName(this.parent); this.parent = v; if (e && e.target) e.target.value = v; redraw(); };
