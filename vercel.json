@@ -98,12 +98,7 @@
       "permanent": true
     }
   ],
-  "rewrites": [
-    {
-      "source": "/register/winter/host",
-      "destination": "/register/winter"
-    }
-  ],
+  "rewrites": [],
   "headers": [
     {
       "source": "/assets/(.*)",
