@@ -134,6 +134,14 @@ select.fld2 option{background:#0E0C12;color:#FFF}
 .hostreq{max-height:calc(100vh - 40px);overflow:auto}
 .reqitem{display:flex;flex-direction:column;gap:6px;padding:16px 18px;border-radius:16px;border:1px solid rgba(200,139,255,0.25);background:rgba(255,255,255,0.03);font-size:15px;line-height:1.6;color:rgba(255,255,255,0.85)}
 .reqitem strong{color:#fff;font-size:16px}.reqitem ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}.reqitem p{margin:0}.reqitem b{color:#fff}
+.wvbox{max-height:260px;overflow:auto;padding:18px 20px;border-radius:14px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.03);font-size:13.5px;line-height:1.65;color:rgba(255,255,255,0.82);overscroll-behavior:contain}
+.wvbox p{margin:0 0 12px}.wvtitle{display:block;color:#fff;font-size:14px;letter-spacing:.04em;margin-bottom:4px}.wvclub{display:block;color:#FFC83D;font-size:12px;font-weight:700;margin-bottom:12px;text-transform:uppercase;letter-spacing:.12em}
+.wvsign{color:#fff;font-weight:600}
+.opt.skipchip.wvchk[aria-pressed="true"]{border-color:#FFC83D!important;background:rgba(255,200,61,0.1)!important;box-shadow:0 0 24px -8px rgba(255,200,61,0.5)!important}
+.opt.skipchip.wvchk[aria-pressed="true"] .skipbox{background:#FFC83D!important;border-color:#FFC83D!important;color:#0A0806}
+.hostmode .opt.skipchip.wvchk[aria-pressed="true"]{border-color:#C88BFF!important;background:rgba(180,107,255,0.14)!important}
+.hostmode .opt.skipchip.wvchk[aria-pressed="true"] .skipbox{background:linear-gradient(135deg,#B46BFF,#FF6EC7)!important;border-color:transparent!important;color:#fff}
+.hostmode .wvclub{color:#E2B8FF}
 .opt[aria-pressed="true"]{border-color:#FFC83D;background:rgba(255,200,61,0.1);box-shadow:0 0 24px -6px rgba(255,200,61,0.45)}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes sheetIn{from{opacity:0;transform:translate(-50%,-46%) scale(.97)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
@@ -352,7 +360,7 @@ class Component extends DCLogic {
     const st = this.state || {};
     const money = (n) => '$' + (Number.isInteger(n) ? n : n.toFixed(2));
     if (!this.K) { this.K = [blank()]; try { const sv = (JSON.parse(localStorage.getItem('byc_reg') || '{}') || {})[REGKIND];
-      if (sv && Array.isArray(sv.kids) && sv.kids.length) { this.K = sv.kids.map(fromSaved); this.parent = sv.parent || ''; this.notes = sv.notes || ''; this.saved = 1; } } catch (e) {} }
+      if (sv && Array.isArray(sv.kids) && sv.kids.length) { this.K = sv.kids.map(fromSaved); this.parent = sv.parent || ''; if (sv.waiver) { this.wAgree = !!sv.waiver.agreed; this.wSig = sv.waiver.signature || ''; } this.notes = sv.notes || ''; this.saved = 1; } } catch (e) {} }
     const K = this.K;
     const redraw = () => this.setState({ v: (st.v || 0) + 1, err: '' });
     const bindText = (kid, key) => ({

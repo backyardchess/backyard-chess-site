@@ -2,6 +2,7 @@
 // Prices are always computed here from _catalog.json, never trusted from the browser.
 const CAT = require('./_catalog.json');
 const crypto = require('crypto');
+const { WAIVER_VERSION, waiverText } = require('./_waiver.js');
 // host-family link: sha256 of the private code. Hosts get 50% off each lesson they attend ($27.50 per attended lesson); Suites are not discounted.
 const HOST_HASHES = ['0324281b77b5d194de50f017a24a30a11b0804fc97464ac8a05715fcd5b24cd3'];
 const hostOf = (code) => { const c = clean(code, 40); return !!c && HOST_HASHES.includes(crypto.createHash('sha256').update(c).digest('hex')); };
@@ -53,7 +54,7 @@ module.exports = async (req, res) => {
     params.line_items[i] = { quantity: qty, price_data: { currency: 'usd', unit_amount: cents, product_data: Object.assign({ name: clean(name, 120) }, desc ? { description: clean(desc, 300) } : {}) } };
   };
 
-  let li = 0; const kinds = []; const desc = []; let parentName = '';
+  let li = 0; const kinds = []; const desc = []; let parentName = ''; const waivers = [];
   const fail = (msg) => { throw Object.assign(new Error(msg), { user: true }); };
 
   const addShop = (rawItems) => {
@@ -96,6 +97,15 @@ module.exports = async (req, res) => {
     const host = hostOf(b.hostCode);
     const base = (early || host) ? s.price_early : s.price; // hosts: late fee waived
     const names = [];
+    const nk = (v) => clean(v, 80).toLowerCase().replace(/\s+/g, ' ');
+    const w = b.waiver || {};
+    if (w.agreed !== true || !nk(w.signature) || nk(w.signature) !== nk(parent)) fail('Please sign the Host Venue Release and Waiver with your full name (it must match the parent name).');
+    const byClub = {};
+    for (const k of kids) { const c = clean(k.club, 60); (byClub[c] = byClub[c] || []).push(clean(k.student, 80)); }
+    const signedAt = new Date().toISOString();
+    const ip = clean(String(req.headers['x-forwarded-for'] || '').split(',')[0], 60);
+    for (const [club, children] of Object.entries(byClub)) waivers.push({ club, children, parent, signature: clean(w.signature, 80), signedAt, ip, version: WAIVER_VERSION, ...waiverText(parent, children, club) });
+    meta('waiver', `signed by ${clean(w.signature, 80)} at ${signedAt} (${WAIVER_VERSION}, ${ip || 'ip n/a'})`);
     if (host && b.hostAgreed !== true) fail('Please read and agree to the Host Family Requirements.');
     if (host) meta('host_family', 'yes, agreed to Host Family Requirements');
     for (let n = 0; n < kids.length; n++) {
@@ -166,6 +176,12 @@ module.exports = async (req, res) => {
   params.cancel_url = origin + (/^\/[a-z0-9\-\/]*$/i.test(back) ? back : '/');
   params.payment_intent_data.description = clean(desc.join(' + '), 900);
   meta('kind', kinds.join('+')); if (parentName) meta('parent', parentName);
+
+  // signed waivers: PDF saved to Drive + emailed (via the Apps Script hook). Never blocks checkout; the Stripe metadata keeps the record too.
+  if (waivers.length && process.env.FREE_LESSON_HOOK) {
+    await Promise.all(waivers.map((wv) => fetch(process.env.FREE_LESSON_HOOK, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ type: 'waiver', key: process.env.FREE_LESSON_KEY || '', ...wv }), redirect: 'follow' })
+      .then((r) => r.text()).catch((e) => console.error('waiver save failed', e && e.message))));
+  }
 
   try {
     const r = await fetch('https://api.stripe.com/v1/checkout/sessions', {
