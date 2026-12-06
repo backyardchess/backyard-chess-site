@@ -112,9 +112,10 @@ module.exports = async (req, res) => {
       const hostOff = host && n === 0 ? attended * s.per_missed / 2 : 0; // host discount: first child only
       const skips = [k.skipNationals === true ? 'Nationals' : '', k.skipStates === true ? 'States' : ''].filter(Boolean);
       const skipOff = skips.length * 110;
-      const full = base - (missed + off.length) * s.per_missed - hostOff - skipOff;
-      const cents = Math.round(full * 100);
-      line(li++, s.name, `${student} · ${grade} · ${club}${missed ? ` · missing ${missedDates.join(', ')} (−$${missed * s.per_missed})` : ''}${offTxt}${skips.length ? ` · no ${skips.join(' or ')} Suite (−$${skipOff})` : ''}${hostOff ? ` · host family 50% off ${attended} lessons (−$${hostOff.toFixed(2).replace('.00', '')})` : ''}${host ? ' · late fee waived' : early ? ' · early bird' : ''}`, cents, 1);
+      const pre = base - (missed + off.length) * s.per_missed - hostOff - skipOff;
+      const sibPct = (!host && n > 0) ? (n === 1 ? 5 : 15) : 0; // siblings: 2nd child 5%, 3rd+ 15% (not on host link)
+      const cents = Math.round(pre * 100) - Math.round(pre * sibPct);
+      line(li++, s.name, `${student} · ${grade} · ${club}${missed ? ` · missing ${missedDates.join(', ')} (−$${missed * s.per_missed})` : ''}${offTxt}${skips.length ? ` · no ${skips.join(' or ')} Suite (−$${skipOff})` : ''}${sibPct ? ` · sibling discount ${sibPct}%` : ''}${hostOff ? ` · host family 50% off ${attended} lessons (−$${hostOff.toFixed(2).replace('.00', '')})` : ''}${host ? ' · late fee waived' : early ? ' · early bird' : ''}`, cents, 1);
       meta(`student_${n + 1}`, `${student} | ${grade} | ${club} | missing: ${missedDates.join(', ') || 'none'} | suites skipped: ${skips.join(', ') || 'none'} | lichess: ${clean(k.lichess, 40) || '-'}`);
       names.push(student);
     }

@@ -458,12 +458,13 @@ class Component extends DCLogic {
         ...bindText(kid, 'first'), ...bindText(kid, 'last'), ...bindSel(kid, 'grade'), ...bindSel(kid, 'club') };
     });
     const lines = []; let total = 0;
-    K.forEach((kid, i) => { const nm = ((kid.first || '').trim() || (multi ? 'Child ' + (i + 1) : 'Winter 2027')); const off = offOf(kid); const attended = listOf(kid).length - off.length - kid.missed.length; const hostOff = host && i === 0 && kid.club ? attended * 27.5 : 0; const skipOff = ((kid.skipN ? 1 : 0) + (kid.skipS ? 1 : 0)) * 110; const t = base - (kid.missed.length + off.length) * 55 - hostOff - skipOff; total += t;
+    K.forEach((kid, i) => { const nm = ((kid.first || '').trim() || (multi ? 'Child ' + (i + 1) : 'Winter 2027')); const off = offOf(kid); const attended = listOf(kid).length - off.length - kid.missed.length; const hostOff = host && i === 0 && kid.club ? attended * 27.5 : 0; const skipOff = ((kid.skipN ? 1 : 0) + (kid.skipS ? 1 : 0)) * 110; const pre = base - (kid.missed.length + off.length) * 55 - hostOff - skipOff; const sibPct = (!host && i > 0) ? (i === 1 ? 5 : 15) : 0; const sibOff = Math.round(pre * sibPct) / 100; const t = pre - sibOff; total += t;
       lines.push({ k: multi ? nm + ' · ' + (kid.club || 'club not chosen') : (host ? 'Winter 2027 · late fee waived' : early ? 'Winter 2027 · early bird through Dec 10' : 'Winter 2027 session'), v: money(base) });
       if (off.length) lines.push({ k: (multi ? nm + ': ' : '') + 'No class ' + off.join(', ') + ' (Nationals)', v: '−' + money(off.length * 55) });
       if (kid.missed.length) lines.push({ k: (multi ? nm + ' misses ' : 'Missing ') + kid.missed.join(', '), v: '−' + money(kid.missed.length * 55) });
       if (kid.skipN) lines.push({ k: (multi ? nm + ': ' : '') + 'No Nationals Suite', v: '−$110' });
       if (kid.skipS) lines.push({ k: (multi ? nm + ': ' : '') + 'No States Suite', v: '−$110' });
+      if (sibOff) lines.push({ k: nm + ': sibling discount ' + sibPct + '%', v: '−' + money(sibOff) });
       if (hostOff) lines.push({ k: (multi ? nm + ': ' : '') + 'Host family · 50% off ' + attended + (attended === 1 ? ' lesson' : ' lessons'), v: '−' + money(hostOff) }); });
     const collect = () => {
       const bad = [];
