@@ -115,6 +115,12 @@ select.fld2 option{background:#0E0C12;color:#FFF}
 .hostmode select option{filter:none}
 .hostmode .orb,.hostmode [class*="glowbg"],.hostmode .ph-glow{filter:hue-rotate(250deg) saturate(1.3)}
 .hostmode .site{background-image:radial-gradient(900px 500px at 50% -10%,rgba(180,107,255,0.18),transparent 70%)}
+.suitegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt.skipchip{display:flex;flex-direction:row;align-items:center;gap:12px;padding:14px;min-width:0;justify-content:flex-start}
+.skipbox{flex:none;width:24px;height:24px;border-radius:7px;border:1.5px solid rgba(255,255,255,0.35);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#0A0806}
+.opt.skipchip[aria-pressed="true"] .skipbox{background:#FFC83D;border-color:#FFC83D}
+.hostmode .opt.skipchip[aria-pressed="true"] .skipbox{background:linear-gradient(135deg,#B46BFF,#FF6EC7);border-color:transparent;color:#fff}
+@media (max-width:560px){.suitegrid{grid-template-columns:1fr}}
 .opt[aria-pressed="true"]{border-color:#FFC83D;background:rgba(255,200,61,0.1);box-shadow:0 0 24px -6px rgba(255,200,61,0.45)}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes sheetIn{from{opacity:0;transform:translate(-50%,-46%) scale(.97)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
