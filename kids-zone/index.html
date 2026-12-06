@@ -547,8 +547,9 @@ class Component extends DCLogic {
 
     const hm = (m) => m >= 60 ? Math.floor(m / 60) + 'h ' + String(m % 60).padStart(2, '0') + 'm' : m + 'm';
     const A = D.act || {};
+    const COACHSET = new Set((D.coaches || []).map((c) => String(c.u).toLowerCase()));
     const active = (A.months || []).map((mo, j) => ({ title: mo.title, sub: mo.sub,
-      rows: Object.values(A.d || {}).filter((r) => r[1 + j * 2] > 0).sort((a, b) => b[1 + j * 2] - a[1 + j * 2]).slice(0, 10)
+      rows: Object.values(A.d || {}).filter((r) => r[1 + j * 2] > 0 && !COACHSET.has(String(r[0]).toLowerCase())).sort((a, b) => b[1 + j * 2] - a[1 + j * 2]).slice(0, 10)
         .map((r, i) => ({ pos: i + 1, name: r[0], val: hm(r[1 + j * 2]), note: r[2 + j * 2] + (r[2 + j * 2] === 1 ? ' game' : ' games'), url: prof(r[0]), medal: medal(i) })) }));
 
     // ---- yearly medals ----
