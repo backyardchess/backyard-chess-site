@@ -330,12 +330,6 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
     <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><a class="btn" href="/leaderboard/standings">Ladder standings →</a><a class="btn2" href="https://lichess.org/team/backyard-club">Join the team on Lichess</a><span style="font-size:13px;color:rgba(255,255,255,0.5)">Stats updated Dec 6, 2026</span></div>
   </div>
 </section>
-<section style="position:relative;padding:0 0 40px">
-  <div class="wrap kz-stats" ref="{{setStats}}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
-    <sc-for list="{{stats}}" as="s" hint-placeholder-count="4"><div class="gc" style="padding:24px;display:flex;flex-direction:column;gap:8px"><span class="num" style="font-size:48px">{{s.val}}</span><span class="hl" style="font-size:15px">{{s.label}}</span></div></sc-for>
-  </div>
-</section>
-
 <section id="me" style="position:relative;padding:20px 0 60px">
   <div class="wrap rv">
     <div class="glow" style="padding:40px;display:flex;flex-direction:column;gap:20px">
@@ -437,6 +431,12 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
         </sc-if>
       </div>
     </sc-if>
+  </div>
+</section>
+
+<section style="position:relative;padding:0 0 40px">
+  <div class="wrap kz-stats" ref="{{setStats}}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
+    <sc-for list="{{stats}}" as="s" hint-placeholder-count="4"><div class="gc" style="padding:24px;display:flex;flex-direction:column;gap:8px"><span class="num" style="font-size:48px">{{s.val}}</span><span class="hl" style="font-size:15px">{{s.label}}</span></div></sc-for>
   </div>
 </section>
 
