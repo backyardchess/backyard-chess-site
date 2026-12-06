@@ -554,7 +554,7 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
 
 class Component extends DCLogic {
   _rv() {
-    const SOON = ['Avalon Park', 'Celebration', 'DeLand', 'Lake Mary', 'Lake Nona', 'Millenia', 'Oviedo'];
+    const SOON = ['Avalon Park', 'Celebration', 'DeLand', 'Lake Mary', 'Lake Nona', 'Millenia', 'Oviedo', 'Sanford', 'Winter Garden'];
     const st = this.state || {};
     const soon = SOON.map((n) => ({ name: n, href: '/free-lesson#club=' + encodeURIComponent(n) }));
     const openSoon = () => this.setState({ soon: true });
