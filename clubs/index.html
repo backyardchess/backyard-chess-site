@@ -392,7 +392,7 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
           <span class="pill" style="{{s.pillStyle}}">{{s.tag}}</span>
           <strong class="h" style="font-size:24px;flex:1 1 180px">{{s.name}}</strong>
           <span style="flex:1 1 220px;font-size:16px;font-weight:600">{{s.dates}}</span>
-          <span class="hl" style="flex:2 1 280px;font-size:15px;line-height:1.55">{{s.note}}</span>
+          <span class="hl" style="flex:2 1 280px;font-size:15px;line-height:1.55"><sc-for list="{{s.lines}}" as="ln"><span style="display:block">{{ln}}</span></sc-for></span>
         </div>
       </sc-for>
     </div>
@@ -452,7 +452,7 @@ class Component extends DCLogic {
       { name: 'School’s Out', dates: 'Mar 22 – May 16', note: 'No class on Mother’s Day, May 9.' },
       { name: 'June Camp', dates: 'Jun 7 – 11', note: '9 AM – 4 PM, ages K–⁠8. Half day Friday.' },
       { name: 'July Camp', dates: 'Jul 26 – 30', note: '9 AM – 4 PM, ages K–⁠8. Half day Friday.' }
-    ].map((s) => ({ ...s, tag: s.now ? 'Open now' : s.done ? 'Complete' : 'Upcoming',
+    ].map((s) => ({ ...s, lines: s.note.split(/(?<=\.)\s+/), tag: s.now ? 'Open now' : s.done ? 'Complete' : 'Upcoming',
       pillStyle: s.now ? 'background:#FFC83D;color:#0A0806;border-color:#FFC83D' : s.done ? 'color:rgba(255,255,255,0.5);border-color:rgba(255,255,255,0.18);background:transparent' : 'opacity:0.85',
       box: 'padding:20px 24px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;' + (s.now ? 'border-color:rgba(255,200,61,0.6);box-shadow:0 0 40px -10px rgba(255,200,61,0.45)' : '') }));
     return { clubs, sessions };
