@@ -80,7 +80,9 @@ select.fld2 option{background:#0E0C12;color:#FFF}
 .kzov{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:max(20px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))!important}
 .kzpanel{position:relative}
 .kzx{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,200,61,0.45);background:rgba(11,9,16,0.9);color:#FFC83D;font-size:20px;cursor:pointer;position:sticky;top:0;z-index:2}
-@media (max-width:620px){.kzpanel{padding:22px 16px!important}.kzpanel .h{font-size:24px!important}.kztiers{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}}
+.kztiers{display:flex!important;flex-wrap:wrap;justify-content:center}.kztiers>*{flex:0 0 calc((100% - 56px)/5);min-width:0;box-sizing:border-box}
+@media (max-width:900px){.kztiers>*{flex-basis:calc((100% - 42px)/4)}}
+@media (max-width:620px){.kzpanel{padding:22px 16px!important}.kzpanel .h{font-size:24px!important}.kztiers{gap:10px!important}.kztiers>*{flex-basis:calc((100% - 20px)/3)}}
 .opt[aria-pressed="true"]{border-color:#FFC83D;background:rgba(255,200,61,0.1);box-shadow:0 0 24px -6px rgba(255,200,61,0.45)}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes sheetIn{from{opacity:0;transform:translate(-50%,-46%) scale(.97)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
