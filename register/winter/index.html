@@ -343,11 +343,11 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
 </div>
 </sc-if><sc-if value="{{asking}}">
 <div class="ovl" onClick="{{keepSuite}}"></div>
-<div class="sheet vipsheet" role="dialog" aria-modal="true" aria-label="Nationals Suite roster" style="width:min(560px,calc(100vw - 32px))">
+<div class="sheet vipsheet" role="dialog" aria-modal="true" aria-label="Suite roster" style="width:min(560px,calc(100vw - 32px))">
   <button class="xbtn" onClick="{{keepSuite}}" aria-label="Close">×</button>
   <div style="display:flex;flex-direction:column;gap:16px;align-items:flex-start">
     <span class="vipbadge">♛ Reserved list</span>
-    <strong class="h" style="font-size:clamp(28px,4vw,36px);line-height:1.12">{{askName}} is on the reserved list for the <span class="g">Nationals Suite.</span></strong>
+    <strong class="h" style="font-size:clamp(28px,4vw,36px);line-height:1.12">{{askName}} is on the reserved list for the <span class="g">{{askEvent}} Suite.</span></strong>
     <p class="hl" style="margin:0;font-size:16px;line-height:1.65">The Backyard Chess Suite is exclusive to BYC players and parents.<br>Our fully staffed coaching team reviews every game with {{askName}} between rounds, making sharp adjustments before the next one.<br><strong style="color:#fff">This is where our players improve the most during a tournament and we’d love to have {{askName}} right there with us.</strong></p>
     <div style="display:flex;flex-direction:column;gap:10px;width:100%;margin-top:4px">
       <button class="btn" onClick="{{keepSuite}}" style="width:100%;justify-content:center">Keep {{askName}}’s seat in the Suite</button>
@@ -444,7 +444,7 @@ class Component extends DCLogic {
     const listOf = (kid) => DAYS[(kid.club || '').split(' · ')[1]] || [];
     const NO_CLASS = { 'Dr. Phillips · Sunday': ['Dec 13'] };
     const STATES_DATES = 'Jan 16 – 17, 2027';
-    const rosterCheck = (kid) => { const first = (kid.first || '').trim(); if (!first) return Promise.resolve(false); return fetch('/api/suite-check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ first, last: (kid.last || '').trim() }) }).then((r) => r.ok ? r.json() : { match: false }).then((d) => !!(d && d.match)).catch(() => false); };
+    const rosterCheck = (kid, event) => { const first = (kid.first || '').trim(); if (!first) return Promise.resolve(false); return fetch('/api/suite-check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ first, last: (kid.last || '').trim(), event }) }).then((r) => r.ok ? r.json() : { match: false }).then((d) => !!(d && d.match)).catch(() => false); };
     const offOf = (kid) => NO_CLASS[kid.club] || [];
     const kids = K.map((kid, i) => {
       const list = listOf(kid); const off = offOf(kid); kid.missed = kid.missed.filter((d) => list.includes(d) && !off.includes(d));
@@ -454,7 +454,7 @@ class Component extends DCLogic {
         hasClub: !!list.length, noClub: !list.length,
         dates: list.map((d) => { if (off.includes(d)) return { label: d, sub: 'Nationals', on: 'false', offs: 'true', pick: () => {} }; const on = kid.missed.includes(d); const full = !on && kid.missed.length >= 3; return { offs: 'false', label: d, sub: on ? 'Missing' : (full ? 'Max 3 missed' : 'Attending'), on: on ? 'true' : 'false',
           pick: () => { const k2 = kid.missed.indexOf(d); if (k2 >= 0) kid.missed.splice(k2, 1); else if (kid.missed.length < 3) kid.missed.push(d); redraw(); } }; }),
-        skips: [['skipN', 'Not attending Nationals', 'Dec 11 – 13, 2026'], ['skipS', 'Not attending States', STATES_DATES]].map(([f, label, when]) => ({ label, sub: when, on: kid[f] ? 'true' : 'false', mark: kid[f] ? '✓' : '', pick: () => { if (f === 'skipN' && !kid.skipN) { rosterCheck(kid).then((hit) => { if (hit) this.setState({ ask: { i, name: (kid.first || '').trim() } }); else { kid.skipN = true; redraw(); } }); return; } kid[f] = !kid[f]; redraw(); } })),
+        skips: [['skipN', 'Not attending Nationals', 'Dec 11 – 13, 2026'], ['skipS', 'Not attending States', STATES_DATES]].map(([f, label, when]) => ({ label, sub: when, on: kid[f] ? 'true' : 'false', mark: kid[f] ? '✓' : '', pick: () => { if (!kid[f]) { const ev = f === 'skipN' ? 'nationals' : 'states'; rosterCheck(kid, ev).then((hit) => { if (hit) this.setState({ ask: { i, f, name: (kid.first || '').trim(), ev: ev === 'states' ? 'States' : 'Nationals' } }); else { kid[f] = true; redraw(); } }); return; } kid[f] = !kid[f]; redraw(); } })),
         ...bindText(kid, 'first'), ...bindText(kid, 'last'), ...bindSel(kid, 'grade'), ...bindSel(kid, 'club') };
     });
     const lines = []; let total = 0;
@@ -484,8 +484,8 @@ class Component extends DCLogic {
     const agreeReq = () => { this.hostAgree = true; this.setState({ req: false, err: '' }); };
     const ask = st.ask || null;
     const keepSuite = () => this.setState({ ask: null });
-    const skipAnyway = () => { if (ask && K[ask.i]) K[ask.i].skipN = true; this.setState({ ask: null }); };
-    return { agreeOn: agree ? 'true' : 'false', agreeMark: agree ? '✓' : '', toggleAgree, openReq, closeReq, agreeReq, showReq: !!st.req, asking: !!ask, askName: ask ? (ask.name || 'Your child') : '', keepSuite, skipAnyway, hostCls: host ? 'hostmode' : '', isHost: host, kids, multi, single: !multi, addKid, addLabel: multi ? 'Add another child' : 'Register multiple kids', lines, total: money(total), refParent, setParent,
+    const skipAnyway = () => { if (ask && K[ask.i]) K[ask.i][ask.f || 'skipN'] = true; this.setState({ ask: null }); };
+    return { agreeOn: agree ? 'true' : 'false', agreeMark: agree ? '✓' : '', toggleAgree, openReq, closeReq, agreeReq, showReq: !!st.req, asking: !!ask, askName: ask ? (ask.name || 'Your child') : '', askEvent: ask ? (ask.ev || 'Nationals') : 'Nationals', keepSuite, skipAnyway, hostCls: host ? 'hostmode' : '', isHost: host, kids, multi, single: !multi, addKid, addLabel: multi ? 'Add another child' : 'Register multiple kids', lines, total: money(total), refParent, setParent,
       suite: !!st.suite, openSuite: () => this.setState({ suite: true }), closeSuite: () => this.setState({ suite: false }),
       err: st.err || '', busy: false, pay, addCart, cartLabel: (this.saved ? 'Update cart · ' : 'Add to cart · ') + money(total), payLabel: 'Check out now' };
   }

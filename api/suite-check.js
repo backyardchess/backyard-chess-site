@@ -47,19 +47,26 @@ function firstMatches(typed, real) {
   return false;
 }
 
-function roster() {
-  return String(process.env.SUITE_ROSTER || '').split('|').map((n) => norm(n)).filter((n) => n.includes(' '))
-    .map((n) => { const parts = n.split(' '); return { first: flat(parts[0]), last: flat(parts.slice(1).join(' ')) }; });
+function roster(event) {
+  const raw = event === 'states' ? process.env.STATES_ROSTER : process.env.SUITE_ROSTER;
+  return String(raw || '').split('|').map((n) => n.trim()).filter(Boolean).map((n) => {
+    let first, last;
+    if (n.includes(';')) { [first, last] = n.split(';'); } else { const parts = norm(n).split(' '); first = parts[0]; last = parts.slice(1).join(' '); }
+    first = norm(first); last = flat(norm(last));
+    const firsts = [flat(first), ...first.split(' ')].filter(Boolean);
+    return { first: flat(first), firsts, last };
+  }).filter((r) => r.first && r.last);
 }
 
-function onRoster(first, last) {
+function onRoster(first, last, event) {
   const f = flat(norm(first)), l = flat(norm(last));
   if (!f) return false;
-  const R = roster();
-  // 1. last name right (or a typo away) and the first name fits (typo, nickname, prefix) or shares the first letter
-  if (l && R.some((r) => close(l, r.last) && (firstMatches(f, r.first) || f[0] === r.first[0]))) return true;
-  // 2. a different last name: the exact first name, and only one roster kid has it
-  const byFirst = R.filter((r) => r.first === f);
+  const R = roster(event);
+  const fits = (r) => r.firsts.some((rf) => firstMatches(f, rf));
+  // 1. last name right (or a typo away) and the first name fits (typo, nickname, prefix, middle name) or shares the first letter
+  if (l && R.some((r) => close(l, r.last) && (fits(r) || r.firsts.some((rf) => rf[0] === f[0])))) return true;
+  // 2. a different last name: an exact first name that only one roster kid has
+  const byFirst = R.filter((r) => r.firsts.includes(f));
   if (byFirst.length === 1) return true;
   return false;
 }
@@ -72,6 +79,6 @@ module.exports = async (req, res) => {
   b = b || {};
   const first = String(b.first || '').slice(0, 60), last = String(b.last || '').slice(0, 60);
   res.setHeader('Content-Type', 'application/json');
-  res.end(JSON.stringify({ match: onRoster(first, last) }));
+  res.end(JSON.stringify({ match: onRoster(first, last, b.event === 'states' ? 'states' : 'nationals') }));
 };
 module.exports.onRoster = onRoster;
