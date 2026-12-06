@@ -134,6 +134,7 @@ select.fld2 option{background:#0E0C12;color:#FFF}
 .hostreq{max-height:calc(100vh - 40px);overflow:auto}
 .reqitem{display:flex;flex-direction:column;gap:6px;padding:16px 18px;border-radius:16px;border:1px solid rgba(200,139,255,0.25);background:rgba(255,255,255,0.03);font-size:15px;line-height:1.6;color:rgba(255,255,255,0.85)}
 .reqitem strong{color:#fff;font-size:16px}.reqitem ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}.reqitem p{margin:0}.reqitem b{color:#fff}
+.srchbtn{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.04);color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color .2s,color .2s}.srchbtn:hover{border-color:#FFC83D;color:#FFC83D}
 .wvbox{max-height:260px;overflow:auto;padding:18px 20px;border-radius:14px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.03);font-size:13.5px;line-height:1.65;color:rgba(255,255,255,0.82);overscroll-behavior:contain}
 .wvbox p{margin:0 0 12px}.wvtitle{display:block;color:#fff;font-size:14px;letter-spacing:.04em;margin-bottom:4px}.wvclub{display:block;color:#FFC83D;font-size:12px;font-weight:700;margin-bottom:12px;text-transform:uppercase;letter-spacing:.12em}
 .wvsign{color:#fff;font-weight:600}
@@ -318,7 +319,7 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
   <div class="wrap" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;padding-top:12px;padding-bottom:12px">
     <a href="/" style="display:flex;align-items:center"><img decoding="async" src="/assets/fbed770f423c.png?v=15cab6" alt="Backyard Chess Club home" style="height:42px;width:auto;display:block"></a>
     <nav class="nav" aria-label="Main" style="display:flex;gap:4px"><a href="/clubs">Programs</a><a href="/our-story" class="on" aria-current="page">Our story</a><a href="/results">Results</a><a href="/faq">FAQ</a><a href="/shop">Shop</a><a href="/leaderboard">Leaderboard</a></nav>
-    <div style="display:flex;gap:8px;align-items:center"><a class="btn2 hide-m" href="/free-lesson" style="min-height:44px;padding:0 18px;font-size:15px">Free lesson</a><a class="btn" href="/register" style="min-height:44px;padding:0 20px;font-size:15px">Register</a></div>
+    <div style="display:flex;gap:8px;align-items:center"><button type="button" class="srchbtn" data-search aria-label="Search the site" title="Search (/)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5l-4.2-4.2"/></svg></button><a class="btn2 hide-m" href="/free-lesson" style="min-height:44px;padding:0 18px;font-size:15px">Free lesson</a><a class="btn" href="/register" style="min-height:44px;padding:0 20px;font-size:15px">Register</a></div>
   </div>
 </header>
 <section style="position:relative;padding:96px 0 70px">
@@ -435,9 +436,10 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
 </div>
 </template>
 <div id="dc-root"></div>
-<script src="/assets/dc-lite.js?v=839645b9"></script>
-<script src="/assets/carousel.js?v=839645b9" defer></script>
-<script src="/assets/cart.js?v=839645b9" defer></script>
+<script src="/assets/dc-lite.js?v=c81ee34b"></script>
+<script src="/assets/carousel.js?v=c81ee34b" defer></script>
+<script src="/assets/cart.js?v=c81ee34b" defer></script>
+<script src="/assets/search.js?v=c81ee34b" defer></script>
 <script>
 
 class Component extends DCLogic {
