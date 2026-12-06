@@ -99,7 +99,7 @@
   }
 
   function regCard(kind, r) {
-    var title = kind === 'session' ? 'Winter 2027 session' : 'Summer Camp 2027';
+    var title = kind === 'session' ? 'Winter 2026 session' : 'Summer Camp 2027';
     var edit = kind === 'session' ? '/register/winter' : '/register/camp';
     var who = (r.kids || []).map(function (k) { return esc(k.student); }).join(', ');
     var rows = (r.lines || []).map(function (l) { return '<div class="bc-row"><span>' + esc(l.k) + '</span><b>' + esc(l.v) + '</b></div>'; }).join('');
@@ -133,7 +133,7 @@
       body += '<div class="bc-row"><span>Free pickup at your club.</span></div></div>';
     }
     var empty = !body;
-    if (empty) body = '<div class="bc-empty">Your cart is empty.<br><a href="/register/winter">Register for Winter 2027 →</a></div>';
+    if (empty) body = '<div class="bc-empty">Your cart is empty.<br><a href="/register/winter">Register for Winter 2026 →</a></div>';
     var add = '';
     if (!empty) {
       var links = [];

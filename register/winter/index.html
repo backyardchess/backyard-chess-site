@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Register for Winter 2027 | Backyard Chess Club</title>
-<meta name="description" content="Winter 2027 runs Dec 7 – Jan 17. Pick your club day, tap any classes your child will miss and check out securely.">
+<title>Register for Winter 2026 | Backyard Chess Club</title>
+<meta name="description" content="Winter 2026 runs Dec 7 – Jan 17. Pick your club day, tap any classes your child will miss and check out securely.">
 <meta name="theme-color" content="#07060A">
 <meta name="color-scheme" content="dark">
 
@@ -15,15 +15,15 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=7">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Backyard Chess Club">
-<meta property="og:title" content="Register for Winter 2027 | Backyard Chess Club">
-<meta property="og:description" content="Winter 2027 runs Dec 7 – Jan 17. Pick your club day, tap any classes your child will miss and check out securely.">
+<meta property="og:title" content="Register for Winter 2026 | Backyard Chess Club">
+<meta property="og:description" content="Winter 2026 runs Dec 7 – Jan 17. Pick your club day, tap any classes your child will miss and check out securely.">
 <meta property="og:url" content="https://www.backyardchessclub.com/register/winter">
 <meta property="og:image" content="https://www.backyardchessclub.com/assets/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Register for Winter 2027 | Backyard Chess Club">
-<meta name="twitter:description" content="Winter 2027 runs Dec 7 – Jan 17. Pick your club day, tap any classes your child will miss and check out securely.">
+<meta name="twitter:title" content="Register for Winter 2026 | Backyard Chess Club">
+<meta name="twitter:description" content="Winter 2026 runs Dec 7 – Jan 17. Pick your club day, tap any classes your child will miss and check out securely.">
 <meta name="twitter:image" content="https://www.backyardchessclub.com/assets/og-image.jpg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style>html:not(.intro-go) .intro,html:not(.intro-go) .intro *{animation-play-state:paused!important}</style>
@@ -311,7 +311,7 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
 </header><section style="position:relative;padding:96px 0 56px">
   <div class="orb" aria-hidden="true" style="width:520px;height:520px;top:-180px;left:50%;margin-left:-260px"></div>
   <div class="wrap" style="position:relative;display:flex;flex-direction:column;gap:18px;align-items:flex-start">
-    <span class="eb">Winter 2027</span>
+    <span class="eb">Winter 2026</span>
     <h1 class="h" style="font-size:clamp(48px,6.4vw,88px);max-width:900px">Register for <span class="g">Winter.</span></h1>
     <p class="hl" style="margin:0;font-size:19px;line-height:1.6;max-width:620px">Dec 7 – Jan 17, no classes Dec 21 – Jan 3.</p>
     
@@ -326,7 +326,7 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
 <div class="sheet zsheet" role="dialog" aria-modal="true" aria-label="Nationals Suite and States Suite" style="width:min(720px,calc(100vw - 32px))">
   <button class="xbtn" onClick="{{closeSuite}}" aria-label="Close">×</button>
   <div style="display:flex;flex-direction:column;gap:18px">
-    <span class="eb">Included with Winter 2027</span>
+    <span class="eb">Included with Winter 2026</span>
     <strong class="h" style="font-size:clamp(28px,4vw,38px);line-height:1.1">Nationals Suite <span class="g">&amp;</span> States Suite</strong>
     <div class="g2" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
       <div class="gc" style="padding:18px;display:flex;flex-direction:column;gap:4px"><span class="eb" style="font-size:11px">States Suite Pass</span><span class="num" style="font-size:34px">$110</span><span class="hl" style="font-size:13px">The full States weekend</span></div>
@@ -390,9 +390,9 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
 </div>
 </template>
 <div id="dc-root"></div>
-<script src="/assets/dc-lite.js?v=f54ea7ca"></script>
-<script src="/assets/carousel.js?v=f54ea7ca" defer></script>
-<script src="/assets/cart.js?v=f54ea7ca" defer></script>
+<script src="/assets/dc-lite.js?v=2d0ca928"></script>
+<script src="/assets/carousel.js?v=2d0ca928" defer></script>
+<script src="/assets/cart.js?v=2d0ca928" defer></script>
 <script>
 
 class Component extends DCLogic {
@@ -461,8 +461,8 @@ class Component extends DCLogic {
         ...bindText(kid, 'first'), ...bindText(kid, 'last'), ...bindSel(kid, 'grade'), ...bindSel(kid, 'club') };
     });
     const lines = []; let total = 0;
-    K.forEach((kid, i) => { const nm = ((kid.first || '').trim() || (multi ? 'Child ' + (i + 1) : 'Winter 2027')); const off = offOf(kid); const attended = listOf(kid).length - off.length - kid.missed.length; const hostOff = host && i === 0 && kid.club ? attended * 27.5 : 0; const skipOff = ((kid.skipN ? 1 : 0) + (kid.skipS ? 1 : 0)) * 110; const pre = base - (kid.missed.length + off.length) * 55 - hostOff - skipOff; const sibPct = (!host && i > 0) ? (i === 1 ? 5 : 15) : 0; const sibOff = Math.round(pre * sibPct) / 100; const t = pre - sibOff; total += t;
-      lines.push({ k: multi ? nm + ' · ' + (kid.club || 'club not chosen') : (host ? 'Winter 2027 · late fee waived' : early ? 'Winter 2027 · early bird through Dec 10' : 'Winter 2027 session'), v: money(base) });
+    K.forEach((kid, i) => { const nm = ((kid.first || '').trim() || (multi ? 'Child ' + (i + 1) : 'Winter 2026')); const off = offOf(kid); const attended = listOf(kid).length - off.length - kid.missed.length; const hostOff = host && i === 0 && kid.club ? attended * 27.5 : 0; const skipOff = ((kid.skipN ? 1 : 0) + (kid.skipS ? 1 : 0)) * 110; const pre = base - (kid.missed.length + off.length) * 55 - hostOff - skipOff; const sibPct = (!host && i > 0) ? (i === 1 ? 5 : 15) : 0; const sibOff = Math.round(pre * sibPct) / 100; const t = pre - sibOff; total += t;
+      lines.push({ k: multi ? nm + ' · ' + (kid.club || 'club not chosen') : (host ? 'Winter 2026 · late fee waived' : early ? 'Winter 2026 · early bird through Dec 10' : 'Winter 2026 session'), v: money(base) });
       if (off.length) lines.push({ k: (multi ? nm + ': ' : '') + 'No class ' + off.join(', ') + ' (Nationals)', v: '−' + money(off.length * 55) });
       if (kid.missed.length) lines.push({ k: (multi ? nm + ' misses ' : 'Missing ') + kid.missed.join(', '), v: '−' + money(kid.missed.length * 55) });
       if (kid.skipN) lines.push({ k: (multi ? nm + ': ' : '') + 'No Nationals Suite', v: '−$110' });
