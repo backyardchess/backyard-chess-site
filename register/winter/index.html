@@ -406,7 +406,7 @@ class Component extends DCLogic {
         hasClub: !!list.length, noClub: !list.length,
         dates: list.map((d) => { if (off.includes(d)) return { label: d, sub: 'Nationals', on: 'false', offs: 'true', pick: () => {} }; const on = kid.missed.includes(d); const full = !on && kid.missed.length >= 3; return { offs: 'false', label: d, sub: on ? 'Missing' : (full ? 'Max 3 missed' : 'Attending'), on: on ? 'true' : 'false',
           pick: () => { const k2 = kid.missed.indexOf(d); if (k2 >= 0) kid.missed.splice(k2, 1); else if (kid.missed.length < 3) kid.missed.push(d); redraw(); } }; }),
-        skips: [['skipN', 'Not attending Nationals', 'Dec 11 – 13, 2026'], ['skipS', 'Not attending States', STATES_DATES]].map(([f, label, when]) => ({ label, sub: when + ' · −$110', on: kid[f] ? 'true' : 'false', mark: kid[f] ? '✓' : '', pick: () => { kid[f] = !kid[f]; redraw(); } })),
+        skips: [['skipN', 'Not attending Nationals', 'Dec 11 – 13, 2026'], ['skipS', 'Not attending States', STATES_DATES]].map(([f, label, when]) => ({ label, sub: when, on: kid[f] ? 'true' : 'false', mark: kid[f] ? '✓' : '', pick: () => { kid[f] = !kid[f]; redraw(); } })),
         ...bindText(kid, 'first'), ...bindText(kid, 'last'), ...bindSel(kid, 'grade'), ...bindSel(kid, 'club') };
     });
     const lines = []; let total = 0;
