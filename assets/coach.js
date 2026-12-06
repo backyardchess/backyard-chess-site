@@ -92,7 +92,7 @@
   }
   function sectionCard(s) {
     var d = S.secs[s.id];
-    var h = '<div class="card' + (s.kind === 'ladder' ? ' gold' : '') + '"><div class="row sb"><div class="stack" style="gap:4px"><span class="eb">' + esc(s.session || (s.kind === 'oneday' ? 'Event' : 'Ladder')) + '</span><h2>' + esc(s.name) + '</h2></div>';
+    var h = '<div class="card' + (s.kind === 'ladder' ? ' gold' : '') + '"><div class="row sb"><div class="stack" style="gap:4px"><span class="eb">' + esc(s.session || (s.kind === 'oneday' ? 'Event' : 'Tournament games')) + '</span><h2>' + esc(s.name) + '</h2></div>';
     if (!d) return h + '<span class="muted small">Loading…</span></div></div>';
     var last = d.rounds[d.rounds.length - 1];
     var byId = {}; d.players.forEach(function (p) { byId[p.id] = p; });
@@ -231,7 +231,7 @@
         var sel = es.sel || {};
         h += '<div class="card gold"><h3>' + (es.id ? 'Edit section' : 'New section') + '</h3><form data-form="section" class="grid2" style="margin-top:10px"><input type="hidden" name="id" value="' + (es.id || '') + '">' +
           '<label>Name<input name="name" required value="' + esc(es.name || '') + '" placeholder="e.g. Tal"></label><label>Session<input name="session" value="' + esc(es.session || 'Winter 2026') + '"></label>' +
-          '<label>Type<select name="kind"><option value="ladder">Weekly ladder</option><option value="oneday"' + (es.kind === 'oneday' ? ' selected' : '') + '>One-day event</option></select></label>' +
+          '<label>Type<select name="kind"><option value="ladder">Tournament games (weekly)</option><option value="oneday"' + (es.kind === 'oneday' ? ' selected' : '') + '>One-day event</option></select></label>' +
           '<label>Club<select name="club"><option value="">None (event)</option>' + S.d.clubs.map(function (c) { return '<option' + (es.club === c ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></label>' +
           '<label>Rounds planned<input type="number" name="rounds_planned" min="1" max="20" value="' + esc(es.rounds_planned || '') + '"></label>' +
           '<label>Missed round<select name="absent_rule"><option value="half_first">½ for first missed, then 0</option><option value="zero"' + (es.absent_rule === 'zero' ? ' selected' : '') + '>Always 0</option><option value="half_all"' + (es.absent_rule === 'half_all' ? ' selected' : '') + '>Always ½</option></select></label>' +
