@@ -3,7 +3,9 @@
 const CAT = require('./_catalog.json');
 
 const PICKUP = [['Audubon Park', 'audubon'], ['Baldwin Park', 'baldwin'], ['Dr. Phillips', 'drphillips'], ['Windermere', 'windermere']];
-const CLUBS = ['Audubon Park · Tuesday', 'Baldwin Park · Monday', 'Baldwin Park · Thursday', 'Dr. Phillips · Thursday', 'Windermere · Sunday'];
+const CLUBS = ['Baldwin Park · Monday', 'Audubon Park · Tuesday', 'Baldwin Park · Thursday', 'Windermere · Thursday', 'Dr. Phillips · Sunday'];
+// club days with no class (e.g. coaches at Nationals): taken off automatically
+const NO_CLASS = { 'Dr. Phillips · Sunday': ['Dec 13'] };
 const GRADES = ['K', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th', '11th', '12th'];
 const CARE = { regular: ['Regular 9:00–4:00', 0], early: ['Early drop-off 8:30', 35], late: ['Late pick-up 4:30', 35], extended: ['Extended 8:30–4:30', 60] };
 
@@ -93,11 +95,13 @@ module.exports = async (req, res) => {
       const k = kids[n];
       const student = clean(k.student, 80), grade = clean(k.grade, 10), club = clean(k.club, 60);
       if (student.length < 3 || !GRADES.includes(grade) || !CLUBS.includes(club)) fail('Please fill in every required field for the Winter session.');
-      const classDates = DAYS[club.split(' · ')[1]] || [];
+      const off = NO_CLASS[club] || [];
+      const classDates = (DAYS[club.split(' · ')[1]] || []).filter((d) => !off.includes(d));
       const missedDates = [...new Set((Array.isArray(k.missedDates) ? k.missedDates : []).map((d) => clean(d, 10)))].filter((d) => classDates.includes(d));
       if (missedDates.length > 3) fail('Each student can miss up to 3 classes.');
       const missed = missedDates.length;
-      line(li++, s.name, `${student} · ${grade} · ${club}${missed ? ` · missing ${missedDates.join(', ')} (−$${missed * s.per_missed})` : ''}${early ? ' · early bird' : ''}`, (base - missed * s.per_missed) * 100, 1);
+      const offTxt = off.length ? ` · no class ${off.join(', ')} (Nationals, −$${off.length * s.per_missed})` : '';
+      line(li++, s.name, `${student} · ${grade} · ${club}${missed ? ` · missing ${missedDates.join(', ')} (−$${missed * s.per_missed})` : ''}${offTxt}${early ? ' · early bird' : ''}`, (base - (missed + off.length) * s.per_missed) * 100, 1);
       meta(`student_${n + 1}`, `${student} | ${grade} | ${club} | missing: ${missedDates.join(', ') || 'none'} | lichess: ${clean(k.lichess, 40) || '-'}`);
       names.push(student);
     }

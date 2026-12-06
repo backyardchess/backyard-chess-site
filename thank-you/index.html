@@ -74,6 +74,7 @@ p.hl{text-align:left;text-wrap:pretty;hyphens:manual}
 .fld2:focus{outline:none;border-color:#FFC83D;box-shadow:0 0 0 3px rgba(255,200,61,0.18)}
 select.fld2 option{background:#0E0C12;color:#FFF}
 .opt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.03);color:#FFF;font-family:inherit;font-size:15px;text-align:left;cursor:pointer;transition:all .2s ease}
+.opt.dchip[data-off="true"]{cursor:default;opacity:0.55;border-style:dashed;background:transparent;box-shadow:none}.opt.dchip[data-off="true"] strong{text-decoration:line-through;text-decoration-thickness:2px}
 .opt.dchip[aria-pressed="true"]{border-color:#FF5A5A;background:rgba(255,90,90,0.12);box-shadow:0 0 24px -6px rgba(255,90,90,0.5)}
 .dchip[aria-pressed="true"] .hl{color:#FF8A8A}
 @media (max-width:620px){.dgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
