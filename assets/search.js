@@ -9,6 +9,33 @@
     { t: 'Summer camp 2027', u: '/clubs#camp', k: 'Section' },
     { t: 'Parent FAQ', u: '/faq', k: 'Page' }
   ];
+  var pop = null;
+  function loadPop() {
+    if (pop) return;
+    pop = [];
+    fetch('/api/popular').then(function (r) { return r.json(); }).then(function (j) {
+      pop = (j && j.top) || [];
+      if (ov && ov.classList.contains('on') && !input.value.trim()) render();
+    }).catch(function () {});
+  }
+  function popular() {
+    var seen = {}, outp = [];
+    (pop || []).concat(QUICK).forEach(function (e) {
+      if (outp.length >= 5 || seen[e.u]) return; seen[e.u] = 1;
+      var k = e.k;
+      if (!k && idx) { for (var i = 0; i < idx.length; i++) if (idx[i].u === e.u) { k = idx[i].k; break; } }
+      outp.push({ t: e.t, u: e.u, k: k || 'Popular' });
+    });
+    return outp;
+  }
+  function log(d) {
+    try {
+      var body = JSON.stringify(d);
+      if (navigator.sendBeacon) navigator.sendBeacon('/api/search-log', new Blob([body], { type: 'text/plain' }));
+      else fetch('/api/search-log', { method: 'POST', body: body, keepalive: true });
+    } catch (e) {}
+  }
+  var missT = null, lastMiss = '';
   function load() {
     if (idx) return Promise.resolve(idx);
     if (!loading) loading = fetch('/assets/search-index.json', { cache: 'force-cache' }).then(function (r) { return r.json(); })
@@ -77,11 +104,11 @@
     input.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
-      else if (e.key === 'Enter') { e.preventDefault(); if (items[sel]) go(items[sel].u); }
+      else if (e.key === 'Enter') { e.preventDefault(); if (items[sel]) pick(items[sel]); }
       else if (e.key === 'Escape') close();
     });
     list.addEventListener('mousemove', function (e) { var r = e.target.closest('.bycs-r'); if (r) { sel = +r.dataset.i; mark(); } });
-    list.addEventListener('click', function (e) { var r = e.target.closest('.bycs-r'); if (r) { e.preventDefault(); go(r.getAttribute('href')); } });
+    list.addEventListener('click', function (e) { var r = e.target.closest('.bycs-r'); if (r) { e.preventDefault(); pick(items[+r.dataset.i] || { u: r.getAttribute('href'), t: '' }); } });
   }
   function row(e, i) {
     return '<a class="bycs-r' + (i === sel ? ' sel' : '') + '" role="option" data-i="' + i + '" href="' + esc(e.u) + '"><span class="bycs-m"><b>' + esc(e.t) + '</b>' +
@@ -90,16 +117,19 @@
   function render() {
     var q = input.value.trim();
     sel = 0;
-    if (!q) { items = QUICK; list.innerHTML = '<div class="bycs-h">Popular</div>' + QUICK.map(row).join(''); return; }
+    clearTimeout(missT);
+    if (!q) { items = popular(); list.innerHTML = '<div class="bycs-h">Popular</div>' + items.map(row).join(''); return; }
     load().then(function () {
       if (input.value.trim() !== q) return;
       items = search(q);
+      if (!items.length && q.length >= 3) missT = setTimeout(function () { var qq = input.value.trim(); if (qq === q && qq !== lastMiss) { lastMiss = qq; log({ q: qq, hit: false }); } }, 1800);
       list.innerHTML = items.length ? items.map(row).join('')
         : '<div class="bycs-none">No matches for “' + esc(q) + '”.<br>Call or text <a href="tel:4072234466">(407) 223-4466</a> or browse the <a href="/faq">Parent FAQ</a>.</div>';
     });
   }
   function mark() { [].forEach.call(list.querySelectorAll('.bycs-r'), function (r) { r.classList.toggle('sel', +r.dataset.i === sel); }); }
   function move(d) { if (!items.length) return; sel = (sel + d + items.length) % items.length; mark(); var r = list.querySelector('.bycs-r.sel'); if (r) r.scrollIntoView({ block: 'nearest' }); }
+  function pick(e) { clearTimeout(missT); log({ q: input.value.trim(), t: e.t, u: e.u, hit: true }); go(e.u); }
   function go(u) {
     close();
     var a = document.createElement('a'); a.href = u;
@@ -117,7 +147,8 @@
     input.value = '';
     render();
     setTimeout(function () { input.focus(); }, 30);
-    load();
+    load().then(function () { if (!input.value.trim()) render(); });
+    loadPop();
   }
   function close() {
     if (!ov || !ov.classList.contains('on')) return;
