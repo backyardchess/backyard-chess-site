@@ -343,7 +343,7 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
         <div class="gc" style="padding:24px;display:flex;flex-direction:column;gap:18px">
           <span class="eb" style="font-size:11px">{{t.label}}</span>
           <sc-for list="{{t.people}}" as="p" hint-placeholder-count="3">
-            <div style="display:flex;align-items:center;gap:16px"><img decoding="async" src="{{p.img}}" alt="{{p.n}}" loading="lazy" style="flex:0 0 auto;width:84px;height:84px;border-radius:50%;object-fit:cover;object-position:center top;border:2px solid rgba(255,200,61,0.45);box-shadow:0 0 24px -6px rgba(255,200,61,0.5)"><div style="min-width:0;display:flex;flex-direction:column;gap:3px"><strong style="font-size:18px">{{p.n}}</strong><span class="hl" style="font-size:14px;line-height:1.4">{{p.school}}</span></div></div>
+            <div style="display:flex;align-items:center;gap:16px"><img decoding="async" src="{{p.img}}" alt="{{p.n}}" loading="lazy" style="flex:0 0 auto;width:84px;height:84px;border-radius:50%;object-fit:cover;object-position:center top;border:2px solid rgba(255,200,61,0.45);box-shadow:0 0 24px -6px rgba(255,200,61,0.5)"><div style="min-width:0;display:flex;flex-direction:column;gap:3px"><strong style="font-size:18px"><sc-if value="{{p.ttl}}"><span class="g" style="font-style:normal">{{p.ttl}}</span> </sc-if>{{p.n}}</strong><span class="hl" style="font-size:14px;line-height:1.4">{{p.school}}</span></div></div>
           </sc-for>
         </div>
       </sc-for>
@@ -439,7 +439,7 @@ class Component extends DCLogic {
       { when: 'Today', title: 'A crew across Orlando', body: 'Students from Audubon Park School, Baldwin Park Elementary and Lake Highland Prep, clubs in Baldwin Park, Audubon Park and Dr. Phillips and a coach whose own USCF rating has passed 1700.' }
     ];
     const coaches = [
-      { n: 'NM Nick Moore', r: 'Coach · UF MBA Graduate', img: '/assets/a85a82c98f7e.jpg?v=ba48d5' },
+      { ttl: 'NM', n: 'Nick Moore', r: 'Coach · UF MBA Graduate', img: '/assets/a85a82c98f7e.jpg?v=ba48d5' },
       { n: 'Nyle Siddiqui', r: 'Coach · UCF Artificial Intelligence PhD', img: '/assets/39aac0151b7c.jpg?v=290093' },
       { n: 'Akshat Suresh', r: 'Coach · Seminole High IB Graduate', img: '/assets/18f24dbf0a1e.jpg?v=858e3c' },
       { n: 'Marietta Long', r: 'Assistant · UCF Psychology Graduate', img: '/assets/f8efcba39df4.jpg?v=1d1720' },
