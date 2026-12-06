@@ -356,7 +356,7 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
             <sc-for list="{{live.rows}}" as="r" hint-placeholder-count="10"><div role="row" style="display:grid;grid-template-columns:{{live.cols}};align-items:center;border-bottom:1px solid rgba(255,255,255,0.07);{{r.rowStyle}}"><span style="padding:9px 6px;font-weight:800;{{r.rkS}}">{{r.rank}}</span><span style="padding:9px 6px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;{{r.nmS}}">{{r.name}}</span><span style="padding:6px 4px;display:flex;justify-content:center"><span style="min-width:40px;text-align:center;padding:4px 10px;border-radius:999px;font:800 16px Urbanist,sans-serif;{{r.ptS}}">{{r.pts}}</span></span><sc-for list="{{r.cells}}" as="c" hint-placeholder-count="6"><span style="padding:9px 2px;text-align:center;font-size:12.5px;white-space:nowrap;{{c.s}}">{{c.t}}</span></sc-for><span style="padding:9px 6px;text-align:right;color:rgba(255,255,255,0.7)">{{r.b1}}</span><span style="padding:9px 6px;text-align:right;color:rgba(255,255,255,0.7)">{{r.bt}}</span></div></sc-for>
           </div>
         </div>
-        <span class="hl" style="font-size:12.5px;line-height:1.6">+W5 means won with white against #5.<br>= is a draw, − a loss, BYE ½ is a half-point bye, X is a missed round.</span>
+        <span class="hl" style="font-size:12.5px;line-height:1.6">+W5 means won with white against #5.<br>= is a draw, − a loss, +BYE is a full-point bye, =BYE a half-point bye, X a missed round.</span>
       </div>
     </sc-if>
   </div>
@@ -408,7 +408,7 @@ class Component extends DCLogic {
     const fmt = (n) => { n = Number(n); const w = Math.floor(n); return n % 1 ? (w ? w + '½' : '½') : String(n); };
     const cell = (c) => { c = String(c || '');
       const bye = { 'BYE1': 1, '+BYE': 1, 'BYE½': 0.5, '=ABS': 0.5, 'BYE0': 0, 'ABS': 0, 'BYE': 0 }[c];
-      if (bye !== undefined) return bye ? { t: 'BYE ' + (bye === 1 ? '1' : '½'), s: 'color:rgba(255,255,255,0.6);font-weight:700;font-size:11.5px' } : { t: 'X', s: 'color:rgba(255,255,255,0.4);font-weight:700' };
+      if (bye !== undefined) return bye ? (bye === 1 ? { t: '+BYE', s: 'color:#FFC83D;font-weight:700' } : { t: '=BYE', s: 'color:#FFFFFF' }) : { t: 'X', s: 'color:rgba(255,255,255,0.4);font-weight:700' };
       const s0 = c[0]; const t = c.replace(/^-/, '−');
       const col = s0 === '+' ? 'color:#FFC83D;font-weight:700' : s0 === '=' ? 'color:#FFFFFF' : s0 === '-' ? 'color:rgba(255,255,255,0.45)' : 'color:rgba(255,255,255,0.75)';
       return { t: t || 'X', s: t ? col : 'color:rgba(255,255,255,0.4);font-weight:700' }; };
