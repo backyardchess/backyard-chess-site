@@ -19,13 +19,13 @@
 <meta property="og:title" content="Shop BYC Apparel">
 <meta property="og:description" content="Tees, hoodies, polos and quarter-zips for players and parents. Free pickup at your club.">
 <meta property="og:url" content="https://www.backyardchessclub.com/shop">
-<meta property="og:image" content="https://www.backyardchessclub.com/assets/og-image.jpg?v=5">
+<meta property="og:image" content="https://www.backyardchessclub.com/assets/og/shop.jpg?v=6">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Shop BYC Apparel">
 <meta name="twitter:description" content="Tees, hoodies, polos and quarter-zips for players and parents. Free pickup at your club.">
-<meta name="twitter:image" content="https://www.backyardchessclub.com/assets/og-image.jpg?v=5">
+<meta name="twitter:image" content="https://www.backyardchessclub.com/assets/og/shop.jpg?v=6">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style>html:not(.intro-go) .intro,html:not(.intro-go) .intro *{animation-play-state:paused!important}</style>
 
@@ -450,9 +450,13 @@ class Component extends DCLogic {
     const anim = st.flip ? 'popA' : 'popB';
     const items = all.filter((p) => cat === 'all' ? p.cat !== 'supplies' : p.cat === cat).map((p, i) => ({ ...p,
       hasFlag: p.sold || !!p.flag, flagText: p.sold ? 'Sold out' : p.flag, cta: p.sold ? 'Sold out' : 'Choose size →',
-      open: (e) => { if (e && e.preventDefault) e.preventDefault(); if (p.sold) return; const first = p.sizes.find((z) => z.stock === null || z.stock > 0); this.setState({ modal: p.id, size: p.one ? p.sizes[0].size : (first && p.sizes.filter((z) => z.stock === null || z.stock > 0).length === 1 ? first.size : ''), qty: 1 }); },
+      open: (e) => { if (e && e.preventDefault) e.preventDefault(); if (p.sold) return; setUrl('/shop/' + p.id); this.setState({ modal: p.id, size: sizeFor(p), qty: 1 }); },
       imgStyle: 'aspect-ratio:1/1;height:auto;object-fit:cover;' + (p.sold ? 'opacity:0.45' : ''),
       card: 'padding:12px;display:flex;flex-direction:column;gap:14px;text-decoration:none;color:#FFFFFF;cursor:' + (p.sold ? 'default' : 'pointer') + ';animation:' + anim + ' .7s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:' + Math.min(i * 50, 700) + 'ms' }));
+    const sizeFor = (p) => { const ok = p.sizes.filter((z) => z.stock === null || z.stock > 0); return p.one ? p.sizes[0].size : (ok.length === 1 ? ok[0].size : ''); };
+    const onShop = () => { try { return location.pathname.indexOf('/shop') === 0; } catch (e) { return false; } };
+    const setUrl = (u) => { try { if (onShop()) history.replaceState(null, '', u); } catch (e) {} };
+    if (!st.deep) { let d = null; try { const parts = location.pathname.split('/'); if (parts[1] === 'shop' && parts[2]) d = all.find((p) => p.id === parts[2]); } catch (e) {} setTimeout(() => { const s2 = { deep: 1 }; if (d) { s2.cat = d.cat === 'supplies' ? 'supplies' : 'all'; if (!d.sold) { s2.modal = d.id; s2.size = sizeFor(d); s2.qty = 1; } } this.setState(s2); }, 0); }
     let m = {};
     const mp = st.modal && byId[st.modal];
     if (mp) {
@@ -466,7 +470,7 @@ class Component extends DCLogic {
         note: !z ? 'Pick a size to continue.' : (left <= 0 ? 'No more of this size left.' : (z.stock !== null && left <= 3 ? 'Only ' + left + ' left in this size.' : 'Free pickup at your club.')),
         cantAdd: !z || left <= 0, addStyle: 'justify-content:center;' + (!z || left <= 0 ? 'opacity:0.45;cursor:not-allowed' : ''),
         addLabel: z ? 'Add to cart · ' + money(z.price * qty) : 'Add to cart',
-        add: () => { if (!z || left <= 0) return; const q = Math.min(qty, left); const c = cart.slice(); const ex = c.find((l) => l.id === mp.id && l.size === size); if (ex) ex.qty += q; else c.push({ id: mp.id, size, qty: q }); save(c); this.setState({ modal: '' }); if (window.BYCCart) window.BYCCart.open(); } };
+        add: () => { if (!z || left <= 0) return; const q = Math.min(qty, left); const c = cart.slice(); const ex = c.find((l) => l.id === mp.id && l.size === size); if (ex) ex.qty += q; else c.push({ id: mp.id, size, qty: q }); save(c); setUrl('/shop'); this.setState({ modal: '' }); if (window.BYCCart) window.BYCCart.open(); } };
     }
     const lines = cart.filter((l) => byId[l.id]).map((l, idx) => { const p = byId[l.id]; const z = p.sizes.find((x) => x.size === l.size) || { price: 0, stock: 0 }; const max = z.stock === null ? 99 : z.stock;
       return { name: p.name, size: p.one ? '' : l.size, img: p.img, qty: l.qty, total: money(z.price * l.qty),
@@ -486,7 +490,7 @@ class Component extends DCLogic {
       } catch (e) { this.setState({ busy: false, err: 'Checkout is unavailable right now. Please try again.' }); }
     };
     return { tabs, items, count: items.length, modal: !!mp, m,
-      closeModal: () => this.setState({ modal: '' }),
+      closeModal: () => { setUrl('/shop'); this.setState({ modal: '' }); },
       showSupplies: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ cat: 'supplies', flip: !st.flip }); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (x) {} },
       hasCart: false, cartCount: count, cartTotal: money(sub), cartOpen: false, cartEmpty: !lines.length, lines,
       openCart: () => this.setState({ cartOpen: true }), closeCart: () => this.setState({ cartOpen: false }),
