@@ -93,9 +93,9 @@ module.exports = async (req, res) => {
     if (!kids.length || kids.length > 6) fail('Please add between 1 and 6 students.');
     if (parent.length < 2) fail('Please fill in every required field.');
     const early = Date.now() < Date.parse(s.early_until_utc);
-    const base = early ? s.price_early : s.price;
-    const names = [];
     const host = hostOf(b.hostCode);
+    const base = (early || host) ? s.price_early : s.price; // hosts: late fee waived
+    const names = [];
     if (host && b.hostAgreed !== true) fail('Please read and agree to the Host Family Requirements.');
     if (host) meta('host_family', 'yes, agreed to Host Family Requirements');
     for (let n = 0; n < kids.length; n++) {
@@ -114,7 +114,7 @@ module.exports = async (req, res) => {
       const skipOff = skips.length * 110;
       const full = base - (missed + off.length) * s.per_missed - hostOff - skipOff;
       const cents = Math.round(full * 100);
-      line(li++, s.name, `${student} · ${grade} · ${club}${missed ? ` · missing ${missedDates.join(', ')} (−$${missed * s.per_missed})` : ''}${offTxt}${skips.length ? ` · no ${skips.join(' or ')} Suite (−$${skipOff})` : ''}${hostOff ? ` · host family 50% off ${attended} lessons (−$${hostOff.toFixed(2).replace('.00', '')})` : ''}${early ? ' · early bird' : ''}`, cents, 1);
+      line(li++, s.name, `${student} · ${grade} · ${club}${missed ? ` · missing ${missedDates.join(', ')} (−$${missed * s.per_missed})` : ''}${offTxt}${skips.length ? ` · no ${skips.join(' or ')} Suite (−$${skipOff})` : ''}${hostOff ? ` · host family 50% off ${attended} lessons (−$${hostOff.toFixed(2).replace('.00', '')})` : ''}${host ? ' · late fee waived' : early ? ' · early bird' : ''}`, cents, 1);
       meta(`student_${n + 1}`, `${student} | ${grade} | ${club} | missing: ${missedDates.join(', ') || 'none'} | suites skipped: ${skips.join(', ') || 'none'} | lichess: ${clean(k.lichess, 40) || '-'}`);
       names.push(student);
     }

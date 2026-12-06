@@ -439,7 +439,7 @@ class Component extends DCLogic {
         if (HOST_HASHES.includes(h)) { this.hostCode = code; this.setState({ host: true }); } }).catch(() => {}); }
     const host = !!st.host;
     const early = Date.now() < Date.UTC(2026, 11, 11, 5, 0);
-    const base = early ? 450 : 500;
+    const base = (early || host) ? 450 : 500;
     const DAYS = { Monday: ['Dec 7', 'Dec 14', 'Jan 4', 'Jan 11'], Tuesday: ['Dec 8', 'Dec 15', 'Jan 5', 'Jan 12'], Thursday: ['Dec 10', 'Dec 17', 'Jan 7', 'Jan 14'], Sunday: ['Dec 13', 'Dec 20', 'Jan 10', 'Jan 17'] };
     const listOf = (kid) => DAYS[(kid.club || '').split(' · ')[1]] || [];
     const NO_CLASS = { 'Dr. Phillips · Sunday': ['Dec 13'] };
@@ -459,7 +459,7 @@ class Component extends DCLogic {
     });
     const lines = []; let total = 0;
     K.forEach((kid, i) => { const nm = ((kid.first || '').trim() || (multi ? 'Child ' + (i + 1) : 'Winter 2027')); const off = offOf(kid); const attended = listOf(kid).length - off.length - kid.missed.length; const hostOff = host && i === 0 && kid.club ? attended * 27.5 : 0; const skipOff = ((kid.skipN ? 1 : 0) + (kid.skipS ? 1 : 0)) * 110; const t = base - (kid.missed.length + off.length) * 55 - hostOff - skipOff; total += t;
-      lines.push({ k: multi ? nm + ' · ' + (kid.club || 'club not chosen') : (early ? 'Winter 2027 · early bird through Dec 10' : 'Winter 2027 session'), v: money(base) });
+      lines.push({ k: multi ? nm + ' · ' + (kid.club || 'club not chosen') : (host ? 'Winter 2027 · late fee waived' : early ? 'Winter 2027 · early bird through Dec 10' : 'Winter 2027 session'), v: money(base) });
       if (off.length) lines.push({ k: (multi ? nm + ': ' : '') + 'No class ' + off.join(', ') + ' (Nationals)', v: '−' + money(off.length * 55) });
       if (kid.missed.length) lines.push({ k: (multi ? nm + ' misses ' : 'Missing ') + kid.missed.join(', '), v: '−' + money(kid.missed.length * 55) });
       if (kid.skipN) lines.push({ k: (multi ? nm + ': ' : '') + 'No Nationals Suite', v: '−$110' });
