@@ -108,12 +108,12 @@ module.exports = async (req, res) => {
       const missed = missedDates.length;
       const offTxt = off.length ? ` · no class ${off.join(', ')} (Nationals, −$${off.length * s.per_missed})` : '';
       const attended = classDates.length - missed;
-      const hostOff = host ? attended * s.per_missed / 2 : 0;
+      const hostOff = host && n === 0 ? attended * s.per_missed / 2 : 0; // host discount: first child only
       const skips = [k.skipNationals === true ? 'Nationals' : '', k.skipStates === true ? 'States' : ''].filter(Boolean);
       const skipOff = skips.length * 110;
       const full = base - (missed + off.length) * s.per_missed - hostOff - skipOff;
       const cents = Math.round(full * 100);
-      line(li++, s.name, `${student} · ${grade} · ${club}${missed ? ` · missing ${missedDates.join(', ')} (−$${missed * s.per_missed})` : ''}${offTxt}${skips.length ? ` · no ${skips.join(' or ')} Suite (−$${skipOff})` : ''}${host ? ` · host family 50% off ${attended} lessons (−$${hostOff.toFixed(2).replace('.00', '')})` : ''}${early ? ' · early bird' : ''}`, cents, 1);
+      line(li++, s.name, `${student} · ${grade} · ${club}${missed ? ` · missing ${missedDates.join(', ')} (−$${missed * s.per_missed})` : ''}${offTxt}${skips.length ? ` · no ${skips.join(' or ')} Suite (−$${skipOff})` : ''}${hostOff ? ` · host family 50% off ${attended} lessons (−$${hostOff.toFixed(2).replace('.00', '')})` : ''}${early ? ' · early bird' : ''}`, cents, 1);
       meta(`student_${n + 1}`, `${student} | ${grade} | ${club} | missing: ${missedDates.join(', ') || 'none'} | suites skipped: ${skips.join(', ') || 'none'} | lichess: ${clean(k.lichess, 40) || '-'}`);
       names.push(student);
     }
