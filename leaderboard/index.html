@@ -342,11 +342,14 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
       <h2 class="h" style="font-size:clamp(34px,4vw,52px)">Where do you rank?</h2>
       <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:stretch">
         <label for="li-user" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Lichess username</label>
-        <input id="li-user" ref="{{setInput}}" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your Lichess username" style="flex:1 1 280px;min-height:56px;padding:0 22px;border-radius:999px;border:1px solid rgba(255,200,61,0.45);background:rgba(255,255,255,0.04);color:#FFFFFF;font:500 18px 'Plus Jakarta Sans',sans-serif;outline:none">
+        <div style="flex:1 1 280px;display:flex;flex-direction:column;gap:10px;min-width:0">
+          <input id="li-user" ref="{{setInput}}" type="search" name="byc-lichess-lookup" enterkeyhint="search" autocorrect="off" data-1p-ignore data-lpignore="true" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your Lichess username" style="width:100%;min-height:56px;padding:0 22px;border-radius:999px;border:1px solid rgba(255,200,61,0.45);background:rgba(255,255,255,0.04);color:#FFFFFF;font:500 18px 'Plus Jakarta Sans',sans-serif;outline:none">
+        <sc-if value="{{hasSugg}}"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 6px"><span class="hl" style="font-size:14px">Did you mean</span><sc-for list="{{sugg}}" as="s" hint-placeholder-count="4"><button class="btn2" onClick="{{s.pick}}" style="min-height:40px;padding:0 16px;font-size:14px">{{s.name}}</button></sc-for></div></sc-if>
+        </div>
         <button class="btn" type="button" onClick="{{lookup}}" style="min-height:56px">Look me up →</button>
         <button class="btn2" type="button" onClick="{{openAll}}" style="min-height:56px">See all players</button>
       </div>
-      <sc-if value="{{hasSugg}}"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="hl" style="font-size:14px">Did you mean</span><sc-for list="{{sugg}}" as="s" hint-placeholder-count="4"><button class="btn2" onClick="{{s.pick}}" style="min-height:40px;padding:0 16px;font-size:14px">{{s.name}}</button></sc-for></div></sc-if>
+
       <sc-if value="{{notFound}}"><p class="hl" style="margin:0;font-size:16px;line-height:1.6">We couldn’t find <strong style="color:#FFFFFF">{{q}}</strong> on the Backyard Club team. Check the spelling or <a class="arrow" href="https://lichess.org/team/backyard-club">join the team on Lichess →</a></p></sc-if>
     </div>
 
@@ -739,7 +742,8 @@ class Component extends DCLogic {
     const guide = BADGES.map(([icon, name, fn, th, unit, raw]) => ({ icon, name, unit: unit.charAt(0).toUpperCase() + unit.slice(1), tip: TIPS[name] || '',
       levels: th.map((t, i) => ({ name: LV[i][0], v: raw ? String(t) : (t >= 1000 ? (t / 1000) + 'K' : String(t)), nameStyle: i === 4 ? 'background:linear-gradient(90deg,#B46BFF,#FF6EC7);-webkit-background-clip:text;background-clip:text;color:transparent' : 'color:' + LV[i][1],
         box: 'min-width:0;overflow:hidden;border-radius:10px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;background:rgba(255,255,255,0.03);border:1px solid ' + (i === 4 ? '#FF6EC7' : LV[i][1]) + '66' })) }));
-    const setInput = (el) => { if (!el || el.__b) return; el.__b = 1; this.inp = el; el.addEventListener('input', () => this.setState({ typed: el.value })); el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); run(el.value); } }); };
+    const setInput = (el) => { if (!el || el.__b) return; el.__b = 1; this.inp = el; el.addEventListener('input', () => this.setState({ typed: el.value })); el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); el.blur(); run(el.value); } });
+      el.addEventListener('focus', () => { if (window.innerWidth < 820) setTimeout(() => { const y = el.getBoundingClientRect().top + window.scrollY - 90; window.scrollTo({ top: y, behavior: 'smooth' }); }, 250); }); };
     const landFx = () => {
       const card = document.getElementById('pcard'); if (!card) return;
       const hd = document.querySelector('header'), off = (hd && getComputedStyle(hd).position === 'fixed' ? hd.getBoundingClientRect().height : 0) + 24;
