@@ -86,6 +86,11 @@
       "source": "/cart",
       "destination": "/shop",
       "permanent": true
+    },
+    {
+      "source": "/kids-zone",
+      "destination": "/leaderboard",
+      "permanent": true
     }
   ],
   "rewrites": [
