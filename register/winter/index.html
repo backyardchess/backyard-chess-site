@@ -410,7 +410,7 @@ class Component extends DCLogic {
     const bindText = (kid, key) => ({
       ['ref_' + key]: (el) => { if (el && document.activeElement !== el && el.value !== (kid[key] || '')) el.value = kid[key] || ''; },
       ['set_' + key]: (e) => { kid[key] = e && e.target ? e.target.value : ''; if (st.err) this.setState({ err: '' }); },
-      ['cap_' + key]: (e) => { const v = String(kid[key] || '').replace(/\s+/g, ' ').trim().replace(/(^|[\s\-'’])(\p{Ll})/gu, (m, a, b) => a + b.toUpperCase()); if (v !== kid[key]) { kid[key] = v; if (e && e.target) e.target.value = v; redraw(); } } });
+      ['cap_' + key]: (e) => { const v = String(kid[key] || '').replace(/\s+/g, ' ').trim().replace(/(^|[\s\-'’])(\p{Ll})/gu, (m, a, b) => a + b.toUpperCase()); if (v !== kid[key]) { kid[key] = v; if (e && e.target) e.target.value = v; redraw(); } if (typeof this._suiteRecheck === 'function') this._suiteRecheck(kid); } });
     const bindSel = (kid, key, after) => ({
       ['ref_' + key]: (el) => { if (el && el.value !== (kid[key] || '')) el.value = kid[key] || ''; },
       ['set_' + key]: (e) => { kid[key] = e && e.target ? e.target.value : ''; if (after) after(kid); redraw(); } });
@@ -445,6 +445,9 @@ class Component extends DCLogic {
     const NO_CLASS = { 'Dr. Phillips · Sunday': ['Dec 13'] };
     const STATES_DATES = 'Jan 16 – 17, 2027';
     const rosterCheck = (kid, event) => { const first = (kid.first || '').trim(); if (!first) return Promise.resolve(false); return fetch('/api/suite-check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ first, last: (kid.last || '').trim(), event }) }).then((r) => r.ok ? r.json() : { match: false }).then((d) => !!(d && d.match)).catch(() => false); };
+    this._suiteRecheck = (kid, done) => { const i = K.indexOf(kid); if (i < 0 || (this.state && this.state.ask)) return; const flags = [['skipN', 'nationals', 'Nationals'], ['skipS', 'states', 'States']].filter(([f]) => kid[f] && f !== done && !(kid.ack && kid.ack[f] === ((kid.first || '') + ' ' + (kid.last || '')).trim().toLowerCase()));
+      const next = () => { const it = flags.shift(); if (!it) return; const [f, ev, label] = it; rosterCheck(kid, ev).then((hit) => { if (hit && kid[f]) { kid[f] = false; this.setState({ ask: { i, f, name: (kid.first || '').trim(), ev: label } }); } else next(); }); };
+      next(); };
     const offOf = (kid) => NO_CLASS[kid.club] || [];
     const kids = K.map((kid, i) => {
       const list = listOf(kid); const off = offOf(kid); kid.missed = kid.missed.filter((d) => list.includes(d) && !off.includes(d));
@@ -484,8 +487,9 @@ class Component extends DCLogic {
     const closeReq = () => this.setState({ req: false });
     const agreeReq = () => { this.hostAgree = true; this.setState({ req: false, err: '' }); };
     const ask = st.ask || null;
-    const keepSuite = () => this.setState({ ask: null });
-    const skipAnyway = () => { if (ask && K[ask.i]) K[ask.i][ask.f || 'skipN'] = true; this.setState({ ask: null }); };
+    const recheckAfter = (a) => { if (a && K[a.i]) setTimeout(() => { if (this._suiteRecheck) this._suiteRecheck(K[a.i], a.f); }, 50); };
+    const keepSuite = () => { const a = ask; this.setState({ ask: null }); recheckAfter(a); };
+    const skipAnyway = () => { const a = ask; if (a && K[a.i]) { const kd = K[a.i]; kd[a.f || 'skipN'] = true; kd.ack = kd.ack || {}; kd.ack[a.f || 'skipN'] = ((kd.first || '') + ' ' + (kd.last || '')).trim().toLowerCase(); } this.setState({ ask: null }); recheckAfter(a); };
     return { agreeOn: agree ? 'true' : 'false', agreeMark: agree ? '✓' : '', toggleAgree, openReq, closeReq, agreeReq, showReq: !!st.req, asking: !!ask, askName: ask ? (ask.name || 'Your child') : '', askEvent: ask ? (ask.ev || 'Nationals') : 'Nationals', keepSuite, skipAnyway, hostCls: host ? 'hostmode' : '', isHost: host, kids, multi, single: !multi, addKid, addLabel: multi ? 'Add another child' : 'Register multiple kids', lines, total: money(total), refParent, setParent,
       suite: !!st.suite, openSuite: () => this.setState({ suite: true }), closeSuite: () => this.setState({ suite: false }),
       err: st.err || '', busy: false, pay, addCart, cartLabel: (this.saved ? 'Update cart · ' : 'Add to cart · ') + money(total), payLabel: 'Check out now' };

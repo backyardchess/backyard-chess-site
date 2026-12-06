@@ -358,7 +358,7 @@ class Component extends DCLogic {
     const bindText = (kid, key) => ({
       ['ref_' + key]: (el) => { if (el && document.activeElement !== el && el.value !== (kid[key] || '')) el.value = kid[key] || ''; },
       ['set_' + key]: (e) => { kid[key] = e && e.target ? e.target.value : ''; if (st.err) this.setState({ err: '' }); },
-      ['cap_' + key]: (e) => { const v = String(kid[key] || '').replace(/\s+/g, ' ').trim().replace(/(^|[\s\-'’])(\p{Ll})/gu, (m, a, b) => a + b.toUpperCase()); if (v !== kid[key]) { kid[key] = v; if (e && e.target) e.target.value = v; redraw(); } } });
+      ['cap_' + key]: (e) => { const v = String(kid[key] || '').replace(/\s+/g, ' ').trim().replace(/(^|[\s\-'’])(\p{Ll})/gu, (m, a, b) => a + b.toUpperCase()); if (v !== kid[key]) { kid[key] = v; if (e && e.target) e.target.value = v; redraw(); } if (typeof this._suiteRecheck === 'function') this._suiteRecheck(kid); } });
     const bindSel = (kid, key, after) => ({
       ['ref_' + key]: (el) => { if (el && el.value !== (kid[key] || '')) el.value = kid[key] || ''; },
       ['set_' + key]: (e) => { kid[key] = e && e.target ? e.target.value : ''; if (after) after(kid); redraw(); } });
