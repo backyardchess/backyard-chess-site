@@ -390,14 +390,14 @@ class Component extends DCLogic {
     ];
     const coaches = [
       { n: 'NM Nick Moore', r: 'Coach · UF MBA Graduate', img: '/assets/a85a82c98f7e.jpg?v=ba48d5' },
-      { n: 'Nyle Siddiqui', r: 'Coach · UCF AI PhD', img: '/assets/39aac0151b7c.jpg?v=290093' },
+      { n: 'Nyle Siddiqui', r: 'Coach · UCF Artificial Intelligence PhD', img: '/assets/39aac0151b7c.jpg?v=290093' },
       { n: 'Akshat Suresh', r: 'Coach · Seminole High IB Graduate', img: '/assets/18f24dbf0a1e.jpg?v=858e3c' },
       { n: 'Marietta Long', r: 'Assistant · UCF Psychology Graduate', img: '/assets/f8efcba39df4.jpg?v=1d1720' },
       { n: 'Maroula Pavlakos', r: 'Assistant · Rollins Education Graduate', img: '/assets/22ff6c847eff.jpg?v=f47b11' },
       { n: 'Monika Vladimirova', r: 'Assistant · UCF Health Sci Graduate', img: '/assets/6c6253960093.jpg?v=c91b9c' },
-      { n: 'Ayan Patel', r: 'Helper · Trinity Prep Freshman', img: '/assets/f8af55c3c6c7.jpg?v=0a8cc2' },
-      { n: 'Ethan Hsu', r: 'Helper · WPHS IB Freshman', img: '/assets/5f2c7ad9040d.jpg?v=556bea' },
-      { n: 'Anson Pileggi', r: 'Helper · WPHS IB Sophomore', img: '/assets/5125eee0b5b7.jpg?v=1586b1' }
+      { n: 'Ayan Patel', r: 'Helper · Trinity Prep Sophomore', img: '/assets/f8af55c3c6c7.jpg?v=0a8cc2' },
+      { n: 'Ethan Hsu', r: 'Helper · WPHS IB Sophomore', img: '/assets/5f2c7ad9040d.jpg?v=556bea' },
+      { n: 'Anson Pileggi', r: 'Helper · WPHS IB Junior', img: '/assets/5125eee0b5b7.jpg?v=1586b1' }
     ];
     const quotes = [{"t": "My favorite part of BYC is playing with friends… chess games and outside during break!", "n": "Kieran Knoll"}, {"t": "Seeing my brother in a chess lesson, the pieces were telling a story I wanted to learn.", "n": "Charlotte Anderson"}, {"t": "Chess has improved my critical thinking and forward planning.", "n": "Ethan Hsu"}, {"t": "BYC grows my chess skills with interesting lectures and tournaments.", "n": "Ayden Anjarwalla"}, {"t": "Chess means everything to me.", "n": "Nikita Mylotskyi"}, {"t": "I enjoy the BYC skittle games when I can talk with friends and coaches.", "n": "Angad Pareek"}, {"t": "I play chess because it’s challenging.", "n": "Kannan Garg"}, {"t": "I value the take-home exercises and challenges BYC provides because it helps me set goals.", "n": "Xander Brink"}];
     const teams = [['Coaches', coaches.slice(0, 3)], ['Assistant coaches', coaches.slice(3, 6)], ['Student helpers', coaches.slice(6)]].map(([label, people]) => ({ label, people: people.map((c) => ({ ...c, school: c.r.split(' · ').slice(1).join(' · ') })) }));
