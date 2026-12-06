@@ -1,6 +1,16 @@
 // Creates a Stripe Checkout Session for the shop cart, Winter session registration or summer camp.
 // Prices are always computed here from _catalog.json, never trusted from the browser.
 const CAT = require('./_catalog.json');
+const crypto = require('crypto');
+// host-family links: sha256 of the private code -> club. Host families pay 50% of every class they attend.
+const HOSTS = {
+  '63ea26d958706cc173c909214b0c402994c8d5ad8b837f79aeea7cc90f6fad33': 'Baldwin Park · Monday',
+  'e0f479466abaa5958ff88a3707172c39a2f7da554900b6b8261ad11bf922304d': 'Audubon Park · Tuesday',
+  '9b5f7e1ed74e3194f8cfd7e59a3b1d16eb1e182c2f94335975fe25d35b3965a6': 'Baldwin Park · Thursday',
+  '5c6c25a7b7a02fea59d4ee7330c1c99baf09127f12708b8e23c96a2c5fb2102e': 'Windermere · Thursday',
+  'c383bda7e114b02d56d91a9dd245976085384fd64e8b3206fb798a6a7e900292': 'Dr. Phillips · Sunday',
+};
+const hostOf = (code) => { const c = clean(code, 40); return c ? HOSTS[crypto.createHash('sha256').update(c).digest('hex')] || '' : ''; };
 
 const PICKUP = [['Audubon Park', 'audubon'], ['Baldwin Park', 'baldwin'], ['Dr. Phillips', 'drphillips'], ['Windermere', 'windermere']];
 const CLUBS = ['Baldwin Park · Monday', 'Audubon Park · Tuesday', 'Baldwin Park · Thursday', 'Windermere · Thursday', 'Dr. Phillips · Sunday'];
@@ -91,6 +101,8 @@ module.exports = async (req, res) => {
     const early = Date.now() < Date.parse(s.early_until_utc);
     const base = early ? s.price_early : s.price;
     const names = [];
+    const host = hostOf(b.hostCode);
+    if (host) meta('host_family', host);
     for (let n = 0; n < kids.length; n++) {
       const k = kids[n];
       const student = clean(k.student, 80), grade = clean(k.grade, 10), club = clean(k.club, 60);
@@ -101,7 +113,9 @@ module.exports = async (req, res) => {
       if (missedDates.length > 3) fail('Each student can miss up to 3 classes.');
       const missed = missedDates.length;
       const offTxt = off.length ? ` · no class ${off.join(', ')} (Nationals, −$${off.length * s.per_missed})` : '';
-      line(li++, s.name, `${student} · ${grade} · ${club}${missed ? ` · missing ${missedDates.join(', ')} (−$${missed * s.per_missed})` : ''}${offTxt}${early ? ' · early bird' : ''}`, (base - (missed + off.length) * s.per_missed) * 100, 1);
+      const full = base - (missed + off.length) * s.per_missed;
+      const cents = host ? Math.round(full * 50) : full * 100;
+      line(li++, s.name, `${student} · ${grade} · ${club}${missed ? ` · missing ${missedDates.join(', ')} (−$${missed * s.per_missed})` : ''}${offTxt}${host ? ' · host family 50% off' : ''}${early ? ' · early bird' : ''}`, cents, 1);
       meta(`student_${n + 1}`, `${student} | ${grade} | ${club} | missing: ${missedDates.join(', ') || 'none'} | lichess: ${clean(k.lichess, 40) || '-'}`);
       names.push(student);
     }
