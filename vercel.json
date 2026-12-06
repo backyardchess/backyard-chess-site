@@ -1,6 +1,93 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/home",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/findaclub",
+      "destination": "/clubs",
+      "permanent": true
+    },
+    {
+      "source": "/schedule",
+      "destination": "/clubs",
+      "permanent": true
+    },
+    {
+      "source": "/online-classes-p",
+      "destination": "/clubs",
+      "permanent": true
+    },
+    {
+      "source": "/vision",
+      "destination": "/our-story",
+      "permanent": true
+    },
+    {
+      "source": "/coaches",
+      "destination": "/our-story",
+      "permanent": true
+    },
+    {
+      "source": "/testimonials",
+      "destination": "/our-story",
+      "permanent": true
+    },
+    {
+      "source": "/donate",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/faqs",
+      "destination": "/faq",
+      "permanent": true
+    },
+    {
+      "source": "/join-summer-camp",
+      "destination": "/camps",
+      "permanent": true
+    },
+    {
+      "source": "/register/p/:slug*",
+      "destination": "/register",
+      "permanent": true
+    },
+    {
+      "source": "/apparel",
+      "destination": "/shop",
+      "permanent": true
+    },
+    {
+      "source": "/apparel/:path*",
+      "destination": "/shop",
+      "permanent": true
+    },
+    {
+      "source": "/products",
+      "destination": "/shop",
+      "permanent": true
+    },
+    {
+      "source": "/products/:path*",
+      "destination": "/shop",
+      "permanent": true
+    },
+    {
+      "source": "/results/category/:path*",
+      "destination": "/results",
+      "permanent": true
+    },
+    {
+      "source": "/cart",
+      "destination": "/shop",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/assets/(.*)",
