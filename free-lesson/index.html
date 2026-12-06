@@ -382,7 +382,7 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
 
 class Component extends DCLogic {
   _rv() {
-    const SOON = ['DeLand', 'Lake Mary', 'Lake Nona', 'Millenia', 'Oviedo'], OPEN = ['Audubon Park', 'Baldwin Park', 'Dr. Phillips', 'Windermere'], OTHER = ['Not sure yet', 'Request a club in my neighborhood'];
+    const SOON = ['DeLand', 'Lake Mary', 'Lake Nona', 'Millenia', 'Oviedo'], OPEN = ['Audubon Park', 'Baldwin Park', 'Dr. Phillips', 'Windermere', 'Winter Park'], OTHER = ['Not sure yet', 'Request a club in my neighborhood'];
     const OPTS = OPEN.concat(SOON, OTHER);
     let sel = this.state && this.state.sel;
     if (!sel) { sel = []; try { const m = location.hash.match(/club=([^&]+)/); if (m) { const v = decodeURIComponent(m[1]); if (OPTS.includes(v)) sel = [v]; } } catch (e) {} }

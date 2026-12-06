@@ -3,7 +3,7 @@
 // Shared by the registration page (display) and the checkout server (the signed copy).
 const WAIVER_VERSION = 'BYC-HV-2026-12-06';
 const VENUES = {
-  'Baldwin Park · Monday': 'the owners and residents of the property at 1647 Barcelona Way, Winter Park, FL 32789',
+  'Winter Park · Monday': 'the owners and residents of the property at 1647 Barcelona Way, Winter Park, FL 32789',
   'Audubon Park · Tuesday': 'the owners and residents of the property at 1935 Lakeside Drive, Orlando, FL 32803',
   'Baldwin Park · Thursday': 'the owners and residents of the properties at 4537 Anson Lane and 4555 Anson Lane, Orlando, FL 32814',
   'Windermere · Thursday': 'the owners and residents of the property at 9135 Balmoral Mews Square, Windermere, FL 34786',

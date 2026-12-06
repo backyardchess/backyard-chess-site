@@ -8,7 +8,7 @@ const HOST_HASHES = ['0324281b77b5d194de50f017a24a30a11b0804fc97464ac8a05715fcd5
 const hostOf = (code) => { const c = clean(code, 40); return !!c && HOST_HASHES.includes(crypto.createHash('sha256').update(c).digest('hex')); };
 
 const PICKUP = [['Audubon Park', 'audubon'], ['Baldwin Park', 'baldwin'], ['Dr. Phillips', 'drphillips'], ['Windermere', 'windermere']];
-const CLUBS = ['Baldwin Park · Monday', 'Audubon Park · Tuesday', 'Baldwin Park · Thursday', 'Windermere · Thursday', 'Dr. Phillips · Sunday'];
+const CLUBS = ['Winter Park · Monday', 'Audubon Park · Tuesday', 'Baldwin Park · Thursday', 'Windermere · Thursday', 'Dr. Phillips · Sunday'];
 // club days with no class (e.g. coaches at Nationals): taken off automatically
 const NO_CLASS = { 'Dr. Phillips · Sunday': ['Dec 13'] };
 const GRADES = ['K', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th', '11th', '12th'];
@@ -101,7 +101,7 @@ module.exports = async (req, res) => {
     const w = b.waiver || {};
     if (w.agreed !== true || !nk(w.signature) || nk(w.signature) !== nk(parent)) fail('Please sign the Host Venue Release and Waiver with your full name (it must match the parent name).');
     const byClub = {};
-    for (const k of kids) { const c = clean(k.club, 60); (byClub[c] = byClub[c] || []).push(clean(k.student, 80)); }
+    for (const k of kids) { const c = clean(k.club, 60).replace('Baldwin Park · Monday', 'Winter Park · Monday'); (byClub[c] = byClub[c] || []).push(clean(k.student, 80)); }
     const signedAt = new Date().toISOString();
     const ip = clean(String(req.headers['x-forwarded-for'] || '').split(',')[0], 60);
     for (const [club, children] of Object.entries(byClub)) waivers.push({ club, children, parent, signature: clean(w.signature, 80), signedAt, ip, version: WAIVER_VERSION, ...waiverText(parent, children, club) });
@@ -110,7 +110,7 @@ module.exports = async (req, res) => {
     if (host) meta('host_family', 'yes, agreed to Host Family Requirements');
     for (let n = 0; n < kids.length; n++) {
       const k = kids[n];
-      const student = clean(k.student, 80), grade = clean(k.grade, 10), club = clean(k.club, 60);
+      const student = clean(k.student, 80), grade = clean(k.grade, 10), club = clean(k.club, 60).replace('Baldwin Park · Monday', 'Winter Park · Monday');
       if (student.length < 3 || !GRADES.includes(grade) || !CLUBS.includes(club)) fail('Please fill in every required field for the Winter session.');
       const off = NO_CLASS[club] || [];
       const classDates = (DAYS[club.split(' · ')[1]] || []).filter((d) => !off.includes(d));

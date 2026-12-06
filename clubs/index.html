@@ -499,7 +499,7 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
 class Component extends DCLogic {
   _rv() {
     const SOON = ['DeLand', 'Lake Mary', 'Lake Nona', 'Millenia', 'Oviedo'];
-    const clubs = ['Audubon Park', 'Baldwin Park', 'Dr. Phillips', 'Windermere'].concat(SOON).map((n) => { const soon = SOON.includes(n); return {
+    const clubs = ['Audubon Park', 'Baldwin Park', 'Dr. Phillips', 'Windermere', 'Winter Park'].concat(SOON).map((n) => { const soon = SOON.includes(n); return {
       name: n, eb: soon ? 'Coming soon' : 'Active', ebStyle: 'font-size:11px;' + (soon ? 'color:#D8A8FF' : ''),
       href: '/free-lesson#club=' + encodeURIComponent(n),
       style: 'min-height:92px;padding:18px 22px;display:flex;flex-direction:column;gap:8px;justify-content:center;text-align:left;color:#FFFFFF;text-decoration:none;cursor:pointer;' + (soon ? 'border-style:dashed;opacity:0.85;' : '') }; });
