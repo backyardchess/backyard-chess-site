@@ -1,0 +1,85 @@
+// Postgres over Neon's HTTP endpoint (no npm dependencies). DATABASE_URL comes from the Vercel Neon integration.
+// q(sql, params) -> rows ; tx([[sql, params], ...]) -> [rows, ...] in one transaction.
+
+const crypto = require('crypto');
+
+const CONN = process.env.DATABASE_URL || process.env.POSTGRES_URL || '';
+let testDb = null; // local tests inject a PGlite instance
+
+const TYPES = { 16: 'bool', 20: 'int', 21: 'int', 23: 'int', 700: 'num', 701: 'num', 1700: 'num', 114: 'json', 3802: 'json' };
+function parseVal(v, t) {
+  if (v == null) return null;
+  switch (TYPES[t]) {
+    case 'bool': return v === 't' || v === true || v === 'true';
+    case 'int': return parseInt(v, 10);
+    case 'num': return Number(v);
+    case 'json': return typeof v === 'string' ? JSON.parse(v) : v;
+    default: return v;
+  }
+}
+function parseResult(r) {
+  const f = r.fields || [];
+  return (r.rows || []).map((row) => {
+    const o = {};
+    f.forEach((fd, i) => { const v = Array.isArray(row) ? row[i] : row[fd.name]; o[fd.name] = parseVal(v, fd.dataTypeID); });
+    return o;
+  });
+}
+
+function endpoint() {
+  const u = new URL(CONN.replace(/^postgres(ql)?:/, 'https:'));
+  return 'https://' + u.hostname + '/sql';
+}
+
+async function neon(body, batch) {
+  const headers = { 'Content-Type': 'application/json', 'Neon-Connection-String': CONN, 'Neon-Raw-Text-Output': 'true', 'Neon-Array-Mode': 'false' };
+  if (batch) { headers['Neon-Batch-Isolation-Level'] = 'ReadCommitted'; headers['Neon-Batch-Read-Only'] = 'false'; }
+  const r = await fetch(endpoint(), { method: 'POST', headers, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(j.message || ('db ' + r.status)); e.code = j.code; throw e; }
+  return j;
+}
+
+async function q(sql, params = []) {
+  if (testDb) { const r = await testDb.query(sql, params); return r.rows; }
+  if (!CONN) throw Object.assign(new Error('Database not connected yet'), { status: 503 });
+  return parseResult(await neon({ query: sql, params }));
+}
+
+async function tx(list) {
+  if (testDb) {
+    return testDb.transaction(async (t) => { const out = []; for (const [s, p] of list) out.push((await t.query(s, p || [])).rows); return out; });
+  }
+  if (!CONN) throw Object.assign(new Error('Database not connected yet'), { status: 503 });
+  const j = await neon({ queries: list.map(([s, p]) => ({ query: s, params: p || [] })) }, true);
+  return (j.results || []).map(parseResult);
+}
+
+const SCHEMA = `
+create table if not exists coaches (id serial primary key, email text unique not null, name text not null, role text not null default 'coach', clubs text not null default '', active boolean not null default true, created timestamptz not null default now());
+create table if not exists logins (token_hash text primary key, coach_id int not null, expires timestamptz not null, used boolean not null default false);
+create table if not exists sessions (token_hash text primary key, coach_id int not null, expires timestamptz not null, created timestamptz not null default now());
+create table if not exists players (id serial primary key, first text not null, last text not null default '', club text not null default '', grade text not null default '', rating int, active boolean not null default true, created timestamptz not null default now());
+create table if not exists sections (id serial primary key, name text not null, session text not null default '', club text not null default '', kind text not null default 'ladder', rounds_planned int, status text not null default 'active', absent_rule text not null default 'half_first', bye_points numeric not null default 1, public boolean not null default true, sort int not null default 0, created timestamptz not null default now());
+create table if not exists section_players (section_id int not null, player_id int not null, withdrawn boolean not null default false, primary key (section_id, player_id));
+create table if not exists rounds (section_id int not null, n int not null, day date, status text not null default 'paired', created timestamptz not null default now(), primary key (section_id, n));
+create table if not exists games (id serial primary key, section_id int not null, round int not null, board int not null, white int not null, black int, result text, updated timestamptz not null default now(), updated_by int);
+create table if not exists absences (section_id int not null, round int not null, player_id int not null, points numeric not null default 0, primary key (section_id, round, player_id));
+create table if not exists attendance (club text not null, day date not null, player_id int not null, present boolean not null, by_coach int, primary key (club, day, player_id));
+create table if not exists hours (id serial primary key, coach_id int not null, day date not null, club text not null, role text not null default 'Coach', hours numeric not null default 2, note text not null default '', created timestamptz not null default now());
+create table if not exists feedback (id serial primary key, created timestamptz not null default now(), topic text not null default '', message text not null, read boolean not null default false);
+create table if not exists subs (id serial primary key, coach_id int not null, club text not null, day date not null, note text not null default '', status text not null default 'open', claimed_by int, created timestamptz not null default now());
+create table if not exists incidents (id serial primary key, coach_id int not null, club text not null, day date not null, at_time text not null default '', kind text not null, players text not null default '', description text not null, action text not null default '', parent_notified boolean not null default false, created timestamptz not null default now());
+create table if not exists lessons (id serial primary key, title text not null, level text not null default '', day date, body text not null default '', link text not null default '', created_by int, created timestamptz not null default now());
+create index if not exists games_section on games (section_id, round);
+`;
+let ready = null;
+function migrate() {
+  if (!ready) ready = (async () => { for (const s of SCHEMA.split(';').map((x) => x.trim()).filter(Boolean)) await q(s); })().catch((e) => { ready = null; throw e; });
+  return ready;
+}
+
+const sha = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
+const token = () => crypto.randomBytes(32).toString('base64url');
+
+module.exports = { q, tx, migrate, sha, token, connected: () => !!(CONN || testDb), _setTestDb: (d) => { testDb = d; ready = null; } };

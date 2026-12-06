@@ -1,0 +1,317 @@
+// Coaches portal API. POST { action, ...data }. Session cookie "byc_coach" (emailed sign-in links, no passwords).
+const { q, tx, migrate, sha, token } = require('./_db');
+const sw = require('./_swiss');
+
+const SITE = 'https://www.backyardchessclub.com';
+const CLUBS = ['Winter Park', 'Audubon Park', 'Baldwin Park', 'Windermere', 'Dr. Phillips'];
+const ADMINS = (process.env.ADMIN_EMAILS || 'kwalker@backyardchessclub.com,info@backyardchessclub.com,backyardchessclub@gmail.com')
+  .split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+const RESULTS = ['1-0', '0-1', '1/2', '1F', '0F'];
+
+const clean = (v, max = 200) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ').trim().slice(0, max);
+const int = (v) => { const n = parseInt(v, 10); return Number.isFinite(n) ? n : null; };
+const num = (v) => { const n = Number(v); return Number.isFinite(n) ? n : null; };
+const day = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : null);
+const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+async function mail(to, subject, html) {
+  const hook = process.env.FREE_LESSON_HOOK;
+  if (!hook) throw bad('Email is not set up yet', 503);
+  const r = await fetch(hook, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow',
+    body: JSON.stringify({ type: 'mail', to, subject, html, key: process.env.FREE_LESSON_KEY || '' }) });
+  const t = await r.text();
+  if (!/"ok"\s*:\s*true/.test(t)) throw bad('Could not send the email. Ask Coach Kiani to redeploy the Apps Script.', 502);
+}
+
+function cookie(req, name) {
+  const m = String(req.headers.cookie || '').match(new RegExp('(?:^|;\\s*)' + name + '=([^;]+)'));
+  return m ? decodeURIComponent(m[1]) : '';
+}
+async function sessionCoach(req) {
+  const t = cookie(req, 'byc_coach'); if (!t) return null;
+  const rows = await q("select c.* from sessions s join coaches c on c.id = s.coach_id where s.token_hash = $1 and s.expires > now() and c.active", [sha(t)]);
+  return rows[0] || null;
+}
+const pub = (c) => c && { id: c.id, name: c.name, email: c.email, role: c.role, clubs: c.clubs ? c.clubs.split('|').filter(Boolean) : [] };
+
+// ---------- ladder helpers ----------
+async function loadSection(id) {
+  const [s] = await q('select * from sections where id = $1', [id]);
+  if (!s) throw bad('Section not found', 404);
+  const players = await q(`select p.id, p.first, p.last, p.club, p.grade, p.rating, sp.withdrawn from section_players sp join players p on p.id = sp.player_id where sp.section_id = $1 order by p.first, p.last`, [id]);
+  const rounds = await q('select n, day::text as day, status from rounds where section_id = $1 order by n', [id]);
+  const games = await q('select id, round, board, white, black, result from games where section_id = $1 order by round, board', [id]);
+  const absences = await q('select round, player_id as player, points from absences where section_id = $1', [id]);
+  absences.forEach((a) => { a.points = Number(a.points); });
+  const byePts = Number(s.bye_points);
+  const P = players.map((p) => ({ id: p.id, name: p.first + (p.last ? ' ' + p.last : ''), rating: p.rating || 0 }));
+  const G = games.map((g) => ({ ...g, byePoints: byePts }));
+  const table = sw.standings(P, G, absences);
+  return { section: { ...s, bye_points: byePts }, players, rounds, games, absences, standings: table };
+}
+
+async function pairRound(coach, b) {
+  const sid = int(b.section_id); const present = (Array.isArray(b.present) ? b.present : []).map(int).filter(Boolean);
+  const d = await loadSection(sid);
+  const last = d.rounds[d.rounds.length - 1];
+  if (last && last.status !== 'done') {
+    const lastGames = d.games.filter((g) => g.round === last.n);
+    if (lastGames.some((g) => g.black != null && g.result == null)) throw bad('Finish entering results for round ' + last.n + ' first.');
+  }
+  const n = last ? last.n + 1 : 1;
+  const active = d.players.filter((p) => !p.withdrawn).map((p) => p.id);
+  const here = present.filter((id) => active.includes(id));
+  if (here.length < 2) throw bad('Mark at least 2 players present.');
+  const P = d.players.map((p) => ({ id: p.id, name: p.first + ' ' + p.last, rating: p.rating || 0 }));
+  const { pairs, bye } = sw.pair(P, d.games, d.absences, here, { round: n });
+  const ops = [['insert into rounds (section_id, n, day, status) values ($1, $2, $3, $4)', [sid, n, day(b.day) || null, 'paired']]];
+  pairs.forEach((p, i) => ops.push(['insert into games (section_id, round, board, white, black, updated_by) values ($1,$2,$3,$4,$5,$6)', [sid, n, i + 1, p.white, p.black, coach.id]]));
+  if (bye) ops.push(["insert into games (section_id, round, board, white, black, result, updated_by) values ($1,$2,$3,$4,null,'bye',$5)", [sid, n, pairs.length + 1, bye, coach.id]]);
+  active.filter((id) => !here.includes(id)).forEach((id) => {
+    const prev = d.absences.filter((a) => a.player === id).length;
+    ops.push(['insert into absences (section_id, round, player_id, points) values ($1,$2,$3,$4)', [sid, n, id, sw.absencePoints(d.section.absent_rule, prev)]]);
+  });
+  await tx(ops);
+  return loadSection(sid);
+}
+
+// ---------- actions ----------
+const A = {};
+
+A.login = async (b) => {
+  const email = clean(b.email, 120).toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw bad('Enter a valid email.');
+  let [c] = await q('select * from coaches where lower(email) = $1', [email]);
+  if (!c && ADMINS.includes(email)) [c] = await q("insert into coaches (email, name, role) values ($1, 'Coach Kiani', 'admin') returning *", [email]);
+  if (c && c.active) {
+    const t = token();
+    await q("insert into logins (token_hash, coach_id, expires) values ($1, $2, now() + interval '20 minutes')", [sha(t), c.id]);
+    const link = SITE + '/coach#t=' + t;
+    await mail(c.email, 'Your BYC coaches sign-in link',
+      `<p>Hi ${esc(c.name.split(' ')[0])},</p><p><a href="${link}" style="display:inline-block;padding:12px 22px;background:#FFC83D;color:#0A0806;border-radius:999px;font-weight:700;text-decoration:none">Sign in to the coaches portal</a></p><p style="color:#666;font-size:13px">This link works once and expires in 20 minutes. If you didn't ask for it, ignore this email.</p>`);
+  }
+  return { ok: true }; // same answer either way
+};
+
+A.verify = async (b, req, res) => {
+  const t = clean(b.t, 100); if (!t) throw bad('Missing link');
+  const [l] = await q('update logins set used = true where token_hash = $1 and not used and expires > now() returning coach_id', [sha(t)]);
+  if (!l) throw bad('That sign-in link expired or was already used. Request a new one.', 401);
+  const s = token();
+  await q("insert into sessions (token_hash, coach_id, expires) values ($1, $2, now() + interval '60 days')", [sha(s), l.coach_id]);
+  res.setHeader('Set-Cookie', `byc_coach=${s}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${60 * 86400}`);
+  const [c] = await q('select * from coaches where id = $1', [l.coach_id]);
+  return { me: pub(c) };
+};
+
+A.logout = async (b, req, res) => {
+  const t = cookie(req, 'byc_coach'); if (t) await q('delete from sessions where token_hash = $1', [sha(t)]);
+  res.setHeader('Set-Cookie', 'byc_coach=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
+  return { ok: true };
+};
+
+A.bootstrap = async (b, req, res, me) => {
+  const sections = await q("select id, name, session, club, kind, rounds_planned, status, absent_rule, public, sort from sections where status = 'active' order by sort, club, name");
+  const players = await q('select id, first, last, club, grade, rating from players where active order by first, last');
+  const subs = await q(`select s.id, s.club, s.day::text as day, s.note, s.status, s.coach_id, c.name as coach, cl.name as claimed_by_name, s.claimed_by from subs s join coaches c on c.id = s.coach_id left join coaches cl on cl.id = s.claimed_by where s.day >= current_date - 1 and s.status <> 'cancelled' order by s.day`);
+  const lessons = await q('select id, title, level, day::text as day, body, link, created_by from lessons order by coalesce(day, created::date) desc, id desc limit 40');
+  const hours = await q('select id, day::text as day, club, role, hours, note from hours where coach_id = $1 order by day desc, id desc limit 30', [me.id]);
+  hours.forEach((h) => { h.hours = Number(h.hours); });
+  return { me: pub(me), clubs: CLUBS, sections, players, subs, lessons, hours };
+};
+
+A['attendance.get'] = async (b) => {
+  const club = clean(b.club, 40), d = day(b.day); if (!CLUBS.includes(club) || !d) throw bad('Pick a club and date');
+  const rows = await q('select player_id, present from attendance where club = $1 and day = $2', [club, d]);
+  return { marks: rows };
+};
+A['attendance.set'] = async (b, req, res, me) => {
+  const club = clean(b.club, 40), d = day(b.day); if (!CLUBS.includes(club) || !d) throw bad('Pick a club and date');
+  const marks = (Array.isArray(b.marks) ? b.marks : []).slice(0, 200);
+  if (!marks.length) return { ok: true };
+  await tx(marks.map((m) => ['insert into attendance (club, day, player_id, present, by_coach) values ($1,$2,$3,$4,$5) on conflict (club, day, player_id) do update set present = excluded.present, by_coach = excluded.by_coach',
+    [club, d, int(m.player_id), !!m.present, me.id]]));
+  return { ok: true };
+};
+
+A['player.add'] = async (b) => {
+  const first = clean(b.first, 40), last = clean(b.last, 40), club = clean(b.club, 40);
+  if (!first) throw bad('First name is required');
+  const [p] = await q('insert into players (first, last, club, grade, rating) values ($1,$2,$3,$4,$5) returning id, first, last, club, grade, rating', [first, last, club, clean(b.grade, 10), int(b.rating)]);
+  if (int(b.section_id)) await q('insert into section_players (section_id, player_id) values ($1,$2) on conflict do nothing', [int(b.section_id), p.id]);
+  return { player: p };
+};
+
+A['section.get'] = async (b) => loadSection(int(b.id));
+A['section.join'] = async (b) => { // add an existing player to a section (or bring back a withdrawn one)
+  const sid = int(b.section_id), pid = int(b.player_id);
+  await q('insert into section_players (section_id, player_id) values ($1,$2) on conflict (section_id, player_id) do update set withdrawn = false', [sid, pid]);
+  return loadSection(sid);
+};
+A['round.pair'] = async (b, req, res, me) => pairRound(me, b);
+A['round.unpair'] = async (b, req, res, me) => {
+  const sid = int(b.section_id), n = int(b.n);
+  const games = await q('select result, black from games where section_id = $1 and round = $2', [sid, n]);
+  if (games.some((g) => g.black != null && g.result != null) && me.role !== 'admin') throw bad('Results are already in for this round. Ask Coach Kiani to undo it.');
+  const [mx] = await q('select max(n) as n from rounds where section_id = $1', [sid]);
+  if (mx.n !== n) throw bad('Only the latest round can be undone.');
+  await tx([['delete from games where section_id = $1 and round = $2', [sid, n]], ['delete from absences where section_id = $1 and round = $2', [sid, n]], ['delete from rounds where section_id = $1 and n = $2', [sid, n]]]);
+  return loadSection(sid);
+};
+A['result.set'] = async (b, req, res, me) => {
+  const id = int(b.game_id); const r = b.result === null || b.result === '' ? null : clean(b.result, 4);
+  if (r !== null && !RESULTS.includes(r)) throw bad('Bad result');
+  const [g] = await q('update games set result = $1, updated = now(), updated_by = $2 where id = $3 and black is not null returning section_id, round', [r, me.id, id]);
+  if (!g) throw bad('Game not found', 404);
+  const open = await q('select 1 from games where section_id = $1 and round = $2 and black is not null and result is null limit 1', [g.section_id, g.round]);
+  await q('update rounds set status = $1 where section_id = $2 and n = $3', [open.length ? 'paired' : 'done', g.section_id, g.round]);
+  return loadSection(g.section_id);
+};
+A['absence.set'] = async (b) => {
+  const sid = int(b.section_id);
+  await q('update absences set points = $1 where section_id = $2 and round = $3 and player_id = $4', [num(b.points) === 0.5 ? 0.5 : num(b.points) === 1 ? 1 : 0, sid, int(b.round), int(b.player_id)]);
+  return loadSection(sid);
+};
+
+A['hours.add'] = async (b, req, res, me) => {
+  const d = day(b.day), club = clean(b.club, 40);
+  if (!d || !(CLUBS.includes(club) || club === 'Camp' || club === 'Event' || club === 'Other')) throw bad('Pick a date and club');
+  const h = num(b.hours); if (h == null || h <= 0 || h > 12) throw bad('Hours must be between 0 and 12');
+  await q('insert into hours (coach_id, day, club, role, hours, note) values ($1,$2,$3,$4,$5,$6)', [me.id, d, club, clean(b.role, 30) || 'Coach', h, clean(b.note, 300)]);
+  return A.bootstrap(b, req, res, me);
+};
+A['hours.delete'] = async (b, req, res, me) => {
+  await q("delete from hours where id = $1 and (coach_id = $2 or $3) and created > now() - interval '21 days'", [int(b.id), me.id, me.role === 'admin']);
+  return A.bootstrap(b, req, res, me);
+};
+
+A['feedback.add'] = async (b) => { // anonymous on purpose: nothing about the sender is stored
+  const m = clean(b.message, 3000); if (m.length < 3) throw bad('Write a little more.');
+  await q('insert into feedback (topic, message) values ($1, $2)', [clean(b.topic, 60), m]);
+  return { ok: true };
+};
+
+A['sub.add'] = async (b, req, res, me) => {
+  const d = day(b.day), club = clean(b.club, 40); if (!d || !CLUBS.includes(club)) throw bad('Pick a club and date');
+  await q('insert into subs (coach_id, club, day, note) values ($1,$2,$3,$4)', [me.id, club, d, clean(b.note, 300)]);
+  return A.bootstrap(b, req, res, me);
+};
+A['sub.claim'] = async (b, req, res, me) => {
+  const [s] = await q("update subs set status = 'claimed', claimed_by = $1 where id = $2 and status = 'open' and coach_id <> $1 returning club, day::text as day", [me.id, int(b.id)]);
+  if (!s) throw bad('Someone already took that one.');
+  mail('info@backyardchessclub.com', `Sub claimed: ${s.club} ${s.day}`, `<p>${esc(me.name)} will cover ${esc(s.club)} on ${esc(s.day)}. Approve it in the coaches portal.</p>`).catch(() => {});
+  return A.bootstrap(b, req, res, me);
+};
+A['sub.cancel'] = async (b, req, res, me) => {
+  await q("update subs set status = 'cancelled' where id = $1 and (coach_id = $2 or $3)", [int(b.id), me.id, me.role === 'admin']);
+  return A.bootstrap(b, req, res, me);
+};
+
+A['incident.add'] = async (b, req, res, me) => {
+  const d = day(b.day), club = clean(b.club, 40), kind = clean(b.kind, 20), desc = clean(b.description, 4000);
+  if (!d || !club || !kind || desc.length < 5) throw bad('Fill in the date, club, type and what happened.');
+  const row = [me.id, club, d, clean(b.at_time, 20), kind, clean(b.players, 300), desc, clean(b.action, 2000), !!b.parent_notified];
+  await q('insert into incidents (coach_id, club, day, at_time, kind, players, description, action, parent_notified) values ($1,$2,$3,$4,$5,$6,$7,$8,$9)', row);
+  const html = `<h3>${esc(kind)} report: ${esc(club)}, ${esc(d)} ${esc(row[3])}</h3><p><b>Reported by:</b> ${esc(me.name)}<br><b>Players involved:</b> ${esc(row[5]) || '-'}</p><p><b>What happened:</b><br>${esc(desc).replace(/\n/g, '<br>')}</p><p><b>Action taken:</b><br>${esc(row[7]).replace(/\n/g, '<br>') || '-'}</p><p><b>Parent notified:</b> ${row[8] ? 'Yes' : 'No'}</p>`;
+  mail('info@backyardchessclub.com', `Incident report (${kind}): ${club} ${d}`, html).catch(() => {});
+  return { ok: true };
+};
+
+A['lesson.add'] = async (b, req, res, me) => {
+  const title = clean(b.title, 120); if (!title) throw bad('Add a title');
+  const link = clean(b.link, 500); if (link && !/^https:\/\//.test(link)) throw bad('Links must start with https://');
+  await q('insert into lessons (title, level, day, body, link, created_by) values ($1,$2,$3,$4,$5,$6)', [title, clean(b.level, 40), day(b.day), clean(b.body, 6000), link, me.id]);
+  return A.bootstrap(b, req, res, me);
+};
+A['lesson.delete'] = async (b, req, res, me) => {
+  await q('delete from lessons where id = $1 and (created_by = $2 or $3)', [int(b.id), me.id, me.role === 'admin']);
+  return A.bootstrap(b, req, res, me);
+};
+
+// ---------- admin ----------
+const ADMIN = {};
+ADMIN['coach.list'] = async () => ({ coaches: (await q('select id, email, name, role, clubs, active from coaches order by active desc, name')).map((c) => ({ ...c, clubs: c.clubs ? c.clubs.split('|') : [] })) });
+ADMIN['coach.save'] = async (b) => {
+  const email = clean(b.email, 120).toLowerCase(), name = clean(b.name, 60);
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !name) throw bad('Name and a valid email are required');
+  const clubs = (Array.isArray(b.clubs) ? b.clubs : []).filter((c) => CLUBS.includes(c)).join('|');
+  const role = b.role === 'admin' ? 'admin' : 'coach';
+  if (int(b.id)) await q('update coaches set email = $1, name = $2, role = $3, clubs = $4, active = $5 where id = $6', [email, name, role, clubs, b.active !== false, int(b.id)]);
+  else await q('insert into coaches (email, name, role, clubs) values ($1,$2,$3,$4) on conflict (email) do update set name = excluded.name, role = excluded.role, clubs = excluded.clubs, active = true', [email, name, role, clubs]);
+  if (b.active === false && int(b.id)) await q('delete from sessions where coach_id = $1', [int(b.id)]);
+  return ADMIN['coach.list']();
+};
+ADMIN['player.save'] = async (b) => {
+  const first = clean(b.first, 40); if (!first) throw bad('First name is required');
+  const v = [first, clean(b.last, 40), clean(b.club, 40), clean(b.grade, 10), int(b.rating), b.active !== false];
+  if (int(b.id)) await q('update players set first=$1, last=$2, club=$3, grade=$4, rating=$5, active=$6 where id=$7', [...v, int(b.id)]);
+  else await q('insert into players (first, last, club, grade, rating, active) values ($1,$2,$3,$4,$5,$6)', v);
+  return { players: await q('select id, first, last, club, grade, rating, active from players order by active desc, first, last') };
+};
+ADMIN['player.list'] = async () => ({ players: await q('select id, first, last, club, grade, rating, active from players order by active desc, first, last') });
+ADMIN['section.list'] = async () => ({ sections: await q('select s.*, (select count(*) from section_players sp where sp.section_id = s.id and not sp.withdrawn)::int as players, (select count(*) from rounds r where r.section_id = s.id)::int as rounds from sections s order by status, sort, session desc, name') });
+ADMIN['section.save'] = async (b) => {
+  const name = clean(b.name, 60); if (!name) throw bad('Name the section');
+  const club = CLUBS.includes(b.club) ? b.club : '';
+  const v = [name, clean(b.session, 40), club, b.kind === 'oneday' ? 'oneday' : 'ladder', int(b.rounds_planned), b.status === 'done' ? 'done' : 'active',
+    ['half_first', 'zero', 'half_all'].includes(b.absent_rule) ? b.absent_rule : 'half_first', num(b.bye_points) === 0.5 ? 0.5 : 1, b.public !== false, int(b.sort) || 0];
+  let id = int(b.id);
+  if (id) await q('update sections set name=$1, session=$2, club=$3, kind=$4, rounds_planned=$5, status=$6, absent_rule=$7, bye_points=$8, public=$9, sort=$10 where id=$11', [...v, id]);
+  else id = (await q('insert into sections (name, session, club, kind, rounds_planned, status, absent_rule, bye_points, public, sort) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) returning id', v))[0].id;
+  if (Array.isArray(b.player_ids)) {
+    const ids = b.player_ids.map(int).filter(Boolean);
+    const cur = (await q('select player_id from section_players where section_id = $1', [id])).map((r) => r.player_id);
+    const ops = [];
+    ids.filter((p) => !cur.includes(p)).forEach((p) => ops.push(['insert into section_players (section_id, player_id) values ($1,$2) on conflict do nothing', [id, p]]));
+    cur.forEach((p) => ops.push(['update section_players set withdrawn = $1 where section_id = $2 and player_id = $3', [!ids.includes(p), id, p]]));
+    if (ops.length) await tx(ops);
+  }
+  return ADMIN['section.list']();
+};
+ADMIN['section.delete'] = async (b) => {
+  const id = int(b.id);
+  const r = await q('select 1 from rounds where section_id = $1 limit 1', [id]);
+  if (r.length) throw bad('This section has rounds. Mark it Done instead.');
+  await tx([['delete from section_players where section_id = $1', [id]], ['delete from sections where id = $1', [id]]]);
+  return ADMIN['section.list']();
+};
+ADMIN['hours.report'] = async (b) => {
+  const from = day(b.from) || '2000-01-01', to = day(b.to) || '2100-01-01';
+  const rows = await q('select h.id, h.day::text as day, h.club, h.role, h.hours, h.note, c.name as coach, c.id as coach_id from hours h join coaches c on c.id = h.coach_id where h.day between $1 and $2 order by h.day desc, c.name', [from, to]);
+  rows.forEach((r) => { r.hours = Number(r.hours); });
+  return { rows };
+};
+ADMIN['feedback.list'] = async () => ({ feedback: await q('select id, created::text as created, topic, message, read from feedback order by created desc limit 200') });
+ADMIN['feedback.read'] = async (b) => { await q('update feedback set read = true where id = $1', [int(b.id)]); return ADMIN['feedback.list'](); };
+ADMIN['incident.list'] = async () => ({ incidents: await q('select i.*, i.day::text as day, i.created::text as created, c.name as coach from incidents i join coaches c on c.id = i.coach_id order by i.day desc, i.id desc limit 200') });
+ADMIN['sub.approve'] = async (b, req, res, me) => { await q("update subs set status = 'approved' where id = $1 and status = 'claimed'", [int(b.id)]); return A.bootstrap(b, req, res, me); };
+
+module.exports = async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Content-Type', 'application/json');
+  res.setHeader('X-Robots-Tag', 'noindex');
+  const send = (status, obj) => { res.statusCode = status; res.end(JSON.stringify(obj)); };
+  if (req.method !== 'POST') return send(405, { error: 'POST only' });
+  // same-site requests only
+  const origin = req.headers.origin || '';
+  if (origin && !/^https:\/\/(www\.)?backyardchessclub\.com$|^https:\/\/backyard-chess-site[\w-]*\.vercel\.app$|^http:\/\/localhost(:\d+)?$/.test(origin)) return send(403, { error: 'Forbidden' });
+  let b = req.body;
+  if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
+  b = b || {};
+  try {
+    await migrate();
+    const action = String(b.action || '');
+    if (action === 'login' || action === 'verify' || action === 'logout') return send(200, await A[action](b, req, res));
+    const me = await sessionCoach(req);
+    if (!me) return send(401, { error: 'Please sign in' });
+    if (action === 'me') return send(200, { me: pub(me) });
+    if (A[action]) return send(200, await A[action](b, req, res, me));
+    if (ADMIN[action]) { if (me.role !== 'admin') return send(403, { error: 'Only Coach Kiani can do that' }); return send(200, await ADMIN[action](b, req, res, me)); }
+    return send(400, { error: 'Unknown action' });
+  } catch (e) {
+    send(e.status || 500, { error: e.status ? e.message : 'Something went wrong. Try again.' });
+    if (!e.status) console.error(e);
+  }
+};
+module.exports._A = A; module.exports._ADMIN = ADMIN;

@@ -1,0 +1,387 @@
+/* BYC Coaches Portal */
+(function () {
+  var S = { me: null, d: null, tab: 'club', club: '', day: today(), att: {}, secs: {}, open: {}, adm: 'coaches', A: {} };
+  var app = document.getElementById('app'), tabsEl = document.getElementById('tabs'), whoEl = document.getElementById('who');
+
+  function today() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function nice(d) { if (!d) return ''; var x = new Date(d + 'T12:00:00'); return x.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); }
+  function pname(p) { return p ? p.first + (p.last ? ' ' + p.last : '') : '?'; }
+  function fmt(n) { n = Number(n); return n % 1 ? String(n).replace('.5', '½').replace(/^0½/, '½') : String(n); }
+  var toastT;
+  function toast(msg, err) { var t = document.getElementById('toast'); t.textContent = msg; t.className = 'toast on' + (err ? ' err' : ''); clearTimeout(toastT); toastT = setTimeout(function () { t.className = 'toast'; }, 2600); }
+
+  function api(action, data) {
+    var body = Object.assign({ action: action }, data || {});
+    return fetch('/api/coach', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (r.status === 401 && action !== 'verify') { S.me = null; loginView(); throw new Error('Please sign in'); } if (!r.ok) throw new Error(j.error || 'Something went wrong'); return j; }); });
+  }
+  function fail(e) { toast(e.message || 'Something went wrong', true); }
+
+  // ---------- sign in ----------
+  function loginView(sent) {
+    tabsEl.hidden = true; whoEl.innerHTML = '';
+    app.innerHTML = '<div class="card gold" style="max-width:460px;margin:40px auto"><div class="stack">' +
+      '<span class="eb">Coaches portal</span><h1>Sign <span class="g">in</span></h1>' +
+      (sent ? '<p>Check your email. We sent a sign-in link to <b>' + esc(sent) + '</b>.<br>It works once and expires in 20 minutes.</p><button class="btn2" data-act="relogin">Use a different email</button>'
+        : '<p class="muted">Enter the email Coach Kiani has on file. We’ll email you a one-tap sign-in link.</p>' +
+          '<form data-form="login" class="stack"><label>Email<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label><button class="btn" type="submit">Email me a sign-in link</button></form>') +
+      '</div></div>';
+  }
+
+  // ---------- shell ----------
+  var TABS = [['club', '♟', 'Club day'], ['hours', '⏱', 'Hours'], ['subs', '⇄', 'Subs'], ['reports', '✎', 'Reports'], ['lessons', '❏', 'Lessons'], ['admin', '⚙', 'Admin']];
+  function shell() {
+    whoEl.innerHTML = '<span class="name">' + esc(S.me.name) + '</span><button data-act="logout">Sign out</button>';
+    tabsEl.hidden = false;
+    tabsEl.innerHTML = TABS.filter(function (t) { return t[0] !== 'admin' || S.me.role === 'admin'; })
+      .map(function (t) { return '<button data-act="tab" data-v="' + t[0] + '" class="' + (S.tab === t[0] ? 'on' : '') + '"><span>' + t[1] + '</span>' + t[2] + '</button>'; }).join('');
+    render();
+  }
+  function render() {
+    var v = { club: clubView, hours: hoursView, subs: subsView, reports: reportsView, lessons: lessonsView, admin: adminView }[S.tab] || clubView;
+    app.innerHTML = v();
+    [].forEach.call(tabsEl.children, function (b) { b.classList.toggle('on', b.dataset.v === S.tab); });
+  }
+  function load() {
+    return api('bootstrap').then(function (d) {
+      S.d = d; S.me = d.me;
+      if (!S.club) S.club = (d.me.clubs && d.me.clubs[0]) || d.clubs[0];
+      shell(); if (S.tab === 'club') loadClub();
+    });
+  }
+
+  // ---------- club day ----------
+  function clubPlayers() { return S.d.players.filter(function (p) { return p.club === S.club; }); }
+  function clubSections() { return S.d.sections.filter(function (s) { return s.club === S.club && s.kind === 'ladder'; }); }
+  function events() { return S.d.sections.filter(function (s) { return s.kind === 'oneday'; }); }
+  function loadClub() {
+    var ids = clubSections().concat(events()).map(function (s) { return s.id; });
+    api('attendance.get', { club: S.club, day: S.day }).then(function (r) {
+      S.att = {}; r.marks.forEach(function (m) { S.att[m.player_id] = m.present; }); if (S.tab === 'club') render();
+    }).catch(fail);
+    ids.forEach(function (id) { api('section.get', { id: id }).then(function (d) { S.secs[id] = d; if (S.tab === 'club') render(); }).catch(fail); });
+  }
+  function clubView() {
+    var clubs = S.d.clubs, mine = S.me.clubs || [];
+    var order = mine.concat(clubs.filter(function (c) { return mine.indexOf(c) < 0; }));
+    var kids = clubPlayers();
+    var here = kids.filter(function (p) { return S.att[p.id] === true; }).length;
+    var h = '<div class="row sb"><div class="stack" style="gap:6px"><span class="eb">' + esc(nice(S.day)) + '</span><h1>Club <span class="g">day</span></h1></div>' +
+      '<label style="width:170px">Date<input type="date" data-act-change="day" value="' + S.day + '"></label></div>' +
+      '<div class="chips" style="margin:14px 0">' + order.map(function (c) { return '<button class="chip' + (c === S.club ? ' on' : '') + '" data-act="club" data-v="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div>';
+    h += '<div class="card"><div class="row sb"><h3>Attendance <span class="muted small">' + here + ' of ' + kids.length + ' here</span></h3><button class="btn2 sm" data-act="allhere">Everyone’s here</button></div>' +
+      '<p class="muted small" style="margin:6px 0 12px">Tap a name to mark them here. Tap again for absent.</p><div class="kids">' +
+      kids.map(function (p) { var a = S.att[p.id]; return '<button class="kid ' + (a === true ? 'in' : a === false ? 'out' : '') + '" data-act="att" data-v="' + p.id + '"><span class="dot"></span>' + esc(pname(p)) + '</button>'; }).join('') +
+      (kids.length ? '' : '<p class="muted">No kids on the ' + esc(S.club) + ' roster yet. Add one below.</p>') + '</div>' +
+      '<details style="margin-top:12px"><summary>+ Add a new kid</summary><form data-form="addkid" class="grid2" style="margin-top:10px"><label>First name<input name="first" required autocapitalize="words"></label><label>Last name<input name="last" autocapitalize="words"></label><label>Grade<input name="grade" placeholder="e.g. 3rd"></label>' +
+      '<label>Section<select name="section_id"><option value="">None yet</option>' + clubSections().map(function (s) { return '<option value="' + s.id + '">' + esc(s.name) + '</option>'; }).join('') + '</select></label><button class="btn" type="submit">Add to ' + esc(S.club) + '</button></form></details></div>';
+    // kids here who aren't in a section
+    var inSec = {}; clubSections().forEach(function (s) { var d = S.secs[s.id]; if (d) d.players.forEach(function (p) { if (!p.withdrawn) inSec[p.id] = 1; }); });
+    var loose = kids.filter(function (p) { return S.att[p.id] === true && !inSec[p.id]; });
+    if (loose.length && clubSections().length) {
+      h += '<div class="card"><h3>Not in a section yet</h3><p class="muted small">These kids are here but won’t be paired until they join a section.</p>' + loose.map(function (p) {
+        return '<div class="row sb" style="padding:6px 0"><span>' + esc(pname(p)) + '</span><span class="row">' + clubSections().map(function (s) { return '<button class="btn2 sm" data-act="join" data-s="' + s.id + '" data-p="' + p.id + '">→ ' + esc(s.name) + '</button>'; }).join('') + '</span></div>';
+      }).join('') + '</div>';
+    }
+    var secs = clubSections();
+    h += secs.length ? secs.map(sectionCard).join('') : '<div class="card"><p class="muted">No ladder section for ' + esc(S.club) + ' this session yet.' + (S.me.role === 'admin' ? ' Create one in Admin → Sections.' : ' Ask Coach Kiani to set it up.') + '</p></div>';
+    var ev = events();
+    if (ev.length) h += '<h2 style="margin-top:26px">Events</h2>' + ev.map(sectionCard).join('');
+    return h;
+  }
+  function sectionCard(s) {
+    var d = S.secs[s.id];
+    var h = '<div class="card' + (s.kind === 'ladder' ? ' gold' : '') + '"><div class="row sb"><div class="stack" style="gap:4px"><span class="eb">' + esc(s.session || (s.kind === 'oneday' ? 'Event' : 'Ladder')) + '</span><h2>' + esc(s.name) + '</h2></div>';
+    if (!d) return h + '<span class="muted small">Loading…</span></div></div>';
+    var last = d.rounds[d.rounds.length - 1];
+    var byId = {}; d.players.forEach(function (p) { byId[p.id] = p; });
+    var lastGames = last ? d.games.filter(function (g) { return g.round === last.n; }) : [];
+    var pending = last && lastGames.some(function (g) { return g.black != null && !g.result; });
+    h += '<span class="pill ' + (pending ? 'on' : 'ok') + '">' + (last ? 'Round ' + last.n + (pending ? ' live' : ' done') : 'Not started') + '</span></div>';
+    if (pending) {
+      h += '<p class="muted small" style="margin:10px 0 4px">Tap the result for each board. White is listed first.</p><div>' + lastGames.map(function (g) { return boardRow(g, byId); }).join('') + '</div>';
+      var anyRes = lastGames.some(function (g) { return g.black != null && g.result; });
+      if (!anyRes || S.me.role === 'admin') h += '<div class="row" style="margin-top:12px"><button class="btn2 sm danger" data-act="unpair" data-s="' + s.id + '" data-n="' + last.n + '">Undo round ' + last.n + ' pairings</button></div>';
+    } else {
+      var members = d.players.filter(function (p) { return !p.withdrawn; });
+      var present = s.kind === 'ladder' ? members.filter(function (p) { return S.att[p.id] === true; }) : members.filter(function (p) { return S.open['ev' + s.id + '_' + p.id] !== false; });
+      var n = last ? last.n + 1 : 1;
+      if (s.kind === 'oneday') {
+        h += '<p class="muted small" style="margin:10px 0">Uncheck anyone not playing round ' + n + '.</p><div class="kids">' + members.map(function (p) {
+          var on = S.open['ev' + s.id + '_' + p.id] !== false;
+          return '<button class="kid ' + (on ? 'in' : 'out') + '" data-act="evp" data-s="' + s.id + '" data-p="' + p.id + '"><span class="dot"></span>' + esc(pname(p)) + '</button>';
+        }).join('') + '</div>';
+      } else {
+        h += '<p class="muted small" style="margin:10px 0">' + present.length + ' of ' + members.length + ' players marked here. Absent players get ' + (s.absent_rule === 'zero' ? '0' : s.absent_rule === 'half_all' ? '½' : '½ for their first missed round, then 0') + '.</p>';
+      }
+      if (s.rounds_planned && n > s.rounds_planned) h += '<p class="muted small">All ' + s.rounds_planned + ' planned rounds are done.</p>';
+      h += '<button class="btn" data-act="pair" data-s="' + s.id + '"' + (present.length < 2 ? ' disabled' : '') + '>Pair round ' + n + ' (' + present.length + ' players)</button>';
+    }
+    if (last) {
+      var abs = d.absences.filter(function (a) { return a.round === last.n; });
+      if (abs.length) h += '<details style="margin-top:10px"><summary>Absent round ' + last.n + ' (' + abs.length + ')</summary>' + abs.map(function (a) {
+        return '<div class="row sb" style="padding:6px 0"><span>' + esc(pname(byId[a.player])) + '</span><span class="res">' + [0, 0.5].map(function (v) { return '<button class="' + (a.points === v ? 'on' : '') + '" data-act="abs" data-s="' + s.id + '" data-r="' + a.round + '" data-p="' + a.player + '" data-v="' + v + '">' + fmt(v) + '</button>'; }).join('') + '</span></div>';
+      }).join('') + '</details>';
+    }
+    h += '<details style="margin-top:10px"' + (S.open['st' + s.id] ? ' open' : '') + ' data-act-toggle="st' + s.id + '"><summary>Standings</summary><div class="scroll">' + standingsTable(d) + '</div></details>';
+    if (d.rounds.length > (pending ? 1 : 0)) {
+      h += '<details style="margin-top:4px"' + (S.open['hist' + s.id] ? ' open' : '') + ' data-act-toggle="hist' + s.id + '"><summary>Earlier rounds (fix a result)</summary>' + d.rounds.slice().reverse().filter(function (r) { return !(pending && r.n === last.n); }).map(function (r) {
+        return '<div style="margin:10px 0 4px" class="eb">Round ' + r.n + (r.day ? ' · ' + esc(nice(r.day)) : '') + '</div>' + d.games.filter(function (g) { return g.round === r.n; }).map(function (g) { return boardRow(g, byId); }).join('');
+      }).join('') + '</details>';
+    }
+    return h + '</div>';
+  }
+  function boardRow(g, byId) {
+    if (g.black == null) return '<div class="board"><span class="bn">' + g.board + '</span><div class="names"><span>' + esc(pname(byId[g.white])) + '</span></div><span class="pill">Bye +1</span></div>';
+    var R = [['1-0', '1–0'], ['1/2', '½'], ['0-1', '0–1']];
+    return '<div class="board"><span class="bn">' + g.board + '</span><div class="names"><span class="w">' + esc(pname(byId[g.white])) + '</span><span class="b">' + esc(pname(byId[g.black])) + '</span></div><span class="res">' +
+      R.map(function (x) { return '<button class="' + (g.result === x[0] ? 'on' : '') + '" data-act="res" data-g="' + g.id + '" data-v="' + x[0] + '" aria-label="' + x[1] + '">' + x[1] + '</button>'; }).join('') + '</span></div>';
+  }
+  function standingsTable(d) {
+    if (!d.standings.length) return '<p class="muted">No players yet.</p>';
+    return '<table><thead><tr><th>#</th><th>Player</th><th class="num">Pts</th><th class="num">Buc1</th><th class="num">BucT</th></tr></thead><tbody>' +
+      d.standings.map(function (r) { return '<tr><td>' + r.rank + '</td><td>' + esc(r.name) + '</td><td class="num"><b>' + fmt(r.score) + '</b></td><td class="num">' + fmt(r.buc1) + '</td><td class="num">' + fmt(r.bucT) + '</td></tr>'; }).join('') + '</tbody></table>';
+  }
+
+  var attQ = {}, attT;
+  function saveAtt() {
+    var marks = Object.keys(attQ).map(function (k) { return { player_id: +k, present: attQ[k] }; }); attQ = {};
+    if (marks.length) api('attendance.set', { club: S.club, day: S.day, marks: marks }).catch(fail);
+  }
+
+  // ---------- hours ----------
+  function hoursView() {
+    var hs = S.d.hours, wk = weekStart(), tot = hs.filter(function (x) { return x.day >= wk; }).reduce(function (a, x) { return a + x.hours; }, 0);
+    return '<span class="eb">Log your work</span><h1>Clubs <span class="g">worked</span></h1>' +
+      '<div class="card"><form data-form="hours" class="grid2"><label>Date<input type="date" name="day" value="' + today() + '" required></label>' +
+      '<label>Club<select name="club">' + S.d.clubs.concat(['Camp', 'Event', 'Other']).map(function (c) { return '<option' + (c === S.club ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></label>' +
+      '<label>Role<select name="role"><option>Lead coach</option><option selected>Coach</option><option>Assistant</option><option>Helper</option></select></label>' +
+      '<label>Hours<input type="number" name="hours" value="2" min="0.25" max="12" step="0.25" required></label>' +
+      '<label style="grid-column:1/-1">Note (optional)<input name="note" placeholder="Anything Coach Kiani should know"></label><button class="btn" type="submit">Log it</button></form></div>' +
+      '<div class="card"><div class="row sb"><h3>Recent</h3><span class="pill on">This week: ' + fmt(tot) + ' hrs</span></div>' +
+      (hs.length ? '<div class="scroll"><table><tbody>' + hs.map(function (x) { return '<tr><td>' + esc(nice(x.day)) + '</td><td>' + esc(x.club) + '<div class="muted small">' + esc(x.role) + (x.note ? ' · ' + esc(x.note) : '') + '</div></td><td class="num">' + fmt(x.hours) + ' h</td><td class="num"><button class="btn2 sm" data-act="delhours" data-v="' + x.id + '">✕</button></td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="muted">Nothing logged yet.</p>') + '</div>';
+  }
+  function weekStart() { var d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
+
+  // ---------- subs ----------
+  function subsView() {
+    var subs = S.d.subs;
+    return '<span class="eb">Can’t make it?</span><h1>Sub <span class="g">requests</span></h1>' +
+      '<div class="card"><form data-form="sub" class="grid2"><label>Club<select name="club">' + S.d.clubs.map(function (c) { return '<option' + (c === S.club ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></label>' +
+      '<label>Date<input type="date" name="day" min="' + today() + '" required></label><label style="grid-column:1/-1">Note<input name="note" placeholder="e.g. exam that night"></label><button class="btn" type="submit">Ask for a sub</button></form></div>' +
+      '<div class="card"><h3>Upcoming</h3>' + (subs.length ? subs.map(function (s) {
+        var mine = s.coach_id === S.me.id, btn = '';
+        if (s.status === 'open' && !mine) btn = '<button class="btn sm" data-act="claim" data-v="' + s.id + '">I’ll cover it</button>';
+        if (s.status === 'claimed' && S.me.role === 'admin') btn += '<button class="btn sm" data-act="approve" data-v="' + s.id + '">Approve</button>';
+        if (mine || S.me.role === 'admin') btn += '<button class="btn2 sm" data-act="cancelsub" data-v="' + s.id + '">Cancel</button>';
+        var st = s.status === 'open' ? '<span class="pill warn">Needs a sub</span>' : s.status === 'claimed' ? '<span class="pill on">' + esc(s.claimed_by_name) + ' covering</span>' : '<span class="pill ok">Approved · ' + esc(s.claimed_by_name) + '</span>';
+        return '<div class="row sb" style="padding:10px 0;border-top:1px solid rgba(255,255,255,0.08)"><div><b>' + esc(s.club) + '</b> · ' + esc(nice(s.day)) + '<div class="muted small">' + esc(s.coach) + (s.note ? ': ' + esc(s.note) : '') + '</div></div><div class="row">' + st + btn + '</div></div>';
+      }).join('') : '<p class="muted">No sub requests right now.</p>') + '</div>';
+  }
+
+  // ---------- reports ----------
+  function reportsView() {
+    return '<span class="eb">Keep everyone safe</span><h1>Incident <span class="g">report</span></h1>' +
+      '<div class="card"><form data-form="incident" class="grid2"><label>Date<input type="date" name="day" value="' + today() + '" required></label><label>Time<input type="time" name="at_time"></label>' +
+      '<label>Club<select name="club">' + S.d.clubs.concat(['Camp', 'Event']).map(function (c) { return '<option' + (c === S.club ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></label>' +
+      '<label>Type<select name="kind"><option>Injury</option><option>Behavior</option><option>Property damage</option><option>Other</option></select></label>' +
+      '<label style="grid-column:1/-1">Kids involved<input name="players" placeholder="First names"></label>' +
+      '<label style="grid-column:1/-1">What happened<textarea name="description" required></textarea></label>' +
+      '<label style="grid-column:1/-1">What you did about it<textarea name="action" style="min-height:80px"></textarea></label>' +
+      '<label class="check" style="grid-column:1/-1"><input type="checkbox" name="parent_notified"> A parent was told at pick-up</label><button class="btn" type="submit">Send report</button></form>' +
+      '<p class="muted small" style="margin:10px 0 0">Reports go straight to Coach Kiani by email.</p></div>' +
+      '<span class="eb" style="display:block;margin-top:30px">Speak freely</span><h1>Anonymous <span class="g">feedback</span></h1>' +
+      '<div class="card"><form data-form="feedback" class="stack"><label>Topic<select name="topic"><option>Clubs</option><option>Kids & parents</option><option>Schedule</option><option>Pay</option><option>Ideas</option><option>Other</option></select></label>' +
+      '<label>Your message<textarea name="message" required placeholder="What’s working, what isn’t, ideas…"></textarea></label><button class="btn" type="submit">Send anonymously</button></form>' +
+      '<p class="muted small" style="margin:10px 0 0">We don’t save who sent it. Coach Kiani only sees the topic, message and date.</p></div>';
+  }
+
+  // ---------- lessons ----------
+  function lessonsView() {
+    var L = S.d.lessons;
+    return '<span class="eb">Teach the same thing everywhere</span><h1>Lesson <span class="g">library</span></h1>' +
+      '<details class="card"><summary>+ Add a lesson</summary><form data-form="lesson" class="grid2" style="margin-top:12px"><label style="grid-column:1/-1">Title<input name="title" required placeholder="e.g. Knight forks"></label>' +
+      '<label>Level<select name="level"><option>All levels</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></label><label>Week of<input type="date" name="day"></label>' +
+      '<label style="grid-column:1/-1">Plan<textarea name="body" placeholder="Warm-up, key ideas, puzzles, homework"></textarea></label><label style="grid-column:1/-1">Link (Lichess study, Google Drive)<input name="link" type="url" placeholder="https://"></label><button class="btn" type="submit">Save lesson</button></form></details>' +
+      (L.length ? L.map(function (l) {
+        var del = (l.created_by === S.me.id || S.me.role === 'admin') ? '<button class="btn2 sm" data-act="dellesson" data-v="' + l.id + '">Delete</button>' : '';
+        return '<div class="card"><div class="row sb"><div class="stack" style="gap:4px"><span class="eb">' + esc(l.level || 'All levels') + (l.day ? ' · Week of ' + esc(nice(l.day)) : '') + '</span><h3>' + esc(l.title) + '</h3></div>' + del + '</div>' +
+          (l.body ? '<p class="lesson-body">' + esc(l.body) + '</p>' : '') + (l.link ? '<p style="margin:10px 0 0"><a class="btn2 sm" href="' + esc(l.link) + '" target="_blank" rel="noopener">Open material ↗</a></p>' : '') + '</div>';
+      }).join('') : '<div class="card"><p class="muted">No lessons yet. Add the first one above.</p></div>');
+  }
+
+  // ---------- admin ----------
+  var ADM = [['coaches', 'Coaches'], ['sections', 'Sections'], ['players', 'Players'], ['hrs', 'Hours'], ['fb', 'Feedback'], ['inc', 'Incidents']];
+  function adminView() {
+    var h = '<span class="eb">Coach Kiani only</span><h1>Ad<span class="g">min</span></h1><div class="chips" style="margin:14px 0">' + ADM.map(function (a) { return '<button class="chip' + (S.adm === a[0] ? ' on' : '') + '" data-act="adm" data-v="' + a[0] + '">' + a[1] + '</button>'; }).join('') + '</div>';
+    var A = S.A;
+    if (S.adm === 'coaches') {
+      var cs = A.coaches || [], ed = A.editCoach || {};
+      h += '<div class="card"><h3>' + (ed.id ? 'Edit coach' : 'Add a coach') + '</h3><form data-form="coach" class="grid2" style="margin-top:10px"><input type="hidden" name="id" value="' + (ed.id || '') + '"><label>Name<input name="name" required value="' + esc(ed.name || '') + '"></label><label>Email<input name="email" type="email" required value="' + esc(ed.email || '') + '"></label>' +
+        '<label>Role<select name="role"><option value="coach">Coach</option><option value="admin"' + (ed.role === 'admin' ? ' selected' : '') + '>Admin</option></select></label>' +
+        '<div style="grid-column:1/-1" class="row">' + S.d.clubs.map(function (c) { return '<label class="check"><input type="checkbox" name="clubs" value="' + esc(c) + '"' + ((ed.clubs || []).indexOf(c) >= 0 ? ' checked' : '') + '> ' + esc(c) + '</label>'; }).join('') + '</div>' +
+        (ed.id ? '<label class="check"><input type="checkbox" name="active"' + (ed.active !== false ? ' checked' : '') + '> Active (uncheck to remove access)</label>' : '') +
+        '<div class="row"><button class="btn" type="submit">' + (ed.id ? 'Save' : 'Add coach') + '</button>' + (ed.id ? '<button type="button" class="btn2" data-act="newcoach">Cancel</button>' : '') + '</div></form><p class="muted small" style="margin:10px 0 0">They sign in with that email. No passwords.</p></div>' +
+        '<div class="card"><div class="scroll"><table><tbody>' + cs.map(function (c) { return '<tr><td><b>' + esc(c.name) + '</b>' + (c.role === 'admin' ? ' <span class="pill on">Admin</span>' : '') + (c.active ? '' : ' <span class="pill">Inactive</span>') + '<div class="muted small">' + esc(c.email) + '</div></td><td class="small">' + esc(c.clubs.join(', ')) + '</td><td class="num"><button class="btn2 sm" data-act="editcoach" data-v="' + c.id + '">Edit</button></td></tr>'; }).join('') + '</tbody></table></div></div>';
+    } else if (S.adm === 'sections') {
+      var ss = A.sections || [], es = A.editSec;
+      if (es) {
+        var pool = (A.players || S.d.players).filter(function (p) { return p.active !== false && (!A.secFilter || p.club === A.secFilter); });
+        var sel = es.sel || {};
+        h += '<div class="card gold"><h3>' + (es.id ? 'Edit section' : 'New section') + '</h3><form data-form="section" class="grid2" style="margin-top:10px"><input type="hidden" name="id" value="' + (es.id || '') + '">' +
+          '<label>Name<input name="name" required value="' + esc(es.name || '') + '" placeholder="e.g. Tal"></label><label>Session<input name="session" value="' + esc(es.session || 'Winter 2026') + '"></label>' +
+          '<label>Type<select name="kind"><option value="ladder">Weekly ladder</option><option value="oneday"' + (es.kind === 'oneday' ? ' selected' : '') + '>One-day event</option></select></label>' +
+          '<label>Club<select name="club"><option value="">None (event)</option>' + S.d.clubs.map(function (c) { return '<option' + (es.club === c ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></label>' +
+          '<label>Rounds planned<input type="number" name="rounds_planned" min="1" max="20" value="' + esc(es.rounds_planned || '') + '"></label>' +
+          '<label>Missed round<select name="absent_rule"><option value="half_first">½ for first missed, then 0</option><option value="zero"' + (es.absent_rule === 'zero' ? ' selected' : '') + '>Always 0</option><option value="half_all"' + (es.absent_rule === 'half_all' ? ' selected' : '') + '>Always ½</option></select></label>' +
+          '<label>Status<select name="status"><option value="active">Active</option><option value="done"' + (es.status === 'done' ? ' selected' : '') + '>Done (moves to archive)</option></select></label>' +
+          '<label>Order<input type="number" name="sort" value="' + esc(es.sort || 0) + '"></label>' +
+          '<label class="check" style="grid-column:1/-1"><input type="checkbox" name="public"' + (es.public !== false ? ' checked' : '') + '> Show standings on the website</label>' +
+          '<div style="grid-column:1/-1"><div class="row sb"><b>Players (' + Object.keys(sel).filter(function (k) { return sel[k]; }).length + ')</b><span class="row"><select data-act-change="secfilter" style="width:auto;min-height:36px"><option value="">All clubs</option>' + S.d.clubs.map(function (c) { return '<option' + (A.secFilter === c ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select><button type="button" class="btn2 sm" data-act="selall">Select shown</button></span></div>' +
+          '<div class="kids" style="margin-top:10px">' + pool.map(function (p) { return '<button type="button" class="kid ' + (sel[p.id] ? 'in' : '') + '" data-act="selp" data-v="' + p.id + '"><span class="dot"></span>' + esc(pname(p)) + '</button>'; }).join('') + '</div></div>' +
+          '<div class="row"><button class="btn" type="submit">Save section</button><button type="button" class="btn2" data-act="closesec">Cancel</button>' + (es.id ? '<button type="button" class="btn2 danger" data-act="delsec" data-v="' + es.id + '">Delete</button>' : '') + '</div></form></div>';
+      } else h += '<button class="btn" data-act="newsec" style="margin:6px 0 4px">+ New section</button>';
+      h += '<div class="card"><div class="scroll"><table><thead><tr><th>Section</th><th>Club</th><th class="num">Kids</th><th class="num">Rds</th><th></th></tr></thead><tbody>' + ss.map(function (s) {
+        return '<tr><td><b>' + esc(s.name) + '</b> <span class="pill' + (s.status === 'active' ? ' ok' : '') + '">' + (s.status === 'active' ? 'Active' : 'Done') + '</span><div class="muted small">' + esc(s.session) + (s.kind === 'oneday' ? ' · Event' : '') + '</div></td><td class="small">' + esc(s.club || '-') + '</td><td class="num">' + s.players + '</td><td class="num">' + s.rounds + '</td><td class="num"><button class="btn2 sm" data-act="editsec" data-v="' + s.id + '">Edit</button></td></tr>';
+      }).join('') + '</tbody></table></div></div>';
+    } else if (S.adm === 'players') {
+      var ps = (A.players || []).filter(function (p) { return !A.pq || (pname(p) + ' ' + p.club).toLowerCase().indexOf(A.pq.toLowerCase()) >= 0; }), ep = A.editPlayer || {};
+      h += '<div class="card"><h3>' + (ep.id ? 'Edit player' : 'Add a player') + '</h3><form data-form="player" class="grid2" style="margin-top:10px"><input type="hidden" name="id" value="' + (ep.id || '') + '"><label>First<input name="first" required value="' + esc(ep.first || '') + '"></label><label>Last<input name="last" value="' + esc(ep.last || '') + '"></label>' +
+        '<label>Club<select name="club"><option value="">None</option>' + S.d.clubs.map(function (c) { return '<option' + (ep.club === c ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></label><label>Grade<input name="grade" value="' + esc(ep.grade || '') + '"></label>' +
+        '<label>Rating (helps first-round pairings)<input type="number" name="rating" value="' + esc(ep.rating || '') + '"></label>' + (ep.id ? '<label class="check"><input type="checkbox" name="active"' + (ep.active !== false ? ' checked' : '') + '> Active</label>' : '') +
+        '<div class="row"><button class="btn" type="submit">' + (ep.id ? 'Save' : 'Add player') + '</button>' + (ep.id ? '<button type="button" class="btn2" data-act="newplayer">Cancel</button>' : '') + '</div></form></div>' +
+        '<input placeholder="Search players" data-act-input="pq" value="' + esc(A.pq || '') + '" style="margin:6px 0">' +
+        '<div class="card"><div class="scroll"><table><tbody>' + ps.map(function (p) { return '<tr><td><b>' + esc(pname(p)) + '</b>' + (p.active ? '' : ' <span class="pill">Inactive</span>') + '<div class="muted small">' + esc(p.club || 'No club') + (p.grade ? ' · ' + esc(p.grade) : '') + '</div></td><td class="num">' + (p.rating || '') + '</td><td class="num"><button class="btn2 sm" data-act="editplayer" data-v="' + p.id + '">Edit</button></td></tr>'; }).join('') + '</tbody></table></div></div>';
+    } else if (S.adm === 'hrs') {
+      var rows = A.hrows || [], tot = {};
+      rows.forEach(function (r) { tot[r.coach] = (tot[r.coach] || 0) + r.hours; });
+      h += '<div class="card"><form data-form="hrs" class="grid2"><label>From<input type="date" name="from" value="' + (A.hfrom || monthStart()) + '"></label><label>To<input type="date" name="to" value="' + (A.hto || today()) + '"></label><div class="row"><button class="btn" type="submit">Show</button><button type="button" class="btn2" data-act="csv">Download CSV</button></div></form></div>' +
+        '<div class="card"><h3>Totals</h3><div class="scroll"><table><tbody>' + Object.keys(tot).sort().map(function (k) { return '<tr><td>' + esc(k) + '</td><td class="num"><b>' + fmt(tot[k]) + ' h</b></td></tr>'; }).join('') + '</tbody></table></div></div>' +
+        '<div class="card"><h3>Every entry</h3><div class="scroll"><table><tbody>' + rows.map(function (r) { return '<tr><td>' + esc(nice(r.day)) + '</td><td>' + esc(r.coach) + '<div class="muted small">' + esc(r.club) + ' · ' + esc(r.role) + (r.note ? ' · ' + esc(r.note) : '') + '</div></td><td class="num">' + fmt(r.hours) + '</td><td class="num"><button class="btn2 sm" data-act="admdelhours" data-v="' + r.id + '">✕</button></td></tr>'; }).join('') + '</tbody></table></div></div>';
+    } else if (S.adm === 'fb') {
+      h += (A.feedback || []).map(function (f) { return '<div class="card' + (f.read ? '' : ' unread') + '"><div class="row sb"><span class="eb">' + esc(f.topic || 'Feedback') + ' · ' + esc(String(f.created).slice(0, 10)) + '</span>' + (f.read ? '' : '<button class="btn2 sm" data-act="fbread" data-v="' + f.id + '">Mark read</button>') + '</div><p class="lesson-body">' + esc(f.message) + '</p></div>'; }).join('') || '<div class="card"><p class="muted">No feedback yet.</p></div>';
+    } else if (S.adm === 'inc') {
+      h += (A.incidents || []).map(function (i) { return '<div class="card"><span class="eb">' + esc(i.kind) + ' · ' + esc(i.club) + ' · ' + esc(nice(i.day)) + ' ' + esc(i.at_time) + '</span><p style="margin:8px 0 0"><b>' + esc(i.coach) + '</b>' + (i.players ? ' · Kids: ' + esc(i.players) : '') + (i.parent_notified ? ' · Parent told' : ' · Parent not told') + '</p><p class="lesson-body">' + esc(i.description) + '</p>' + (i.action ? '<p class="lesson-body muted">Action: ' + esc(i.action) + '</p>' : '') + '</div>'; }).join('') || '<div class="card"><p class="muted">No incident reports.</p></div>';
+    }
+    return h;
+  }
+  function monthStart() { return today().slice(0, 8) + '01'; }
+  function admLoad() {
+    var A = S.A, k = S.adm;
+    var p = k === 'coaches' ? api('coach.list').then(function (r) { A.coaches = r.coaches; })
+      : k === 'sections' ? Promise.all([api('section.list'), api('player.list')]).then(function (r) { A.sections = r[0].sections; A.players = r[1].players; })
+      : k === 'players' ? api('player.list').then(function (r) { A.players = r.players; })
+      : k === 'hrs' ? api('hours.report', { from: A.hfrom || monthStart(), to: A.hto || today() }).then(function (r) { A.hrows = r.rows; })
+      : k === 'fb' ? api('feedback.list').then(function (r) { A.feedback = r.feedback; })
+      : api('incident.list').then(function (r) { A.incidents = r.incidents; });
+    p.then(render).catch(fail);
+  }
+
+  // ---------- events ----------
+  function formData(f) {
+    var o = {}; new FormData(f).forEach(function (v, k) { if (k === 'clubs') (o.clubs = o.clubs || []).push(v); else o[k] = v; });
+    f.querySelectorAll('input[type=checkbox]').forEach(function (c) { if (c.name && c.name !== 'clubs') o[c.name] = c.checked; });
+    return o;
+  }
+  function refreshSec(d) { S.secs[d.section.id] = d; render(); }
+
+  document.addEventListener('submit', function (e) {
+    var f = e.target.closest('[data-form]'); if (!f) return; e.preventDefault();
+    var o = formData(f), k = f.dataset.form, btn = f.querySelector('[type=submit]'); if (btn) btn.disabled = true;
+    var done = function () { if (btn) btn.disabled = false; };
+    var P;
+    if (k === 'login') P = api('login', { email: o.email }).then(function () { loginView(o.email); });
+    else if (k === 'addkid') P = api('player.add', Object.assign(o, { club: S.club })).then(function (r) { S.d.players.push(r.player); S.att[r.player.id] = true; attQ[r.player.id] = true; saveAtt(); toast(r.player.first + ' added'); loadClub(); });
+    else if (k === 'hours') P = api('hours.add', o).then(function (d) { S.d = d; toast('Logged'); render(); });
+    else if (k === 'sub') P = api('sub.add', o).then(function (d) { S.d = d; toast('Request posted'); render(); });
+    else if (k === 'incident') P = api('incident.add', o).then(function () { toast('Report sent to Coach Kiani'); f.reset(); });
+    else if (k === 'feedback') P = api('feedback.add', o).then(function () { toast('Sent anonymously. Thank you.'); f.reset(); });
+    else if (k === 'lesson') P = api('lesson.add', o).then(function (d) { S.d = d; toast('Lesson saved'); render(); });
+    else if (k === 'coach') P = api('coach.save', o).then(function (r) { S.A.coaches = r.coaches; S.A.editCoach = null; toast('Saved'); render(); });
+    else if (k === 'player') P = api('player.save', o).then(function (r) { S.A.players = r.players; S.A.editPlayer = null; toast('Saved'); load(); });
+    else if (k === 'section') { var es = S.A.editSec; o.player_ids = Object.keys(es.sel || {}).filter(function (x) { return es.sel[x]; }).map(Number);
+      P = api('section.save', o).then(function (r) { S.A.sections = r.sections; S.A.editSec = null; toast('Section saved'); S.secs = {}; load(); }); }
+    else if (k === 'hrs') { S.A.hfrom = o.from; S.A.hto = o.to; admLoad(); done(); return; }
+    if (P) P.catch(fail).then(done); else done();
+  });
+
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t.matches('[data-act-change="day"]')) { S.day = t.value || today(); S.att = {}; render(); loadClub(); }
+    if (t.matches('[data-act-change="secfilter"]')) { S.A.secFilter = t.value; render(); }
+  });
+  function keepSec(e) { var f = e.target.closest && e.target.closest('form[data-form="section"]'); if (!f || !S.A.editSec || !e.target.name) return; var t = e.target; S.A.editSec[t.name] = t.type === 'checkbox' ? t.checked : t.value; }
+  document.addEventListener('input', keepSec); document.addEventListener('change', keepSec);
+  document.addEventListener('input', function (e) { if (e.target.matches('[data-act-input="pq"]')) { S.A.pq = e.target.value; var pos = e.target.selectionStart; render(); var i = app.querySelector('[data-act-input="pq"]'); if (i) { i.focus(); i.setSelectionRange(pos, pos); } } });
+  document.addEventListener('toggle', function (e) { var t = e.target; if (t.dataset && t.dataset.actToggle) S.open[t.dataset.actToggle] = t.open; }, true);
+
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-act]'); if (!el) return;
+    var a = el.dataset.act, v = el.dataset.v;
+    if (a === 'tab') { S.tab = v; render(); window.scrollTo(0, 0); if (v === 'club') loadClub(); if (v === 'admin') admLoad(); return; }
+    if (a === 'logout') { api('logout').finally(function () { S.me = null; loginView(); }); return; }
+    if (a === 'relogin') { loginView(); return; }
+    if (a === 'club') { S.club = v; S.att = {}; render(); loadClub(); return; }
+    if (a === 'att') { var cur = S.att[v]; var nx = cur === true ? false : true; S.att[v] = nx; attQ[v] = nx; render(); clearTimeout(attT); attT = setTimeout(saveAtt, 500); return; }
+    if (a === 'allhere') { clubPlayers().forEach(function (p) { S.att[p.id] = true; attQ[p.id] = true; }); render(); saveAtt(); return; }
+    if (a === 'join') { api('section.join', { section_id: +el.dataset.s, player_id: +el.dataset.p }).then(refreshSec).catch(fail); return; }
+    if (a === 'evp') { var key = 'ev' + el.dataset.s + '_' + el.dataset.p; S.open[key] = S.open[key] === false; render(); return; }
+    if (a === 'pair') {
+      var s = S.d.sections.filter(function (x) { return x.id === +el.dataset.s; })[0], d = S.secs[s.id];
+      var mem = d.players.filter(function (p) { return !p.withdrawn; });
+      var present = (s.kind === 'ladder' ? mem.filter(function (p) { return S.att[p.id] === true; }) : mem.filter(function (p) { return S.open['ev' + s.id + '_' + p.id] !== false; })).map(function (p) { return p.id; });
+      el.disabled = true; el.textContent = 'Pairing…';
+      saveAtt();
+      api('round.pair', { section_id: s.id, present: present, day: S.day }).then(function (d2) { refreshSec(d2); toast('Round ' + d2.rounds[d2.rounds.length - 1].n + ' paired'); }).catch(function (er) { fail(er); render(); });
+      return;
+    }
+    if (a === 'unpair') { if (!confirm('Undo round ' + el.dataset.n + ' pairings?')) return; api('round.unpair', { section_id: +el.dataset.s, n: +el.dataset.n }).then(refreshSec).catch(fail); return; }
+    if (a === 'res') {
+      var row = el.closest('.res'); var was = el.classList.contains('on');
+      row.querySelectorAll('button').forEach(function (b) { b.classList.remove('on'); }); if (!was) el.classList.add('on');
+      api('result.set', { game_id: +el.dataset.g, result: was ? null : v }).then(function (d3) { S.secs[d3.section.id] = d3; var last = d3.rounds[d3.rounds.length - 1]; if (last && last.status === 'done') { toast('Round ' + last.n + ' complete'); render(); } }).catch(function (er) { fail(er); loadClub(); });
+      return;
+    }
+    if (a === 'abs') { api('absence.set', { section_id: +el.dataset.s, round: +el.dataset.r, player_id: +el.dataset.p, points: +v }).then(refreshSec).catch(fail); return; }
+    if (a === 'delhours') { api('hours.delete', { id: +v }).then(function (d) { S.d = d; render(); }).catch(fail); return; }
+    if (a === 'admdelhours') { if (!confirm('Delete this entry?')) return; api('hours.delete', { id: +v }).then(admLoad).catch(fail); return; }
+    if (a === 'claim' || a === 'cancelsub' || a === 'approve') { api({ claim: 'sub.claim', cancelsub: 'sub.cancel', approve: 'sub.approve' }[a], { id: +v }).then(function (d) { S.d = d; render(); toast('Done'); }).catch(fail); return; }
+    if (a === 'dellesson') { if (!confirm('Delete this lesson?')) return; api('lesson.delete', { id: +v }).then(function (d) { S.d = d; render(); }).catch(fail); return; }
+    if (a === 'adm') { S.adm = v; render(); admLoad(); return; }
+    if (a === 'editcoach') { S.A.editCoach = (S.A.coaches || []).filter(function (c) { return c.id === +v; })[0]; render(); window.scrollTo(0, 0); return; }
+    if (a === 'newcoach') { S.A.editCoach = null; render(); return; }
+    if (a === 'editplayer') { S.A.editPlayer = (S.A.players || []).filter(function (p) { return p.id === +v; })[0]; render(); window.scrollTo(0, 0); return; }
+    if (a === 'newplayer') { S.A.editPlayer = null; render(); return; }
+    if (a === 'newsec') { S.A.editSec = { sel: {}, public: true, kind: 'ladder', session: 'Winter 2026' }; render(); return; }
+    if (a === 'closesec') { S.A.editSec = null; render(); return; }
+    if (a === 'editsec') {
+      var sx = (S.A.sections || []).filter(function (x) { return x.id === +v; })[0];
+      api('section.get', { id: +v }).then(function (d) { var sel = {}; d.players.forEach(function (p) { if (!p.withdrawn) sel[p.id] = true; }); S.A.editSec = Object.assign({}, sx, { sel: sel }); S.A.secFilter = sx.club || ''; render(); window.scrollTo(0, 0); }).catch(fail);
+      return;
+    }
+    if (a === 'selp') { var es = S.A.editSec; es.sel[v] = !es.sel[v]; render(); return; }
+    if (a === 'selall') { var es2 = S.A.editSec; (S.A.players || []).filter(function (p) { return p.active !== false && (!S.A.secFilter || p.club === S.A.secFilter); }).forEach(function (p) { es2.sel[p.id] = true; }); render(); return; }
+    if (a === 'delsec') { if (!confirm('Delete this section?')) return; api('section.delete', { id: +v }).then(function (r) { S.A.sections = r.sections; S.A.editSec = null; render(); load(); }).catch(fail); return; }
+    if (a === 'fbread') { api('feedback.read', { id: +v }).then(function (r) { S.A.feedback = r.feedback; render(); }).catch(fail); return; }
+    if (a === 'csv') {
+      var rows = [['Date', 'Coach', 'Club', 'Role', 'Hours', 'Note']].concat((S.A.hrows || []).map(function (r) { return [r.day, r.coach, r.club, r.role, r.hours, r.note]; }));
+      var csv = rows.map(function (r) { return r.map(function (c) { return '"' + String(c == null ? '' : c).replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
+      var aEl = document.createElement('a'); aEl.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); aEl.download = 'byc-hours-' + (S.A.hfrom || monthStart()) + '-to-' + (S.A.hto || today()) + '.csv'; aEl.click();
+      return;
+    }
+  });
+  window.addEventListener('pagehide', saveAtt);
+
+  // ---------- start ----------
+  function fromLink() {
+    var m = location.hash.match(/t=([\w-]+)/);
+    if (!m) return false;
+    history.replaceState(null, '', location.pathname);
+    app.innerHTML = '<p class="muted center pad">Signing you in…</p>';
+    api('verify', { t: m[1] }).then(function () { return load(); }).catch(function (e) { loginView(); toast(e.message, true); });
+    return true;
+  }
+  window.addEventListener('hashchange', fromLink);
+  if (!fromLink()) load().catch(function () { if (!S.me) loginView(); });
+})();

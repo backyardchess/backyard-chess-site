@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 Disallow: /thank-you
+Disallow: /coach
 Sitemap: https://www.backyardchessclub.com/sitemap.xml
