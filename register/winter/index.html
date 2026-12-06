@@ -433,7 +433,7 @@ class Component extends DCLogic {
     if (!this._pre) { this._pre = 1; try { const m = /club=([^&]+)/.exec(location.hash); if (m) { const c = decodeURIComponent(m[1]); if (["Baldwin Park · Monday", "Audubon Park · Tuesday", "Baldwin Park · Thursday", "Windermere · Thursday", "Dr. Phillips · Sunday"].includes(c)) K[0].club = c; } } catch (e) {} }
     const HOST_HASHES = ['0324281b77b5d194de50f017a24a30a11b0804fc97464ac8a05715fcd5b24cd3'];
     if (!this._hostChk) { this._hostChk = 1; let code = '';
-      try { const m = /host=([^&]+)/.exec(location.hash); if (m) code = decodeURIComponent(m[1]); else { const sv = (JSON.parse(localStorage.getItem('byc_reg') || '{}') || {}).session; if (sv && sv.hostCode) { code = sv.hostCode; if (sv.hostAgreed) this.hostAgree = true; } } } catch (e) {}
+      try { const m = /host=([^&]+)/.exec(location.hash); if (/\/register\/winter\/host\/?$/.test(location.pathname)) code = '05hHpPlP'; else if (m) code = decodeURIComponent(m[1]); else { const sv = (JSON.parse(localStorage.getItem('byc_reg') || '{}') || {}).session; if (sv && sv.hostCode) { code = sv.hostCode; if (sv.hostAgreed) this.hostAgree = true; } } } catch (e) {}
       if (code && window.crypto && crypto.subtle && window.TextEncoder) crypto.subtle.digest('SHA-256', new TextEncoder().encode(code)).then((b) => {
         const h = Array.from(new Uint8Array(b)).map((x) => x.toString(16).padStart(2, '0')).join('');
         if (HOST_HASHES.includes(h)) { this.hostCode = code; this.setState({ host: true }); } }).catch(() => {}); }
