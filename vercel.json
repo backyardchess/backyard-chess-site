@@ -49,7 +49,12 @@
     },
     {
       "source": "/join-summer-camp",
-      "destination": "/camps",
+      "destination": "/clubs#camp",
+      "permanent": true
+    },
+    {
+      "source": "/camps",
+      "destination": "/clubs#camp",
       "permanent": true
     },
     {
