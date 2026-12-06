@@ -367,7 +367,7 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
     <div style="display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px"><sc-for list="{{sessTabs}}" as="t" hint-placeholder-count="6"><button type="button" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="flex:0 0 auto;min-height:42px;padding:0 18px;border-radius:999px;font:600 14px 'Plus Jakarta Sans',sans-serif;cursor:pointer;{{t.style}}">{{t.label}}</button></sc-for></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><sc-for list="{{secTabs}}" as="t" hint-placeholder-count="6"><button type="button" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="min-height:36px;padding:0 14px;border-radius:999px;font:600 13px 'Plus Jakarta Sans',sans-serif;cursor:pointer;{{t.style}}">{{t.label}}</button></sc-for></div>
     <div class="gc" style="padding:22px;display:flex;flex-direction:column;gap:14px">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:6px"><span class="eb" style="font-size:11px">{{arc.session}}</span><strong class="h" style="font-size:30px">{{arc.name}}</strong></div><span style="font-size:15px;font-weight:800;background:linear-gradient(90deg,#D9A8FF,#FF6EC7);-webkit-background-clip:text;background-clip:text;color:transparent">{{arc.champ}}</span></div>
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:6px"><span class="eb" style="font-size:11px">{{arc.session}}</span><strong class="h" style="font-size:30px">{{arc.name}}</strong></div><span style="font-size:15px;font-weight:800">🏆 <span style="background:linear-gradient(90deg,#D9A8FF,#FF6EC7);-webkit-background-clip:text;background-clip:text;color:transparent">{{arc.champ}}</span></span></div>
       <div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
         <div role="table" style="min-width:{{arc.minw}}px;font-size:14.5px">
           <div role="row" style="display:grid;grid-template-columns:{{arc.cols}};align-items:center;color:rgba(255,255,255,0.55);font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;border-bottom:1px solid rgba(255,255,255,0.12)"><span style="padding:8px 6px">#</span><span style="padding:8px 6px">Player</span><span style="padding:8px 6px;text-align:center">Pts</span><sc-for list="{{arc.heads}}" as="h" hint-placeholder-count="6"><span style="padding:8px 2px;text-align:center">{{h}}</span></sc-for></div>
@@ -412,7 +412,8 @@ class Component extends DCLogic {
       const col = s0 === '+' ? 'color:#FFC83D;font-weight:700' : s0 === '=' ? 'color:#FFFFFF' : s0 === '-' ? 'color:rgba(255,255,255,0.45)' : 'color:rgba(255,255,255,0.75)';
       return { t: t || '·', s: col }; };
     const ZEN = 'background:linear-gradient(90deg,#D9A8FF,#FF6EC7);-webkit-background-clip:text;background-clip:text;color:transparent';
-    const rowSt = (top) => top ? { rowStyle: 'background:linear-gradient(90deg,rgba(180,107,255,0.2),rgba(255,110,199,0.07));box-shadow:inset 3px 0 0 #FF6EC7', rkS: ZEN, nmS: ZEN + ';font-weight:800', ptS: 'background:linear-gradient(90deg,#B46BFF,#FF6EC7);color:#FFFFFF;box-shadow:0 0 16px rgba(255,110,199,0.55)' }
+    const zc = (c, top) => top ? { t: c.t, s: c.s.replace(/color:[^;]+/, '') + ';color:#FF8FDA' } : c;
+    const rowSt = (top) => top ? { rowStyle: '', rkS: ZEN, top: true, nmS: ZEN + ';font-weight:800', ptS: 'background:linear-gradient(90deg,#B46BFF,#FF6EC7);color:#FFFFFF;box-shadow:0 0 16px rgba(255,110,199,0.55)' }
       : { rowStyle: '', rkS: 'color:#FFC83D', nmS: '', ptS: 'background:rgba(255,200,61,0.12);color:#FFC83D;border:1px solid rgba(255,200,61,0.35)' };
     const tab = (on) => on ? 'background:rgba(255,200,61,0.14);border:1px solid #FFC83D;color:#FFC83D' : 'background:transparent;border:1px solid rgba(255,255,255,0.2);color:#FFFFFF';
     const LIVE = st.live || null;
@@ -424,7 +425,7 @@ class Component extends DCLogic {
       const cur = L.current;
       live = { name: L.name, sub: [L.session, L.club].filter(Boolean).join(' · '), note: nr ? 'Round ' + nr + (L.roundsPlanned ? ' of ' + L.roundsPlanned : '') : 'Starts this week',
         heads: L.rounds.map((r) => 'R' + r.n), minw: 320 + nr * 52, cols: '34px minmax(120px,1fr) 64px' + ' 52px'.repeat(nr) + ' 54px 54px',
-        rows: L.standings.map((r) => ({ rank: r.rank, name: r.name, pts: fmt(r.score), b1: fmt(r.buc1), bt: fmt(r.bucT), cells: r.rounds.map(cell), ...rowSt(r.rank === 1 && r.score > 0) })),
+        rows: L.standings.map((r) => ({ rank: r.rank, name: r.name, pts: fmt(r.score), b1: fmt(r.buc1), bt: fmt(r.bucT), cells: r.rounds.map((c) => zc(cell(c), r.rank === 1 && r.score > 0)), ...rowSt(r.rank === 1 && r.score > 0) })),
         hasPairs: !!(cur && cur.status !== 'done' && cur.pairings.length),
         pairTitle: cur ? 'Round ' + cur.n + ' pairings' + (cur.day ? ' · ' + new Date(cur.day + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '') : '',
         pairs: cur ? cur.pairings.map((p) => ({ board: p.board, white: p.white, black: p.black || 'Bye', res: p.black == null ? '+1' : p.result === '1/2' ? '½–½' : p.result === '1-0' || p.result === '1F' ? '1–0' : p.result === '0-1' || p.result === '0F' ? '0–1' : 'Playing', rs: p.result || p.black == null ? 'color:#FFC83D' : 'color:rgba(255,255,255,0.45)' })) : [] };
@@ -432,9 +433,9 @@ class Component extends DCLogic {
     const liveTabs = (LIVE || []).map((s, i) => ({ label: s.name + (s.club ? ' · ' + s.club : ''), on: i === li ? 'true' : 'false', style: tab(i === li), pick: () => this.setState({ li: i }) }));
     const si = Math.min(st.si || 0, ARC.length - 1), sess = ARC[si];
     const ci = Math.min(st.ci || 0, sess.sections.length - 1), sec = sess.sections[ci];
-    const arc = { session: sess.session, name: sec.name, champ: sec.rows[0] ? '🏆 ' + sec.rows.filter((r) => r.rank === 1).map((r) => r.name).join(' & ') : '',
+    const arc = { session: sess.session, name: sec.name, champ: sec.rows[0] ? sec.rows.filter((r) => r.rank === 1).map((r) => r.name).join(' & ') : '',
       heads: Array.from({ length: sec.nr }, (_, i) => 'R' + (i + 1)), minw: 230 + sec.nr * 52, cols: '34px minmax(120px,1fr) 64px' + ' 52px'.repeat(sec.nr),
-      rows: sec.rows.map((r) => ({ rank: r.rank, name: r.name, pts: fmt(r.score), cells: Array.from({ length: sec.nr }, (_, k) => cell(r.rounds[k] || '')), ...rowSt(r.rank === 1) })) };
+      rows: sec.rows.map((r) => ({ rank: r.rank, name: r.name, pts: fmt(r.score), cells: Array.from({ length: sec.nr }, (_, k) => zc(cell(r.rounds[k] || ''), r.rank === 1)), ...rowSt(r.rank === 1) })) };
     return {
       hasLive: !!(LIVE && LIVE.length), liveNone: !!(LIVE && !LIVE.length),
       liveMsg: st.liveOk ? 'Winter 2026 tournament games start on the first club day. Pairings and standings show up here as soon as coaches enter them.' : 'Live standings are coming soon. Pairings and results will show up here as coaches enter them.',
