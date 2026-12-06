@@ -434,7 +434,7 @@ class Component extends DCLogic {
     const liveTabs = (LIVE || []).map((s, i) => ({ label: s.name + (s.club ? ' · ' + s.club : ''), on: i === li ? 'true' : 'false', style: tab(i === li), pick: () => this.setState({ li: i }) }));
     const si = Math.min(st.si || 0, ARC.length - 1), sess = ARC[si];
     const ci = Math.min(st.ci || 0, sess.sections.length - 1), sec = sess.sections[ci];
-    const arc = { session: sess.session, name: sec.name, champ: sec.rows.filter((r) => r.ch).map((r) => r.grp ? r.name + ' (' + r.grp + ')' : r.name).join(' & '),
+    const arc = { session: sess.session, name: sec.name, champ: sec.rows.filter((r) => r.ch).map((r) => r.name).join(' & '),
       heads: Array.from({ length: sec.nr }, (_, i) => 'R' + (i + 1)), minw: 230 + sec.nr * 52, cols: '34px minmax(120px,1fr) 64px' + ' 52px'.repeat(sec.nr),
       rows: sec.rows.map((r) => ({ rank: r.rank, name: r.name, grp: r.grp ? r.grp + ' 1st' : '', hasGrp: !!r.grp, pts: fmt(r.score), cells: Array.from({ length: sec.nr }, (_, k) => zc(cell(r.rounds[k] || ''), !!r.ch)), ...rowSt(!!r.ch) })) };
     return {
