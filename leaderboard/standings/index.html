@@ -412,7 +412,7 @@ class Component extends DCLogic {
       const col = s0 === '+' ? 'color:#FFC83D;font-weight:700' : s0 === '=' ? 'color:#FFFFFF' : s0 === '-' ? 'color:rgba(255,255,255,0.45)' : 'color:rgba(255,255,255,0.75)';
       return { t: t || '·', s: col }; };
     const ZEN = 'background:linear-gradient(90deg,#D9A8FF,#FF6EC7);-webkit-background-clip:text;background-clip:text;color:transparent';
-    const zc = (c, top) => top ? { t: c.t, s: c.s.replace(/color:[^;]+/, '') + ';color:#FF8FDA' } : c;
+    const zc = (c, top) => top && !/^[−–]/.test(c.t) ? { t: c.t, s: c.s.replace(/color:[^;]+/, '') + ';color:#FF8FDA' } : c;
     const rowSt = (top) => top ? { rowStyle: '', rkS: ZEN, top: true, nmS: ZEN + ';font-weight:800', ptS: 'background:linear-gradient(90deg,#B46BFF,#FF6EC7);color:#FFFFFF;box-shadow:0 0 16px rgba(255,110,199,0.55)' }
       : { rowStyle: '', rkS: 'color:#FFC83D', nmS: '', ptS: 'background:rgba(255,200,61,0.12);color:#FFC83D;border:1px solid rgba(255,200,61,0.35)' };
     const tab = (on) => on ? 'background:rgba(255,200,61,0.14);border:1px solid #FFC83D;color:#FFC83D' : 'background:transparent;border:1px solid rgba(255,255,255,0.2);color:#FFFFFF';
