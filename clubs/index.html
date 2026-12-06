@@ -329,6 +329,14 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
     
   </div>
 </section>
+<sc-if value="{{showSoon}}"><div onClick="{{closeSoon}}" class="kzov" style="position:fixed;inset:0;z-index:70;background:rgba(5,4,8,0.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow:auto"><div class="glow kzpanel no-car" role="dialog" aria-label="Coming soon locations" style="max-width:720px;width:100%;margin:auto;padding:30px;display:flex;flex-direction:column;gap:20px;animation:popA .5s cubic-bezier(.2,.8,.2,1)">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div style="display:flex;flex-direction:column;gap:6px"><span class="eb" style="color:#D8A8FF">Coming soon</span><strong class="h" style="font-size:30px">More locations</strong><span class="hl" style="font-size:14px;line-height:1.6">Tap a town to request a free lesson there.<br>We open where families ask.</span></div><button type="button" onClick="{{closeSoon}}" aria-label="Close" class="kzx">✕</button></div>
+  <div class="no-car" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px">
+    <sc-for list="{{soon}}" as="s" hint-placeholder-count="7"><a class="gc" href="{{s.href}}" style="padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#FFFFFF;text-decoration:none;border-style:dashed"><strong class="h" style="font-size:20px">{{s.name}}</strong><span style="color:#D8A8FF">→</span></a></sc-for>
+  </div>
+  <a class="arrow" href="/free-lesson#club=Request%20a%20club%20in%20my%20neighborhood">Don’t see your town? Request a club →</a>
+</div></div></sc-if>
+
 <section style="position:relative;padding:20px 0 60px">
   <div class="wrap" style="display:flex;flex-direction:column;gap:22px">
     <div class="rv no-car clubgrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
@@ -338,6 +346,10 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
           <span class="h" style="font-size:28px">{{c.name}}</span>
         </a>
       </sc-for>
+      <button type="button" class="gc" onClick="{{openSoon}}" style="min-height:92px;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;color:#FFFFFF;cursor:pointer;font-family:inherit;border-style:dashed;border-color:rgba(216,168,255,0.45)">
+        <span style="display:flex;flex-direction:column;gap:8px"><span class="eb" style="font-size:11px;color:#D8A8FF">Coming soon</span><span class="h" style="font-size:28px">More locations</span></span>
+        <span style="flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:1px solid rgba(216,168,255,0.5);color:#D8A8FF;display:flex;align-items:center;justify-content:center;font-size:18px">{{soonCount}}</span>
+      </button>
     </div>
 
     <div class="rvwrap" id="reviews" style="display:flex;flex-direction:column;gap:22px;margin-top:18px;scroll-margin-top:26px">
@@ -543,7 +555,12 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
 class Component extends DCLogic {
   _rv() {
     const SOON = ['Avalon Park', 'Celebration', 'DeLand', 'Lake Mary', 'Lake Nona', 'Millenia', 'Oviedo'];
-    const clubs = ['Audubon Park', 'Baldwin Park', 'Dr. Phillips', 'Windermere', 'Winter Park'].concat(SOON).map((n) => { const soon = SOON.includes(n); return {
+    const st = this.state || {};
+    const soon = SOON.map((n) => ({ name: n, href: '/free-lesson#club=' + encodeURIComponent(n) }));
+    const openSoon = () => this.setState({ soon: true });
+    const closeSoon = (e) => { if (e && e.target && e.target !== e.currentTarget && !e.target.closest('.kzx')) return; this.setState({ soon: false }); };
+    if (!this.__esc) { this.__esc = 1; document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.state && this.state.soon) this.setState({ soon: false }); }); }
+    const clubs = ['Audubon Park', 'Baldwin Park', 'Dr. Phillips', 'Windermere', 'Winter Park'].map((n) => { const soon = SOON.includes(n); return {
       name: n, eb: soon ? 'Coming soon' : 'Active', ebStyle: 'font-size:11px;' + (soon ? 'color:#D8A8FF' : ''),
       href: '/free-lesson#club=' + encodeURIComponent(n),
       style: 'min-height:92px;padding:18px 22px;display:flex;flex-direction:column;gap:8px;justify-content:center;text-align:left;color:#FFFFFF;text-decoration:none;cursor:pointer;' + (soon ? 'border-style:dashed;opacity:0.85;' : '') }; });
@@ -558,7 +575,7 @@ class Component extends DCLogic {
     ].map((s) => ({ ...s, lines: s.note.split(/(?<=\.)\s+/), tag: s.now ? 'Open now' : s.done ? 'Complete' : 'Upcoming',
       pillStyle: s.now ? 'background:#FFC83D;color:#0A0806;border-color:#FFC83D' : s.done ? 'color:rgba(255,255,255,0.5);border-color:rgba(255,255,255,0.18);background:transparent' : 'opacity:0.85',
       box: 'padding:20px 24px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;' + (s.now ? 'border-color:rgba(255,200,61,0.6);box-shadow:0 0 40px -10px rgba(255,200,61,0.45)' : '') }));
-    return { clubs, sessions };
+    return { clubs, sessions, soon, soonCount: SOON.length, openSoon, closeSoon, showSoon: !!st.soon };
   }
   renderVals() {
     const o = this._rv() || {};
