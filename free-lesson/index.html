@@ -321,11 +321,11 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
   <div class="wrap rv" style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
     <div class="glow" data-focus style="flex:999 1 560px;min-width:0;padding:40px">
       <form style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;align-items:end">
-        <label class="lab">Parent name<input class="fld" type="text" autocomplete="name" placeholder="Your name"></label>
-        <label class="lab">Phone<input class="fld" type="tel" autocomplete="tel" inputmode="tel" placeholder="(407) 555-0123"></label>
-        <label class="lab">Email<input class="fld" type="email" autocomplete="email" inputmode="email" placeholder="you@email.com"></label>
-        <label class="lab">Child’s grade<select class="fld fsel"><option value="">Select grade</option><option>K</option><option>1st</option><option>2nd</option><option>3rd</option><option>4th</option><option>5th</option><option>6th</option><option>7th</option><option>8th</option><option>9th</option><option>10th</option><option>11th</option><option>12th</option></select></label>
-        <label class="lab" style="grid-column:1 / -1">Child’s school<input class="fld" type="text" autocomplete="off" placeholder="e.g. Audubon Park K-8"></label>
+        <label class="lab">Parent name<input class="fld" name="parent" type="text" autocomplete="name" placeholder="Your name"></label>
+        <label class="lab">Phone<input class="fld" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(407) 555-0123"></label>
+        <label class="lab">Email<input class="fld" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@email.com"></label>
+        <label class="lab">Child’s grade<select class="fld fsel" name="grade"><option value="">Select grade</option><option>K</option><option>1st</option><option>2nd</option><option>3rd</option><option>4th</option><option>5th</option><option>6th</option><option>7th</option><option>8th</option><option>9th</option><option>10th</option><option>11th</option><option>12th</option></select></label>
+        <label class="lab" style="grid-column:1 / -1">Child’s school<input class="fld" name="school" type="text" autocomplete="off" placeholder="e.g. Audubon Park K-8"></label>
         <div class="lab" style="grid-column:1 / -1">Preferred club location(s)
           <div ref="{{setMs}}" style="position:relative">
             <button type="button" class="fld msbtn" aria-haspopup="listbox" aria-expanded="{{msOpen}}" onClick="{{toggleMs}}"><span style="{{msLabelStyle}}">{{msLabel}}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFC83D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto;transition:transform .2s;{{msChev}}"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -337,8 +337,8 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
             </div></sc-if>
           </div>
         </div>
-        <label class="lab" style="grid-column:1 / -1">Anything we should know? (optional)<textarea class="fld" rows="3" placeholder="e.g. I’d like Backyard Chess in my neighborhood!" style="padding:14px 16px;min-height:110px;resize:vertical"></textarea></label>
-        <button class="btn" type="button" style="grid-column:1 / -1">Request my free lesson</button>
+        <label class="lab" style="grid-column:1 / -1">Anything we should know? (optional)<textarea class="fld" name="notes" rows="3" placeholder="e.g. I’d like Backyard Chess in my neighborhood!" style="padding:14px 16px;min-height:110px;resize:vertical"></textarea></label>
+        <sc-if value="{{flErr}}"><span style="grid-column:1 / -1;color:#FF8A8A;font-size:14px">{{flErr}}</span></sc-if><sc-if value="{{flSent}}"><div style="grid-column:1 / -1;padding:18px 20px;border-radius:16px;border:1px solid rgba(255,200,61,0.55);background:rgba(255,200,61,0.08);font-size:16px;line-height:1.6"><strong style="color:#FFC83D">Request received!</strong><br>We’ll call or text you shortly to set up your free club day.</div></sc-if><button class="btn" type="button" onClick="{{flSubmit}}" style="grid-column:1 / -1">{{flBtn}}</button>
       </form>
     </div>
     <div style="flex:1 1 300px;display:flex;flex-direction:column;gap:12px">
@@ -386,7 +386,16 @@ class Component extends DCLogic {
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.state && this.state.ms) this.setState({ ms: false }); }); };
     const ordered = OPTS.filter((n) => sel.includes(n));
     const msLabel = !ordered.length ? 'Choose one or more clubs' : ordered.length <= 2 ? ordered.join(', ') : ordered.slice(0, 2).join(', ') + ' +' + (ordered.length - 2) + ' more';
-    return { setMs, msShow: open, msOpen: open ? 'true' : 'false', toggleMs: () => this.setState({ ms: !open }), msLabel,
+    const st = this.state || {};
+    const flSubmit = (e) => { if (st.busy || st.sent) return; const f = e && e.target && e.target.closest('form'); if (!f) return;
+      const v = (n) => { const el = f.querySelector('[name=' + n + ']'); return el ? String(el.value || '').trim() : ''; };
+      const d = { parent: v('parent'), phone: v('phone'), email: v('email'), grade: v('grade'), school: v('school'), clubs: ordered, notes: v('notes'), page: location.href };
+      if (!d.parent || (!d.phone && !d.email)) { this.setState({ err: 'Please add your name and a phone number or email.' }); return; }
+      this.setState({ busy: true, err: '' });
+      fetch('/api/free-lesson', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) })
+        .then((r) => r.ok ? this.setState({ busy: false, sent: true }) : Promise.reject())
+        .catch(() => this.setState({ busy: false, err: 'Something went wrong. Please call or text (407) 223-4466.' })); };
+    return { flSubmit, flSent: !!st.sent, flErr: st.err || '', flBtn: st.sent ? 'Request sent ✓' : st.busy ? 'Sending…' : 'Request my free lesson', setMs, msShow: open, msOpen: open ? 'true' : 'false', toggleMs: () => this.setState({ ms: !open }), msLabel,
       msLabelStyle: 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;' + (ordered.length ? '' : 'color:rgba(255,255,255,0.45)'),
       msChev: open ? 'transform:rotate(180deg)' : '', msOpenList: OPEN.map(row), msSoonList: SOON.map(row), msOtherList: OTHER.map(row) };
   }
