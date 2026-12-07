@@ -11,6 +11,7 @@
   function today() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function nice(d) { if (!d) return ''; var x = new Date(d + 'T12:00:00'); return x.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); }
+  function fphone(p) { var d = String(p || '').replace(/\D/g, ''); if (d.length === 11 && d[0] === '1') d = d.slice(1); return d.length === 10 ? '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6) : p; }
   function pname(p) { return p ? p.first + (p.last ? ' ' + p.last : '') : '?'; }
   function fmt(n) { n = Number(n); return n % 1 ? String(n).replace('.5', '½').replace(/^0½/, '½') : String(n); }
   var toastT;
@@ -82,12 +83,11 @@
       (reg.length && S.me.owner ? '<a class="btn2 sm" href="mailto:?bcc=' + encodeURIComponent(reg.map(function (r) { return r.email; }).filter(function (e, i, a) { return e && a.indexOf(e) === i; }).join(',')) + '">Email parents</a>' : '') + '</div>' +
       (reg.length ? '<p class="muted small" style="margin:6px 0 10px">' + (S.me.owner ? 'Paid registrations land here automatically.' : 'Parent phone numbers are for emergencies only.') + '</p>' + reg.map(function (r) {
         var other = r.player_id && S.me.role === 'admin' ? { Fischer: 'Magnus', Magnus: 'Fischer' }[S.club] : '';
-        return '<div style="padding:10px 0;border-top:1px solid rgba(255,255,255,0.08)"><div class="row" style="gap:10px;align-items:center"><strong>' + esc(r.student) + '</strong>' + (r.grade ? '<span class="muted small">' + esc(r.grade) + '</span>' : '') + (other ? '<button class="btn2 sm" style="min-height:28px;padding:2px 10px" data-act="movekid" data-v="' + r.player_id + '" data-c="' + other + '">Move to ' + other + '</button>' : '') + '</div>' +
-          '<div class="muted small" style="margin-top:4px">' + esc(r.parent || 'Parent') +
-          (r.phone ? ' · <a href="tel:' + esc(r.phone.replace(/[^0-9+]/g, '')) + '">' + esc(r.phone) + '</a>' : '') +
-          (r.email ? ' · <a href="mailto:' + esc(r.email) + '">' + esc(r.email) + '</a>' : '') + '</div>' +
-          (r.missing && r.missing !== 'none' ? '<div class="muted small" style="margin-top:2px">Missing: ' + esc(r.missing) + '</div>' : '') +
-          (r.lichess ? '<div class="muted small" style="margin-top:2px">Lichess: ' + esc(r.lichess) + '</div>' : '') + '</div>';
+        return '<div style="padding:10px 0;border-top:1px solid rgba(255,255,255,0.08)"><div class="rrow"><div class="rkid"><strong>' + esc(r.student) + '</strong>' + (r.grade ? '<span class="rgrade">' + esc(r.grade) + '</span>' : '') + (other ? '<button class="btn2 sm rmove" data-act="movekid" data-v="' + r.player_id + '" data-c="' + other + '">Move to ' + other + '</button>' : '') + '</div>' +
+          '<div class="rpar"><span class="rpn">' + esc(r.parent || 'Parent') + '</span>' +
+          (r.phone ? '<a href="tel:' + esc(r.phone.replace(/[^0-9+]/g, '')) + '">' + esc(fphone(r.phone)) + '</a>' : '') +
+          (r.email ? '<a href="mailto:' + esc(r.email) + '">' + esc(r.email) + '</a>' : '') + '</div></div>' +
+          (S.me.owner && r.missing && r.missing !== 'none' ? '<div class="muted small" style="margin-top:4px">Missing: ' + esc(r.missing) + '</div>' : '') + '</div>';
       }).join('') : '<p class="muted" style="margin-top:8px">No paid registrations for ' + esc(cname(S.club)) + ' yet.</p>') + '</div>';
     h += '<div class="card"><div class="row sb"><h3>Attendance <span class="muted small">' + here + ' of ' + kids.length + ' here</span></h3><button class="btn2 sm" data-act="allhere">Everyone’s here</button></div>' +
       '<p class="muted small" style="margin:6px 0 12px">Tap once for here, twice for absent, three times to clear.</p><div class="kids">' +
@@ -117,11 +117,11 @@
     var byId = {}; d.players.forEach(function (p) { byId[p.id] = p; });
     var lastGames = last ? d.games.filter(function (g) { return g.round === last.n; }) : [];
     var pending = last && lastGames.some(function (g) { return g.black != null && !g.result; });
-    h += '<span class="pill ' + (pending ? 'on' : 'ok') + '">' + (last ? 'Round ' + last.n + (pending ? ' live' : ' done') : 'Not started') + '</span></div>';
+    h += '<span class="pill ' + (pending ? 'on' : 'ok') + '">' + (last ? 'Round ' + last.n + (s.rounds_planned ? ' of ' + s.rounds_planned : '') + (pending ? ' live' : ' done') : (s.rounds_planned ? s.rounds_planned + ' rounds' : 'Not started')) + '</span></div>';
     var view = S.open['view' + s.id] || 'rounds';
     h += '<div class="segs"><button class="' + (view === 'rounds' ? 'on' : '') + '" data-act="secview" data-s="' + s.id + '" data-v="rounds">Rounds</button><button class="' + (view === 'standings' ? 'on' : '') + '" data-act="secview" data-s="' + s.id + '" data-v="standings">Standings</button></div>';
     if (view === 'standings') {
-      h += '<div class="scroll" style="margin-top:12px">' + standingsTable(d) + '</div>';
+      h += '<div class="scroll" style="margin-top:12px">' + standingsTable(d) + '</div><p class="muted small" style="margin-top:10px">Ranked by points. Ties go to Buc1 (opponents’ scores minus the lowest), then BucT (all opponents’ scores), then most wins.</p>';
       if (S.me.role === 'admin') h += '<div class="row" style="margin-top:12px"><button class="btn2 sm" data-act="uscf" data-s="' + s.id + '">Refresh USCF ratings</button></div>';
       return h + '</div>';
     }
@@ -142,7 +142,7 @@
         h += '<p class="muted small" style="margin:10px 0">' + present.length + ' of ' + members.length + ' players marked here. Absent kids sit out: ' + (s.absent_rule === 'zero' ? '0 points' : s.absent_rule === 'half_all' ? '½ point' : '½ point the first time, then 0') + '.</p>';
       }
       if (s.rounds_planned && n > s.rounds_planned) h += '<p class="muted small">All ' + s.rounds_planned + ' planned rounds are done.</p>';
-      h += '<button class="btn" data-act="pair" data-s="' + s.id + '"' + (present.length < 2 ? ' disabled' : '') + '>Generate round ' + n + ' · ' + present.length + ' players</button>';
+      if (!(s.rounds_planned && n > s.rounds_planned)) h += '<button class="btn" data-act="pair" data-s="' + s.id + '"' + (present.length < 2 ? ' disabled' : '') + '>Generate round ' + n + ' · ' + present.length + ' players</button>';
     }
     if (last) {
       var abs = d.absences.filter(function (a) { return a.round === last.n; });
@@ -251,7 +251,7 @@
     return '<span class="eb">Keep everyone safe</span><h1>Incident <span class="g">report</span></h1>' +
       '<div class="card"><form data-form="incident" class="grid2"><label>Date<input type="date" name="day" value="' + today() + '" required></label>' +
       '<label>Club<select name="club">' + S.d.clubs.concat(['Camp', 'Event']).map(function (c) { return '<option value="' + esc(c) + '"' + (c === S.club ? ' selected' : '') + '>' + esc(cname(c)) + '</option>'; }).join('') + '</select></label>' +
-      '<label>Type<select name="kind"><option>Injury</option><option>Behavior</option><option>Property damage</option><option>Other</option></select></label>' +
+      '<label>Type<select name="kind"><option selected>Behavior</option><option>Injury</option><option>Property damage</option><option>Other</option></select></label>' +
       '<label style="grid-column:1/-1">Kids involved<input name="players" placeholder="First names"></label>' +
       '<label style="grid-column:1/-1">What happened<textarea name="description" required></textarea></label>' +
       '<label style="grid-column:1/-1">What you did about it<textarea name="action" style="min-height:80px"></textarea></label>' +

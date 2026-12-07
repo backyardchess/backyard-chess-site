@@ -90,14 +90,22 @@ function pair(players, games, absences, present, opts = {}) {
   // seed order: score, then rating, then name
   const order = ids.slice().sort((a, b) => S[b].score - S[a].score || S[b].rating - S[a].rating || String(S[a].name).localeCompare(String(S[b].name)));
   const met = (a, b) => S[a].opps.includes(b);
-  let bye = null;
-  let pool = order;
+  // Odd field: the pairing bye goes to the lowest-ranked player who has not had one,
+  // as long as everyone else can still be paired without a rematch. Nobody gets a second pairing bye
+  // unless every player has already had one.
   if (order.length % 2 === 1) {
-    // lowest-ranked player who hasn't had a pairing bye; fall back to the lowest overall
     const cand = order.slice().reverse();
-    bye = cand.find((id) => S[id].byes === 0) || cand[0];
-    pool = order.filter((id) => id !== bye);
+    const fresh = cand.filter((id) => S[id].byes === 0);
+    for (const b of fresh) { const r = pairPool(S, order.filter((id) => id !== b), opts, false); if (r) return { pairs: r, bye: b }; }
+    const b = fresh[0] || cand[0];
+    return { pairs: pairPool(S, order.filter((id) => id !== b), opts, true), bye: b };
   }
+  return { pairs: pairPool(S, order, opts, false) || pairPool(S, order, opts, true), bye: null };
+}
+
+// Pair an even list (already in rank order). strict = no rematches; returns null if impossible.
+function pairPool(S, pool, opts, allowRematch) {
+  const met = (a, b) => S[a].opps.includes(b);
   const n = pool.length;
   const idx = {}; pool.forEach((id, i) => { idx[id] = i; });
   // score groups for "top half vs bottom half" targets
@@ -142,8 +150,8 @@ function pair(players, games, absences, present, opts = {}) {
     }
     used[i] = false;
   }
-  dfs(result, 0, false);
-  if (!best) { steps = 0; dfs(result, 0, true); } // tiny sections: a rematch is unavoidable
+  dfs(result, 0, allowRematch);
+  if (!best) return null;
   const pairs = (best || []).map(([a, b]) => {
     const pa = colourPref(S[a]), pb = colourPref(S[b]);
     let whiteA;
@@ -159,7 +167,7 @@ function pair(players, games, absences, present, opts = {}) {
   pairs.sort((x, y) => Math.max(S[y.white].score, S[y.black].score) - Math.max(S[x.white].score, S[x.black].score)
     || (S[y.white].score + S[y.black].score) - (S[x.white].score + S[x.black].score)
     || Math.min(idx[x.white], idx[x.black]) - Math.min(idx[y.white], idx[y.black]));
-  return { pairs, bye };
+  return pairs;
 }
 
 // points for a player missing a round under the section's rule

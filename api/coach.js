@@ -75,6 +75,7 @@ async function pairRound(coach, b) {
     if (lastGames.some((g) => g.black != null && g.result == null)) throw bad('Finish entering results for round ' + last.n + ' first.');
   }
   const n = last ? last.n + 1 : 1;
+  if (d.section.rounds_planned && n > d.section.rounds_planned) throw bad('All ' + d.section.rounds_planned + ' rounds of ' + d.section.name + ' are done.');
   const active = d.players.filter((p) => !p.withdrawn).map((p) => p.id);
   const here = present.filter((id) => active.includes(id));
   if (here.length < 2) throw bad('Mark at least 2 players present.');
