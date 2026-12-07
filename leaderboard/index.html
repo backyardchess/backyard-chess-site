@@ -672,7 +672,7 @@ class Component extends DCLogic {
       ['⏱️', 'Time on Lichess', (x) => x.pt || 0, [50, 100, 250, 500, 1000], 'hours played'],
       ['♟️', 'Games played', (x) => Object.entries(x.p).filter(([k]) => !['puzzle', 'storm', 'racer', 'streak'].includes(k)).reduce((s2, [, v]) => s2 + v[1], 0), [100, 500, 2000, 5000, 10000], 'rated games'],
     ];
-    const TTL = D.titles || {}; const TST = 'display:inline;white-space:nowrap;margin-right:0.25em;font-weight:800;letter-spacing:0.04em;background:linear-gradient(90deg,#FFE9A8,#FFFFFF,#7FE7FF,#C79BFF,#FF8FDA,#FFD36B,#FFE9A8);background-size:300% 100%;animation:owText 8s linear infinite;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 6px rgba(199,155,255,0.45))';
+    const TTL = D.titles || {}; const TST = 'display:inline;white-space:nowrap;margin-right:0.25em;font-weight:800;letter-spacing:0.04em;background:linear-gradient(90deg,#B46BFF,#FF6EC7);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 6px rgba(255,110,199,0.55))';
     const OWN_ID = 'xxnarcissus'; const isOwner = (u) => String(u || '').toLowerCase() === OWN_ID;
     const OWN_THEMES = [
       { n: 'Prism Gold', c: ['#FFE9A8', '#FFB800', '#FFFFFF', '#7FE7FF', '#C79BFF', '#FF8FDA', '#FFD36B'], g: ['255,215,120', '127,231,255', '199,155,255'], base: '#141018' },
@@ -880,6 +880,7 @@ class Component extends DCLogic {
       const own = isOwner(x.u);
       const RARE = [
         [own, '⚜️', 'Owner', 'Founder and owner of Backyard Chess Club'],
+        [!!TTL[String(x.u || '').toLowerCase()], '🎖️', 'Master', ({ GM: 'Grandmaster', IM: 'International Master', FM: 'FIDE Master', NM: 'National Master', CM: 'Candidate Master', WGM: 'Woman Grandmaster', WIM: 'Woman International Master', WFM: 'Woman FIDE Master' })[TTL[String(x.u || '').toLowerCase()]] || 'Titled player'],
         [x.coach, '🎓', 'Coach', 'Coach at Backyard Chess Club'],
         [x.tp >= 100, '💯', 'Iron Crow', 'Play 100 BYC tournaments'],
         [firm('bullet', 1500) && firm('blitz', 1500) && firm('rapid', 1500), '🎯', 'Triple Threat', 'Reach 1500 in bullet, blitz and rapid'],
