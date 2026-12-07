@@ -202,7 +202,9 @@ A.bootstrap = async (b, req, res, me) => {
   // Coaches only get the parent's name and phone (for emergencies). Full contact info is for Coach Kiani only.
   const full = String(me.email || '').toLowerCase() === OWNER;
   const rosterOut = full ? roster : roster.map((r) => ({ session: r.session, club: r.club, day_name: r.day_name, student: r.student, grade: r.grade, parent: r.parent, phone: r.phone, player_id: r.player_id }));
-  return { me: pub(me), clubs: CLUBS, sections, players, roster: rosterOut, subs, lessons, hours, timesheets };
+  // who coaches where (names only) so every coach can see the staff at a glance
+  const staff = (await q("select name, clubs, club_roles from coaches where active and clubs <> '' order by name")).map((c) => ({ name: c.name, clubs: c.clubs.split('|').filter(Boolean), roles: (() => { try { return JSON.parse(c.club_roles || '{}'); } catch (e) { return {}; } })() }));
+  return { me: pub(me), clubs: CLUBS, sections, players, roster: rosterOut, subs, lessons, hours, timesheets, staff };
 };
 
 A['attendance.get'] = async (b) => {

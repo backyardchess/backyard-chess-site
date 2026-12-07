@@ -88,6 +88,17 @@
   function dinnerOf(d) { var t = Date.parse(d + 'T12:00:00Z'), w = Math.floor((t - Date.parse('2026-12-07T00:00:00Z')) / (7 * 86400000)); return ((w % 2) + 2) % 2 === 0 ? 'pizza' : 'cfa'; }
   function dinnerChip(d) { var p = dinnerOf(d) === 'pizza', nx = dinnerOf(new Date(Date.parse(d + 'T12:00:00Z') + 7 * 86400000).toISOString().slice(0, 10)) === 'pizza';
     return '<div class="dinner ' + (p ? 'pz' : 'cf') + '"><span class="de">' + (p ? '🍕' : '🐔') + '</span><span><b>' + (p ? 'Pizza night' : 'Chick-fil-A night') + '</b><small>Next week: ' + (nx ? '🍕 Pizza' : '🐔 Chick-fil-A') + '</small></span></div>'; }
+  function staffOf(c) { var st = S.d.staff || [];
+    return { head: st.filter(function (x) { return x.clubs.indexOf(c) >= 0 && x.roles[c] === 'head'; }).map(function (x) { return x.name; }),
+      asst: st.filter(function (x) { return x.clubs.indexOf(c) >= 0 && x.roles[c] !== 'head'; }).map(function (x) { return x.name; }) }; }
+  function staffLine(c) { var f = staffOf(c);
+    return '<div class="srow"><span class="srole hd">Head</span><span class="sname">' + (f.head.length ? esc(f.head.join(', ')) : '<i>Not set</i>') + '</span></div>' +
+      '<div class="srow"><span class="srole">Assistant</span><span class="sname">' + (f.asst.length ? esc(f.asst.join(', ')) : '<i>None yet</i>') + '</span></div>'; }
+  function staffCard() {
+    var open = !!S.open.staffAll;
+    return '<div class="card staff"><div class="row sb"><h3 class="clubhead"><span class="dot gem-' + gemOf(S.club) + '"></span>' + esc(cname(S.club)) + ' coaches</h3>' +
+      '<button class="btn2 sm" data-act="staffall">' + (open ? 'Hide all clubs' : 'All clubs') + '</button></div>' + staffLine(S.club) +
+      (open ? '<div class="sgrid">' + CLUB_ORDER.map(function (c) { return '<div class="scell"><div class="sct"><span class="dot gem-' + gemOf(c) + '"></span><b>' + esc(cname(c)) + '</b><small>' + esc(GEMS[c][2]) + '</small></div>' + staffLine(c) + '</div>'; }).join('') + '</div>' : '') + '</div>'; }
   function clubPlayers() { return S.d.players.filter(function (p) { return p.club === S.club; }); }
   function clubSections() { return S.d.sections.filter(function (s) { return s.club === S.club && s.kind === 'ladder'; }); }
   function events() { return S.d.sections.filter(function (s) { return s.kind === 'oneday'; }); }
@@ -107,6 +118,7 @@
       '<label style="width:170px">Date<input type="date" data-act-change="day" value="' + S.day + '"></label></div>' +
       '<div class="gems">' + order.map(function (c) { var g = GEMS[c] || [c, 'ruby', '', c]; var n = (S.d.roster || []).filter(function (r) { return r.club === c; }).length;
         return '<button class="gem gem-' + g[1] + (c === S.club ? ' on' : '') + '" data-act="club" data-v="' + esc(c) + '"><span class="gi">' + n + '</span><span class="gt"><b>' + esc(g[0]) + '</b><small>' + esc(g[3] + (g[2] ? ' · ' + g[2] : '')) + '</small></span>' + '</button>'; }).join('') + '</div>';
+    h += staffCard();
     var reg = (S.d.roster || []).filter(function (r) { return r.club === S.club; });
     var sessName = reg.length ? reg[0].session : 'Winter 2026';
     h += '<div class="card"><div class="row sb"><h3 class="clubhead"><span class="dot gem-' + gemOf(S.club) + '"></span>' + esc(cname(S.club)) + ' · ' + esc(sessName) + ' roster <span class="muted small">' + reg.length + ' registered</span></h3>' +
@@ -325,7 +337,7 @@
         '<div style="grid-column:1/-1"><span class="jlab">Clubs and role</span>' + clubPicker(ed.clubs, ed.club_roles) + '</div>' +
         (ed.id ? '<label class="check"><input type="checkbox" name="active"' + (ed.active !== false ? ' checked' : '') + '> Active (uncheck to remove access)</label>' : '') +
         '<div class="row"><button class="btn" type="submit">' + (ed.id ? 'Save' : 'Add coach') + '</button>' + (ed.id ? '<button type="button" class="btn2" data-act="newcoach">Cancel</button>' : '') + '</div></form><p class="muted small" style="margin:10px 0 0">They sign in with that email. No passwords.</p></div>' +
-        '<div class="card"><div class="scroll"><table><tbody>' + cs.map(function (c) { return '<tr><td><b>' + esc(c.name) + '</b>' + (c.role === 'admin' ? ' <span class="pill on">Admin</span>' : '') + (c.active ? '' : ' <span class="pill">Inactive</span>') + '<div class="muted small">' + esc(c.email) + (c.phone ? ' · ' + esc(fphone(c.phone)) : '') + '</div>' + (c.venmo || c.shirt ? '<div class="muted small">' + (c.venmo ? 'Venmo @' + esc(c.venmo) : '') + (c.shirt ? ' · Shirt ' + esc(c.shirt) + ' · Hoodie ' + esc(c.hoodie) : '') + '</div>' : '') + '</td><td class="small">' + esc(c.clubs.map(function (k) { return cname(k) + ((c.club_roles || {})[k] === 'head' ? ' (Head)' : ' (Asst)'); }).join(', ')) + '</td><td class="num"><button class="btn2 sm" data-act="editcoach" data-v="' + c.id + '">Edit</button></td></tr>'; }).join('') + '</tbody></table></div></div>';
+        '<div class="card"><div class="scroll"><table><tbody>' + cs.map(function (c) { return '<tr><td><b>' + esc(c.name) + '</b>' + (c.role === 'admin' ? ' <span class="pill on" style="margin-left:10px">Admin</span>' : '') + (c.active ? '' : ' <span class="pill">Inactive</span>') + '<div class="muted small">' + esc(c.email) + (c.phone ? ' · ' + esc(fphone(c.phone)) : '') + '</div>' + (c.venmo || c.shirt ? '<div class="muted small">' + (c.venmo ? 'Venmo @' + esc(c.venmo) : '') + (c.shirt ? ' · Shirt ' + esc(c.shirt) + ' · Hoodie ' + esc(c.hoodie) : '') + '</div>' : '') + '</td><td class="small">' + esc(c.clubs.map(function (k) { return cname(k) + ((c.club_roles || {})[k] === 'head' ? ' (Head)' : ' (Asst)'); }).join(', ')) + '</td><td class="num"><button class="btn2 sm" data-act="editcoach" data-v="' + c.id + '">Edit</button></td></tr>'; }).join('') + '</tbody></table></div></div>';
     } else if (S.adm === 'sections') {
       var ss = A.sections || [], es = A.editSec;
       if (es) {
@@ -471,6 +483,7 @@
     if (a === 'movekid') { api('player.move', { id: +v, club: el.getAttribute('data-c') }).then(function (d) { S.d = d; render(); loadClub(); }).catch(fail); return; }
     if (a === 'att') { var cur = S.att[v]; var nx = cur === true ? false : cur === false ? null : true; if (nx === null) delete S.att[v]; else S.att[v] = nx; attQ[v] = nx; render(); clearTimeout(attT); attT = setTimeout(saveAtt, 500); return; }
     if (a === 'allhere') { clubPlayers().forEach(function (p) { S.att[p.id] = true; attQ[p.id] = true; }); render(); saveAtt(); return; }
+    if (a === 'staffall') { S.open.staffAll = !S.open.staffAll; render(); return; }
     if (a === 'secview') { S.open['view' + el.dataset.s] = v; render(); return; }
     if (a === 'uscf') { el.disabled = true; el.textContent = 'Checking US Chess…'; api('uscf.refresh', { section_id: +el.dataset.s }).then(function (d2) { toast('Found ' + d2.found + ' of ' + d2.checked + ' on US Chess'); refreshSec(d2); }).catch(function (er) { fail(er); render(); }); return; }
     if (a === 'join') { api('section.join', { section_id: +el.dataset.s, player_id: +el.dataset.p }).then(refreshSec).catch(fail); return; }
