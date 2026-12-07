@@ -18,10 +18,11 @@ async function mail(to, subject, html) {
 }
 
 async function profile(f) {
-  const kids = await q('select student, grade, club, lichess from family_kids where family_id = $1 order by id', [f.id]);
+  const kids = await q('select student, grade, club, lichess, tee, hoodie from family_kids where family_id = $1 order by id', [f.id]);
   const waivers = await q("select student, club, version, signature, to_char(signed_at at time zone 'America/New_York', 'Mon FMDD, YYYY') as signed from family_waivers where family_id = $1 order by signed_at desc", [f.id]);
   const orders = await q("select kind, amount_cents, summary, to_char(paid_at at time zone 'America/New_York', 'Mon FMDD, YYYY') as paid from family_orders where family_id = $1 order by paid_at desc limit 50", [f.id]);
   let sizes = {}; try { sizes = JSON.parse(f.sizes || '{}') || {}; } catch (e) {}
+  const k0 = kids.find((k) => k.tee || k.hoodie); if (k0) { if (!sizes.tee && k0.tee) sizes.tee = k0.tee; if (!sizes.hoodie && k0.hoodie) sizes.hoodie = k0.hoodie; }
   return { family: { email: f.email, name: f.name, phone: f.phone }, kids, sizes, waiverVersion: WAIVER_VERSION,
     waivers: waivers.filter((w) => w.version === WAIVER_VERSION), orders };
 }
@@ -65,9 +66,24 @@ A.logout = async (b, req, res) => {
 
 A.me = async (b, req) => { const f = await sessionFamily(req); if (!f) throw bad('Not signed in', 401); return profile(f); };
 
+const GRADES = ['K', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th', '11th', '12th'];
+const SIZES = ['Youth Small', 'Youth Medium', 'Youth Large', 'Youth XLarge', 'Adult Small', 'Adult Medium', 'Adult Large', 'Adult XLarge'];
+const CLUBS = ['Winter Park · Monday', 'Audubon Park · Tuesday', 'Baldwin Park · Thursday', 'Windermere · Thursday', 'Dr. Phillips · Sunday'];
 A.save = async (b, req) => {
   const f = await sessionFamily(req); if (!f) throw bad('Not signed in', 401);
   await q("update families set name = coalesce(nullif($2, ''), name), phone = coalesce(nullif($3, ''), phone) where id = $1", [f.id, clean(b.name, 80), clean(b.phone, 30)]);
+  if (Array.isArray(b.kids)) {
+    const kids = b.kids.slice(0, 8).map((k) => ({ student: clean(k.student, 80).replace(/\s+/g, ' '), grade: GRADES.includes(k.grade) ? k.grade : '', club: CLUBS.includes(k.club) ? k.club : '',
+      tee: SIZES.includes(k.tee) ? k.tee : '', hoodie: SIZES.includes(k.hoodie) ? k.hoodie : '' })).filter((k) => k.student.length >= 3);
+    const old = await q('select id, lower(student) as s, lichess from family_kids where family_id = $1', [f.id]);
+    const keep = [];
+    for (const k of kids) {
+      const ex = old.find((o) => o.s === k.student.toLowerCase());
+      if (ex) { keep.push(ex.id); await q('update family_kids set student = $2, grade = $3, club = $4, tee = $5, hoodie = $6, updated = now() where id = $1', [ex.id, k.student, k.grade, k.club, k.tee, k.hoodie]); }
+      else { const [n] = await q('insert into family_kids (family_id, student, grade, club, tee, hoodie) values ($1, $2, $3, $4, $5, $6) returning id', [f.id, k.student, k.grade, k.club, k.tee, k.hoodie]); keep.push(n.id); }
+    }
+    for (const o of old) if (!keep.includes(o.id)) await q('delete from family_kids where id = $1', [o.id]);
+  }
   const [f2] = await q('select * from families where id = $1', [f.id]);
   return profile(f2);
 };

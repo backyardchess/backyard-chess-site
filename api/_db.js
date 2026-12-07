@@ -79,6 +79,8 @@ create table if not exists family_codes (email text primary key, code_hash text 
 create table if not exists family_sessions (token_hash text primary key, family_id int not null, expires timestamptz not null, created timestamptz not null default now());
 create table if not exists family_orders (session_id text primary key, family_id int, email text not null default '', kind text not null default '', amount_cents int not null default 0, summary text not null default '', paid_at timestamptz not null default now());
 create index if not exists family_kids_f on family_kids (family_id);
+alter table family_kids add column if not exists tee text not null default '';
+alter table family_kids add column if not exists hoodie text not null default '';
 create index if not exists family_waivers_f on family_waivers (family_id);
 `;
 let ready = null;

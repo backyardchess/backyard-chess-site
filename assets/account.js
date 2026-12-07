@@ -32,6 +32,14 @@
     '.bacct-x{align-self:flex-end;margin:-10px -10px 0 0;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,200,61,0.45);background:transparent;color:#FFC83D;font-size:18px;cursor:pointer}' +
     '.bacct-row{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);font-size:14px}' +
     '.bacct-row strong{font-size:15px}' +
+    '.bacct-kid{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:16px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.03)}' +
+    '.bacct-kid .hd{display:flex;justify-content:space-between;align-items:center;font:800 12px Urbanist,sans-serif;letter-spacing:0.18em;color:#FFC83D}' +
+    '.bacct-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}' +
+    '.bacct-sel{min-height:48px;padding:0 10px;text-overflow:ellipsis;border-radius:12px;border:1px solid rgba(255,255,255,0.18);background:#14111a;color:#fff;font:500 15px "Plus Jakarta Sans",sans-serif;width:100%;box-sizing:border-box}' +
+    '.bacct-f{min-height:48px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.18);background:rgba(255,255,255,0.04);color:#fff;font:500 15px "Plus Jakarta Sans",sans-serif;width:100%;box-sizing:border-box;outline:none}' +
+    '.bacct-lab{display:flex;flex-direction:column;gap:6px;font-size:13px;color:rgba(255,255,255,0.7)}' +
+    '.bacct-add{min-height:48px;border-radius:14px;border:1px dashed rgba(255,200,61,0.55);background:transparent;color:#FFC83D;font:700 15px "Plus Jakarta Sans",sans-serif;cursor:pointer}' +
+    '.bacct-box.wide{max-width:560px}' +
     '@media (max-width:620px){.bacct-chip{left:12px;bottom:12px;min-height:46px;padding:0 16px;font-size:14px}}';
   document.head.appendChild(css);
 
@@ -65,9 +73,47 @@
     var inp = b.querySelector('input'), go = b.querySelector('.bacct-go');
     setTimeout(function () { inp.focus(); }, 50);
     var verify = function () { var c = inp.value.replace(/\D/g, ''); if (c.length !== 6) return; go.disabled = true; go.textContent = 'Signing in…';
-      api({ action: 'verify', email: em, code: c }).then(function (d) { if (d.family) { close(); set(d); } else codeStep(em, d.error || 'That code did not work.'); }).catch(function () { codeStep(em, 'Something went wrong. Try again.'); }); };
+      api({ action: 'verify', email: em, code: c }).then(function (d) { if (d.family) { set(d); if (!(d.kids || []).length || !d.family.name) setupStep(d, true); else close(); } else codeStep(em, d.error || 'That code did not work.'); }).catch(function () { codeStep(em, 'Something went wrong. Try again.'); }); };
     go.onclick = verify; inp.oninput = function () { if (inp.value.replace(/\D/g, '').length === 6) verify(); }; inp.onkeydown = function (e) { if (e.key === 'Enter') verify(); };
     b.querySelector('.bacct-lnk').onclick = function () { emailStep(em); };
+  }
+
+  var GRADES = ['K', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th', '11th', '12th'];
+  var CLUBS = ['Winter Park · Monday', 'Audubon Park · Tuesday', 'Baldwin Park · Thursday', 'Windermere · Thursday', 'Dr. Phillips · Sunday'];
+  var SIZES = ['Youth Small', 'Youth Medium', 'Youth Large', 'Youth XLarge', 'Adult Small', 'Adult Medium', 'Adult Large', 'Adult XLarge'];
+  var short = function (o) { return String(o).replace('Youth ', 'Youth ').replace('Adult ', 'Adult ').replace(/XLarge$/, 'XL').replace(/Large$/, 'L').replace(/Medium$/, 'M').replace(/Small$/, 'S').replace(' · Monday', ' · Mon').replace(' · Tuesday', ' · Tue').replace(' · Thursday', ' · Thu').replace(' · Sunday', ' · Sun').replace('Winter Park', 'Winter Pk').replace('Audubon Park', 'Audubon').replace('Baldwin Park', 'Baldwin').replace('Dr. Phillips', 'Dr. Phillips'); };
+  var opts = function (list, cur, blank) { return '<option value="">' + blank + '</option>' + list.map(function (o) { return '<option value="' + esc(o) + '"' + (o === cur ? ' selected' : '') + '>' + esc(short(o)) + '</option>'; }).join(''); };
+  function setupStep(d, first, err) {
+    var fam = (d && d.family) || {};
+    var kids = ((d && d.kids) || []).map(function (k) { var nm = String(k.student || '').split(' '); return { first: nm.shift() || '', last: nm.join(' '), grade: k.grade || '', club: k.club || '', tee: k.tee || '', hoodie: k.hoodie || '' }; });
+    if (!kids.length) kids.push({ first: '', last: '', grade: '', club: '', tee: '', hoodie: '' });
+    var draw = function (msg) {
+      var b = modal('<h3>' + (first ? 'Set up your family' : 'Edit your family') + '</h3><p>' + (first ? 'Add each child once.<br>Registration and the shop fill in from here.' : 'Changes save to your account.') + '</p>' +
+        '<label class="bacct-lab">Parent name<input class="bacct-f" data-k="name" autocomplete="name" placeholder="Your full name" value="' + esc(fam.name || '') + '"></label>' +
+        '<label class="bacct-lab">Phone (optional)<input class="bacct-f" data-k="phone" type="tel" autocomplete="tel" placeholder="(407) 555-0123" value="' + esc(fam.phone || '') + '"></label>' +
+        kids.map(function (k, i) { return '<div class="bacct-kid" data-i="' + i + '"><div class="hd"><span>CHILD ' + (i + 1) + '</span>' + (kids.length > 1 ? '<button class="bacct-lnk" data-rm="' + i + '" style="padding:0;letter-spacing:0">Remove</button>' : '') + '</div>' +
+          '<div class="bacct-2"><input class="bacct-f" data-f="first" placeholder="First name" autocapitalize="words" value="' + esc(k.first) + '"><input class="bacct-f" data-f="last" placeholder="Last name" autocapitalize="words" value="' + esc(k.last) + '"></div>' +
+          '<div class="bacct-2"><select class="bacct-sel" data-f="grade">' + opts(GRADES, k.grade, 'Grade') + '</select><select class="bacct-sel" data-f="club">' + opts(CLUBS, k.club, 'Club day') + '</select></div>' +
+          '<span style="font-size:12px;color:rgba(255,255,255,0.55);margin-bottom:-4px">Shirt sizes</span><div class="bacct-2"><select class="bacct-sel" data-f="tee">' + opts(SIZES, k.tee, 'Tee') + '</select><select class="bacct-sel" data-f="hoodie">' + opts(SIZES, k.hoodie, 'Hoodie') + '</select></div></div>'; }).join('') +
+        '<button class="bacct-add">+ Add another child</button>' + (msg ? '<span class="bacct-err">' + esc(msg) + '</span>' : '') +
+        '<button class="bacct-go bacct-save">Save my family</button>' + (first ? '<button class="bacct-lnk bacct-skip">Skip for now</button>' : ''));
+      b.classList.add('wide');
+      var read = function () { b.querySelectorAll('.bacct-kid').forEach(function (el) { var k = kids[+el.getAttribute('data-i')]; el.querySelectorAll('[data-f]').forEach(function (x) { k[x.getAttribute('data-f')] = x.value.trim(); }); }); fam = { name: b.querySelector('[data-k=name]').value.trim(), phone: b.querySelector('[data-k=phone]').value.trim(), email: fam.email }; };
+      b.querySelector('.bacct-add').onclick = function () { read(); if (kids.length < 8) { var last = kids[kids.length - 1] || {}; kids.push({ first: '', last: last.last || '', grade: '', club: last.club || '', tee: '', hoodie: '' }); } draw(); setTimeout(function () { var f = ov && ov.querySelectorAll('[data-f=first]'); if (f && f.length) f[f.length - 1].focus(); }, 30); };
+      b.querySelectorAll('[data-rm]').forEach(function (x) { x.onclick = function () { read(); kids.splice(+x.getAttribute('data-rm'), 1); draw(); }; });
+      var sk = b.querySelector('.bacct-skip'); if (sk) sk.onclick = close;
+      var sv = b.querySelector('.bacct-save');
+      sv.onclick = function () { read();
+        var cap = function (v) { return v.replace(/\s+/g, ' ').replace(/(^|[\s\-'’])(\p{Ll})/gu, function (m, a, c) { return a + c.toUpperCase(); }); };
+        var list = kids.filter(function (k) { return k.first || k.last; }).map(function (k) { return { student: cap((k.first + ' ' + k.last).trim()), grade: k.grade, club: k.club, tee: k.tee, hoodie: k.hoodie }; });
+        if (!fam.name) return draw('Please add your name.');
+        if (!list.length) return draw('Please add at least one child.');
+        if (list.some(function (k) { return k.student.split(' ').length < 2; })) return draw('Please add a first and last name for each child.');
+        sv.disabled = true; sv.textContent = 'Saving…';
+        api({ action: 'save', name: cap(fam.name), phone: fam.phone, kids: list }).then(function (r) { if (r.family) { close(); set(r); } else draw(r.error || 'Something went wrong. Try again.'); }).catch(function () { draw('Something went wrong. Try again.'); });
+      };
+    };
+    draw(err);
   }
   function account() {
     var f = window.BYCFamily || {}; var fam = f.family || {};
@@ -80,7 +126,8 @@
       (w ? '<p>✓ Waiver on file for ' + w + (w === 1 ? ' child' : ' children') + '</p>' : '') +
       (sizes ? '<p>Saved sizes · ' + esc(sizes) + '</p>' : '') +
       '<span style="font:800 12px Urbanist;letter-spacing:0.2em;color:#FFC83D">ORDERS</span>' + (orders || '<p>No orders yet.</p>') +
-      '<button class="bacct-lnk">Sign out</button>');
+      '<button class="bacct-go bacct-edit">Edit family</button><button class="bacct-lnk">Sign out</button>');
+    b.querySelector('.bacct-edit').onclick = function () { setupStep(f, false); };
     b.querySelector('.bacct-lnk').onclick = function () { api({ action: 'logout' }).then(function () { close(); set(null); }); };
   }
 
