@@ -27,6 +27,25 @@ async function profile(f) {
     waivers: waivers.filter((w) => w.version === WAIVER_VERSION), orders };
 }
 
+// email info@ about every new paid checkout (sent once per Stripe session)
+async function notifyOrder(s, md, email, phone) {
+  const money = '$' + ((s.amount_total || 0) / 100).toFixed(2).replace('.00', '');
+  const kind = String(md.kind || 'order');
+  const who = md.parent || (s.customer_details && s.customer_details.name) || email;
+  const rows = Object.entries(md).filter(([k]) => /^(student_|camper_)/.test(k)).sort().map(([, v]) => {
+    const p = String(v).split(' | '); return '<li><b>' + esc(p[0]) + '</b> · ' + esc(p.slice(1).join(' · ')) + '</li>'; }).join('');
+  const label = kind.indexOf('session') >= 0 ? 'Winter registration' : kind.indexOf('camp') >= 0 ? 'Camp registration' : 'Shop order';
+  const pi = typeof s.payment_intent === 'string' ? s.payment_intent : '';
+  const html = '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.55;color:#111">'
+    + '<h2 style="margin:0 0 6px">' + esc(label) + ' · ' + esc(money) + '</h2>'
+    + '<p style="margin:0 0 12px"><b>' + esc(who) + '</b><br>' + esc(email) + (phone ? '<br>' + esc(phone) : '') + '</p>'
+    + (rows ? '<ul style="padding-left:18px;margin:0 0 12px">' + rows + '</ul>' : '')
+    + (md.order ? '<p style="margin:0 0 12px">' + esc(md.order) + '</p>' : '')
+    + '<p style="margin:0 0 12px;color:#555;font-size:13px">' + esc([md.pricing, md.waiver ? 'waiver ' + md.waiver : '', md.host_family ? 'host family' : '', md.notes ? 'notes: ' + md.notes : ''].filter(Boolean).join(' · ')) + '</p>'
+    + (pi ? '<p style="margin:0"><a href="https://dashboard.stripe.com/payments/' + esc(pi) + '">Open in Stripe</a></p>' : '') + '</div>';
+  await mail(process.env.ORDER_EMAIL || 'info@backyardchessclub.com', label + ': ' + who + ' · ' + money, html);
+}
+
 const A = {};
 A.status = async () => ({ enabled: true });
 
@@ -104,8 +123,9 @@ A.confirm = async (b, req) => {
   if (fid && phone) await q("update families set phone = $2 where id = $1 and phone = ''", [fid, phone]);
   if (fid && md.parent) await q("update families set name = $2 where id = $1 and name = ''", [fid, clean(md.parent, 80)]);
   const summary = Object.entries(md).filter(([k]) => /^(student_|camper_|order)/.test(k)).map(([, v]) => v).join(' ; ');
-  await q('insert into family_orders (session_id, family_id, email, kind, amount_cents, summary) values ($1, $2, $3, $4, $5, $6) on conflict (session_id) do nothing',
+  const ins = await q('insert into family_orders (session_id, family_id, email, kind, amount_cents, summary) values ($1, $2, $3, $4, $5, $6) on conflict (session_id) do nothing returning session_id',
     [sid, fid, email, clean(md.kind, 40), s.amount_total || 0, clean(summary, 2000)]);
+  if (ins[0]) { try { await notifyOrder(s, md, email, phone); } catch (e) { console.error('order email failed', e && e.message); } }
   return { ok: true };
 };
 
