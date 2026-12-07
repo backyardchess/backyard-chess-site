@@ -3,7 +3,7 @@
   var S = { me: null, d: null, tab: 'club', club: '', day: today(), att: {}, secs: {}, open: {}, adm: 'coaches', A: {} };
   var app = document.getElementById('app'), tabsEl = document.getElementById('tabs'), whoEl = document.getElementById('who');
 
-  var GEMS = { 'Winter Park': ['Tal', 'ruby', 'Mon', '1647 Barcelona Wy'], 'Audubon Park': ['Capablanca', 'sapphire', 'Tue', '1935 Lakeside Dr'], 'Fischer': ['Fischer', 'platinum', 'Thu', '4537 Anson Ln'], 'Magnus': ['Magnus', 'diamond', 'Thu', '4555 Anson Ln'], 'Windermere': ['Kasparov', 'emerald', 'Thu', '9135 Balmoral Mews Sq'], 'Dr. Phillips': ['Karpov', 'opal', 'Sun', '8588 Chilton Dr'] };
+  var GEMS = { 'Winter Park': ['Tal', 'ruby', 'Mon', '1647 Barcelona Wy'], 'Audubon Park': ['Capablanca', 'sapphire', 'Tue', '1935 Lakeside Dr'], 'Fischer': ['Fischer', 'platinum', 'Thu', '4537 Anson Ln'], 'Magnus': ['Magnus', 'diamond', 'Thu', '4555 Anson Ln'], 'Windermere': ['Kasparov', 'emerald', 'Thu', '9135 Balmoral Mews Sq'], 'Dr. Phillips': ['Karpov', 'opal', 'Sun', '8059 Chilton Dr'] };
   var GEMICON = { ruby: '♦', sapphire: '♦', platinum: '◆', diamond: '◇', emerald: '♦', opal: '◈' };
   function cname(c) { return GEMS[c] ? GEMS[c][0] : c; }
   function gemOf(c) { return GEMS[c] ? GEMS[c][1] : 'ruby'; }

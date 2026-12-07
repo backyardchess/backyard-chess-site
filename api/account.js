@@ -131,7 +131,7 @@ A.confirm = async (b, req) => {
   try { await require('./_roster').importSession(s); } catch (e) { console.error('roster import failed', e && e.message); }
   // club locations for the thank-you card (one per club registered for)
   const ADDR = { 'Winter Park': ['Tal', '1647 Barcelona Way, Winter Park, FL 32789'], 'Audubon Park': ['Capablanca', '1935 Lakeside Drive, Orlando, FL 32803'],
-    'Baldwin Park': ['Baldwin Park', '4537 Anson Lane, Orlando, FL 32814'], 'Windermere': ['Kasparov', '9135 Balmoral Mews Square, Windermere, FL 34786'], 'Dr. Phillips': ['Karpov', '8588 Chilton Drive, Orlando, FL 32836'] };
+    'Baldwin Park': ['Baldwin Park', '4537 Anson Lane, Orlando, FL 32814'], 'Windermere': ['Kasparov', '9135 Balmoral Mews Square, Windermere, FL 34786'], 'Dr. Phillips': ['Karpov', '8059 Chilton Drive, Orlando, FL 32836'] };
   const clubs = [];
   Object.entries(md).filter(([k]) => /^student_\d+$/.test(k)).forEach(([, v]) => {
     const cd = String(v).split(' | ')[2] || '', club = cd.split(' · ')[0].replace('Baldwin Park · Monday', 'Winter Park'), day = cd.split(' · ')[1] || '';
