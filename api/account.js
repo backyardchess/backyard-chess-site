@@ -54,6 +54,7 @@ A.login = async (b) => {
   if (!emailOk(email)) throw bad('Please enter a valid email.');
   const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
   await q("insert into family_codes (email, code_hash, expires, tries) values ($1, $2, now() + interval '15 minutes', 0) on conflict (email) do update set code_hash = $2, expires = now() + interval '15 minutes', tries = 0", [email, sha(email + ':' + code)]);
+  await require('./_stats').logEvent(req, { type: 'signin', path: '/account' });
   await mail(email, 'Your Backyard Chess sign-in code: ' + code,
     `<p>Your Backyard Chess sign-in code is</p><p style="font-size:32px;font-weight:800;letter-spacing:6px;margin:8px 0">${esc(code)}</p><p style="color:#666;font-size:13px">It expires in 15 minutes. If you didn't ask for it, you can ignore this email.</p>`);
   return { ok: true };
@@ -126,6 +127,7 @@ A.confirm = async (b, req) => {
   const ins = await q('insert into family_orders (session_id, family_id, email, kind, amount_cents, summary) values ($1, $2, $3, $4, $5, $6) on conflict (session_id) do nothing returning session_id',
     [sid, fid, email, clean(md.kind, 40), s.amount_total || 0, clean(summary, 2000)]);
   if (ins[0]) { try { await notifyOrder(s, md, email, phone); } catch (e) { console.error('order email failed', e && e.message); } }
+  if (ins[0]) await require('./_stats').logEvent(req, { type: 'purchase', path: '/thank-you', label: clean(md.kind, 40), amount_cents: s.amount_total || 0, vid: clean(b.vid, 40), sid: clean(b.sid, 40) });
   try { await require('./_roster').importSession(s); } catch (e) { console.error('roster import failed', e && e.message); }
   return { ok: true };
 };

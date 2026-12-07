@@ -13,6 +13,7 @@ module.exports = async (req, res) => {
   if (u && !/^(\/|tel:|mailto:|https:\/\/groupme\.com\/)/.test(u)) { res.statusCode = 204; return res.end(); }
   const d = { type: 'search', q: clean(b.q, 100), t: clean(b.t, 120), u, hit: !!b.hit && !!u };
   if (!d.q && !d.u) { res.statusCode = 204; return res.end(); }
+  await require('./_stats').logEvent(req, { type: 'search', path: d.u, label: d.q, vid: clean(b.vid, 40), sid: clean(b.sid, 40) });
   const hook = process.env.FREE_LESSON_HOOK;
   if (hook) {
     try {

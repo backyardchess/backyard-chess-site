@@ -30,16 +30,16 @@
   }
 
   // ---------- shell ----------
-  var TABS = [['club', '♟', 'Club day'], ['hours', '⏱', 'Hours'], ['subs', '⇄', 'Subs'], ['reports', '✎', 'Reports'], ['lessons', '❏', 'Lessons'], ['admin', '⚙', 'Admin']];
+  var TABS = [['club', '♟', 'Club day'], ['hours', '⏱', 'Hours'], ['subs', '⇄', 'Subs'], ['reports', '✎', 'Reports'], ['lessons', '❏', 'Lessons'], ['stats', '📈', 'Stats'], ['admin', '⚙', 'Admin']];
   function shell() {
     whoEl.innerHTML = '<span class="name">' + esc(S.me.name) + '</span><button data-act="logout">Sign out</button>';
     tabsEl.hidden = false;
-    tabsEl.innerHTML = TABS.filter(function (t) { return t[0] !== 'admin' || S.me.role === 'admin'; })
+    tabsEl.innerHTML = TABS.filter(function (t) { return (t[0] !== 'admin' && t[0] !== 'stats') || S.me.role === 'admin'; })
       .map(function (t) { return '<button data-act="tab" data-v="' + t[0] + '" class="' + (S.tab === t[0] ? 'on' : '') + '"><span>' + t[1] + '</span>' + t[2] + '</button>'; }).join('');
     render();
   }
   function render() {
-    var v = { club: clubView, hours: hoursView, subs: subsView, reports: reportsView, lessons: lessonsView, admin: adminView }[S.tab] || clubView;
+    var v = { club: clubView, hours: hoursView, subs: subsView, reports: reportsView, lessons: lessonsView, stats: statsView, admin: adminView }[S.tab] || clubView;
     app.innerHTML = v();
     [].forEach.call(tabsEl.children, function (b) { b.classList.toggle('on', b.dataset.v === S.tab); });
   }
@@ -279,6 +279,43 @@
     return h;
   }
   function monthStart() { return today().slice(0, 8) + '01'; }
+  function statsLoad() {
+    S.st = S.st || { days: 30 }; S.st.loading = true; render();
+    api('stats.get', { days: S.st.days }).then(function (r) { S.st.d = r; S.st.loading = false; if (S.tab === 'stats') render(); }).catch(fail);
+  }
+  function statsView() {
+    var st = S.st || { days: 30 }, d = st.d;
+    var h = '<div class="row sb"><div class="stack" style="gap:6px"><span class="eb">Website</span><h1>Site <span class="g">stats</span></h1></div></div>' +
+      '<div class="chips" style="margin:14px 0">' + [[1, 'Today'], [7, '7 days'], [30, '30 days'], [90, '90 days'], [365, 'Year']].map(function (o) { return '<button class="chip' + (st.days === o[0] ? ' on' : '') + '" data-act="stdays" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>';
+    if (!d) return h + '<div class="card"><p class="muted">Loading…</p></div>';
+    var t = d.totals, f = d.funnel, n = function (x) { return Number(x || 0).toLocaleString(); }, pct = function (a, b) { return b ? Math.round(a / b * 1000) / 10 + '%' : '–'; };
+    var money = function (c) { return '$' + Math.round((c || 0) / 100).toLocaleString(); };
+    var tile = function (v, l) { return '<div class="card" style="margin:0;padding:14px"><strong style="font-size:24px">' + v + '</strong><div class="muted small">' + l + '</div></div>'; };
+    var mins = Math.floor((t.avg_secs || 0) / 60), secs = Math.round((t.avg_secs || 0) % 60);
+    h += '<div class="grid2" style="gap:10px;margin-bottom:14px">' + tile(n(t.visits), 'Visits') + tile(n(t.visitors), 'Unique visitors') + tile(n(t.pageviews), 'Page views') + tile(n(t.new_visitors), 'New visitors') +
+      tile((t.pages_per_visit || 0).toFixed(1), 'Pages per visit') + tile(mins + 'm ' + secs + 's', 'Avg visit length') + tile(Math.round((t.bounce || 0) * 100) + '%', 'Left after 1 page') + tile(money(f.revenue_cents), 'Revenue from site') + '</div>';
+    var max = Math.max.apply(null, d.daily.map(function (x) { return x.visits; }).concat([1]));
+    if (d.daily.length > 1) h += '<div class="card"><h3>Visits per day</h3><div style="display:flex;align-items:flex-end;gap:2px;height:120px;margin-top:10px">' + d.daily.map(function (x) {
+      return '<div title="' + esc(x.d) + ': ' + x.visits + ' visits" style="flex:1;min-width:2px;background:linear-gradient(180deg,#FFD36B,#C8901A);border-radius:3px 3px 0 0;height:' + Math.max(2, Math.round(x.visits / max * 100)) + '%"></div>'; }).join('') +
+      '</div><div class="row sb muted small" style="margin-top:6px"><span>' + esc(d.daily[0].d) + '</span><span>' + esc(d.daily[d.daily.length - 1].d) + '</span></div></div>';
+    h += '<div class="card"><h3>Sign-up funnel</h3>' + [['Visits', f.visits], ['Saw a register page', f.register_visits], ['Started checkout', f.checkouts], ['Paid', f.purchases]].map(function (r, i, a) {
+      return '<div class="row sb" style="padding:7px 0;border-top:1px solid rgba(255,255,255,0.07)"><span>' + r[0] + '</span><span><b>' + n(r[1]) + '</b>' + (i ? ' <span class="muted small">' + pct(r[1], a[0][1]) + ' of visits</span>' : '') + '</span></div>'; }).join('') +
+      '<div class="row sb" style="padding:7px 0;border-top:1px solid rgba(255,255,255,0.07)"><span>Free lesson requests</span><b>' + n(f.leads) + '</b></div><div class="row sb" style="padding:7px 0;border-top:1px solid rgba(255,255,255,0.07)"><span>Parent sign-ins</span><b>' + n(f.signins) + '</b></div></div>';
+    var list = function (title, rows, key, val, fmt) {
+      if (!rows || !rows.length) return '';
+      var tot = rows.reduce(function (s2, r) { return s2 + (r[val] || 0); }, 0) || 1;
+      return '<div class="card"><h3>' + title + '</h3>' + rows.map(function (r) {
+        return '<div style="padding:6px 0"><div class="row sb"><span>' + esc(fmt ? fmt(r[key]) : r[key]) + '</span><b>' + n(r[val]) + '</b></div><div style="height:4px;border-radius:2px;background:rgba(255,255,255,0.06);margin-top:4px"><div style="height:100%;border-radius:2px;background:#FFC83D;width:' + Math.round(r[val] / tot * 100) + '%"></div></div></div>'; }).join('') + '</div>';
+    };
+    var DOW = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    var hr = function (x) { x = +x; return (x % 12 || 12) + (x < 12 ? ' AM' : ' PM'); };
+    h += list('Devices', d.devices, 'k', 'visits') + list('Where visitors come from', d.sources, 'k', 'visits') + list('Top pages', d.pages, 'k', 'pv') +
+      list('Busiest days', d.weekdays, 'd', 'visits', function (x) { return DOW[x]; }) + list('Busiest hours (ET)', (d.hours || []).slice().sort(function (a, b) { return b.visits - a.visits; }).slice(0, 8), 'h', 'visits', hr) +
+      list('Cities', d.cities, 'k', 'visits') + list('Phone & computer type', d.os, 'k', 'visits') + list('Browsers', d.browsers, 'k', 'visits') +
+      list('Button taps', d.clicks, 'k', 'n') + list('Sales by type', (d.sales || []).map(function (r) { return { k: r.k + ' · ' + money(r.cents), n: r.n }; }), 'k', 'n') + list('Site searches', d.searches, 'k', 'n');
+    h += '<p class="muted small" style="margin-top:10px">Tracking since ' + esc(String(d.since || 'today').slice(0, 10)) + '. Anonymous: no names or IP addresses are stored.</p>';
+    return h;
+  }
   function admLoad() {
     var A = S.A, k = S.adm;
     var p = k === 'coaches' ? api('coach.list').then(function (r) { A.coaches = r.coaches; })
@@ -331,7 +368,8 @@
   document.addEventListener('click', function (e) {
     var el = e.target.closest('[data-act]'); if (!el) return;
     var a = el.dataset.act, v = el.dataset.v;
-    if (a === 'tab') { S.tab = v; render(); window.scrollTo(0, 0); if (v === 'club') loadClub(); if (v === 'admin') admLoad(); return; }
+    if (a === 'stdays') { S.st = S.st || {}; S.st.days = +v; S.st.d = null; statsLoad(); return; }
+    if (a === 'tab') { S.tab = v; render(); window.scrollTo(0, 0); if (v === 'club') loadClub(); if (v === 'admin') admLoad(); if (v === 'stats') statsLoad(); return; }
     if (a === 'logout') { api('logout').finally(function () { S.me = null; loginView(); }); return; }
     if (a === 'relogin') { loginView(); return; }
     if (a === 'club') { S.club = v; S.att = {}; render(); loadClub(); return; }

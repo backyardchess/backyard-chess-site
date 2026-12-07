@@ -209,3 +209,42 @@ document.addEventListener('click', function (e) {
   var ric = window.requestIdleCallback || function (f) { return setTimeout(f, 1200); };
   if (document.readyState === 'complete') ric(warm); else window.addEventListener('load', function () { ric(warm); });
 })();
+
+/* Site stats: anonymous page views, visits and key clicks -> /api/track (stored in the site's own database). */
+(function () {
+  if (/^\/coach/.test(location.pathname)) return;
+  var rid = function () { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36); };
+  var vid = '', sid = '';
+  try { vid = localStorage.getItem('byc_vid') || ''; if (!vid) { vid = rid(); localStorage.setItem('byc_vid', vid); } } catch (e) { vid = rid(); }
+  try { var s = JSON.parse(localStorage.getItem('byc_sid') || 'null'); if (!s || Date.now() - s.t > 30 * 60 * 1000) s = { id: rid() }; s.t = Date.now(); localStorage.setItem('byc_sid', JSON.stringify(s)); sid = s.id; } catch (e) { sid = rid(); }
+  window.BYCStat = { vid: vid, sid: sid };
+  var touch = (navigator.maxTouchPoints || 0) > 1;
+  function send(o) {
+    o.vid = vid; o.sid = sid; o.touch = touch;
+    var body = JSON.stringify(o);
+    try { if (navigator.sendBeacon && navigator.sendBeacon('/api/track', new Blob([body], { type: 'text/plain' }))) return; } catch (e) {}
+    try { fetch('/api/track', { method: 'POST', body: body, keepalive: true, headers: { 'Content-Type': 'text/plain' } }); } catch (e) {}
+  }
+  var sp = new URLSearchParams(location.search), ref = '';
+  try { if (document.referrer) { var r = new URL(document.referrer); if (r.host !== location.host) ref = r.host.replace(/^www\./, ''); } } catch (e) {}
+  send({ type: 'pv', path: location.pathname.replace(/\/+$/, '') || '/', ref: ref, utm_source: sp.get('utm_source') || '', utm_medium: sp.get('utm_medium') || '', utm_campaign: sp.get('utm_campaign') || '' });
+  document.addEventListener('click', function (e) {
+    var el = e.target && e.target.closest && e.target.closest('a[href],button'); if (!el) return;
+    var href = el.getAttribute('href') || '', txt = (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 60), label = '';
+    if (/^\/register/.test(href)) label = 'Register · ' + href;
+    else if (/writereview/.test(href)) label = 'Google review';
+    else if (/^tel:/.test(href)) label = 'Call';
+    else if (/^mailto:/.test(href)) label = 'Email';
+    else if (/^\/free-lesson/.test(href)) label = 'Free lesson';
+    else if (/groupme\.com/.test(href)) label = 'GroupMe';
+    else if (/instagram\.com|facebook\.com|tiktok\.com|youtube\.com/.test(href)) label = 'Social · ' + href.replace(/^https?:\/\/(www\.)?/, '').split('/')[0];
+    else if (/lichess\.org/.test(href)) label = 'Lichess link';
+    else if (el.tagName === 'BUTTON' && /^(Share my card|Download|Add to cart|Look me up)/i.test(txt)) label = txt.replace(/\s*→$/, '');
+    if (label) send({ type: 'click', path: location.pathname, label: label });
+  }, true);
+  var of = window.fetch;
+  if (of) window.fetch = function (u, o) {
+    try { if (typeof u === 'string' && /^\/api\/(checkout|account|free-lesson)/.test(u) && o && typeof o.body === 'string' && o.body.charAt(0) === '{') { var b = JSON.parse(o.body); b.vid = vid; b.sid = sid; o = Object.assign({}, o, { body: JSON.stringify(b) }); } } catch (e) {}
+    return of.apply(this, arguments.length > 1 ? [u, o] : arguments);
+  };
+})();

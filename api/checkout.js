@@ -219,6 +219,7 @@ module.exports = async (req, res) => {
       body: encode(params),
     });
     const d = await r.json();
+    if (r.ok && d.url) await require('./_stats').logEvent(req, { type: 'checkout', path: clean(body.back, 80), label: kinds.join('+'), vid: clean(body.vid, 40), sid: clean(body.sid, 40) });
     if (!r.ok || !d.url) {
       console.error('stripe error', d && d.error && d.error.message);
       return bad(res, 'Checkout could not start. Please try again or call (407) 223-4466.', 502);

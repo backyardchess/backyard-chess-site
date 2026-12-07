@@ -22,6 +22,7 @@ module.exports = async (req, res) => {
     const r = await fetch(hook, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...d, key: process.env.FREE_LESSON_KEY || '' }), redirect: 'follow' });
     const t = await r.text();
     if (!r.ok || !/"ok"\s*:\s*true/.test(t)) throw new Error('hook ' + r.status);
+    await require('./_stats').logEvent(req, { type: 'lead', path: d.page, label: d.clubs, vid: clean(b.vid, 40), sid: clean(b.sid, 40) });
     res.end(JSON.stringify({ ok: true }));
   } catch (e) {
     res.statusCode = 502; res.end(JSON.stringify({ error: 'Could not send. Please call or text (407) 223-4466.' }));

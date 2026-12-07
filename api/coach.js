@@ -233,6 +233,36 @@ A['lesson.delete'] = async (b, req, res, me) => {
 
 // ---------- admin ----------
 const ADMIN = {};
+ADMIN['stats.get'] = async (b) => {
+  const days = [1, 7, 30, 90, 365].includes(int(b.days)) ? int(b.days) : 30;
+  const W = "ts >= now() - ($1 || ' days')::interval";
+  const P = [String(days)];
+  const one = async (sql) => (await q(sql, P))[0] || {};
+  const tot = await one(`select count(*)::int as pageviews, count(distinct sid)::int as visits, count(distinct vid)::int as visitors from site_events where type = 'pv' and ${W}`);
+  const ses = await one(`select coalesce(avg(n), 0)::float as pages_per_visit, coalesce(avg(case when n = 1 then 1 else 0 end), 0)::float as bounce, coalesce(avg(secs), 0)::float as avg_secs from (select sid, count(*) as n, extract(epoch from max(ts) - min(ts)) as secs from site_events where type = 'pv' and ${W} group by sid) x`);
+  const nw = await one(`select count(*)::int as n from (select vid from site_events where type = 'pv' group by vid having min(ts) >= now() - ($1 || ' days')::interval) x`);
+  const grp = (col, where, lim = 12) => q(`select ${col} as k, count(*)::int as pv, count(distinct sid)::int as visits from site_events where ${where} and ${W} group by 1 order by visits desc, pv desc limit ${lim}`, P);
+  const daily = await q(`select to_char(date_trunc('day', ts at time zone 'America/New_York'), 'YYYY-MM-DD') as d, count(*)::int as pv, count(distinct sid)::int as visits from site_events where type = 'pv' and ${W} group by 1 order by 1`, P);
+  const pages = await grp('path', "type = 'pv'", 15);
+  const refs = await q(`select ref, utm_source, count(*)::int as visits from (select distinct on (sid) ref, utm_source from site_events where type = 'pv' and ${W} order by sid, ts) f group by 1, 2`, P);
+  const SRC = [[/google\./, 'Google'], [/instagram/, 'Instagram'], [/facebook|fb\.com|^m\.facebook/, 'Facebook'], [/groupme/, 'GroupMe'], [/bing\./, 'Bing'], [/yahoo/, 'Yahoo'], [/duckduckgo/, 'DuckDuckGo'], [/chatgpt|openai/, 'ChatGPT'], [/claude\.ai/, 'Claude'], [/perplexity/, 'Perplexity'], [/lichess/, 'Lichess'], [/mail\.|outlook|gmail/, 'Email'], [/yelp/, 'Yelp'], [/nextdoor/, 'Nextdoor'], [/tiktok/, 'TikTok'], [/youtube/, 'YouTube'], [/squarespace/, 'Old site']];
+  const srcMap = {};
+  refs.forEach((r) => { const src = r.utm_source ? r.utm_source.replace(/^./, (c) => c.toUpperCase()) : !r.ref ? 'Direct / text link' : ((SRC.find(([re]) => re.test(r.ref)) || [])[1] || r.ref); srcMap[src] = (srcMap[src] || 0) + r.visits; });
+  const sources = Object.entries(srcMap).map(([k, visits]) => ({ k, visits })).sort((a, b2) => b2.visits - a.visits).slice(0, 12);
+  const devices = await grp('device', "type = 'pv'"), os = await grp('os', "type = 'pv'"), browsers = await grp('browser', "type = 'pv'", 8);
+  const cities = await grp("case when city = '' then 'Unknown' else city || coalesce(nullif(', ' || region, ', '), '') end", "type = 'pv'", 12);
+  const hours = await q(`select extract(hour from ts at time zone 'America/New_York')::int as h, count(distinct sid)::int as visits from site_events where type = 'pv' and ${W} group by 1 order by 1`, P);
+  const weekdays = await q(`select extract(dow from ts at time zone 'America/New_York')::int as d, count(distinct sid)::int as visits from site_events where type = 'pv' and ${W} group by 1 order by 1`, P);
+  const clicks = await q(`select label as k, count(*)::int as n from site_events where type = 'click' and ${W} group by 1 order by n desc limit 15`, P);
+  const ev = await q(`select type, count(*)::int as n, count(distinct sid)::int as visits, coalesce(sum(amount_cents), 0)::int as cents from site_events where type in ('checkout', 'purchase', 'lead', 'signin', 'search') and ${W} group by 1`, P);
+  const E = {}; ev.forEach((e) => { E[e.type] = e; });
+  const regVisits = (await one(`select count(distinct sid)::int as n from site_events where type = 'pv' and path like '/register%' and ${W}`)).n || 0;
+  const searches = await q(`select lower(label) as k, count(*)::int as n from site_events where type = 'search' and label <> '' and ${W} group by 1 order by n desc limit 12`, P);
+  const sales = await q(`select label as k, count(*)::int as n, coalesce(sum(amount_cents), 0)::int as cents from site_events where type = 'purchase' and ${W} group by 1 order by cents desc`, P);
+  const [first] = await q('select min(ts)::text as since from site_events');
+  return { days, since: first.since, totals: { ...tot, ...ses, new_visitors: nw.n || 0 }, daily, pages, sources, devices, os, browsers, cities, hours, weekdays, clicks, searches, sales,
+    funnel: { visits: tot.visits || 0, register_visits: regVisits, checkouts: (E.checkout || {}).visits || 0, purchases: (E.purchase || {}).n || 0, revenue_cents: (E.purchase || {}).cents || 0, leads: (E.lead || {}).n || 0, signins: (E.signin || {}).n || 0 } };
+};
 ADMIN['coach.list'] = async () => ({ coaches: (await q('select id, email, name, role, clubs, active from coaches order by active desc, name')).map((c) => ({ ...c, clubs: c.clubs ? c.clubs.split('|') : [] })) });
 ADMIN['coach.save'] = async (b) => {
   const email = clean(b.email, 120).toLowerCase(), name = clean(b.name, 60);
