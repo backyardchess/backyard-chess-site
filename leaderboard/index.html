@@ -661,7 +661,7 @@ class Component extends DCLogic {
     const okK = (x, k) => !!(x.p && x.p[k] && !x.p[k][2]);
     const peakOf = (x, k) => okK(x, k) ? Math.max(x.pk && x.pk[k] ? x.pk[k][0] : 0, x.p[k][0]) : 0;
     const BADGES = [
-      ['💥', 'Bullet', (x) => peakOf(x, 'bullet'), [1100, 1500, 1800, 2000, 2500], 'peak rating', true],
+      ['💥', 'Bullet', (x) => peakOf(x, 'bullet'), [1100, 1500, 1800, 2000, 2400], 'peak rating', true],
       ['⚡', 'Blitz', (x) => peakOf(x, 'blitz'), [1100, 1400, 1700, 2000, 2300], 'peak rating', true],
       ['🐇', 'Rapid', (x) => peakOf(x, 'rapid'), [1000, 1300, 1600, 2000, 2100], 'peak rating', true],
       ['🐢', 'Classical', (x) => peakOf(x, 'classical'), [1200, 1500, 1700, 2000, 2100], 'peak rating', true],
