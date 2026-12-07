@@ -132,10 +132,16 @@ A.confirm = async (b, req) => {
   // club locations for the thank-you card (one per club registered for)
   const ADDR = { 'Winter Park': ['Tal', '1647 Barcelona Way, Winter Park, FL 32789'], 'Audubon Park': ['Capablanca', '1935 Lakeside Drive, Orlando, FL 32803'],
     'Baldwin Park': ['Baldwin Park', '4537 Anson Lane, Orlando, FL 32814'], 'Windermere': ['Kasparov', '9135 Balmoral Mews Square, Windermere, FL 34786'], 'Dr. Phillips': ['Karpov', '8059 Chilton Drive, Orlando, FL 32836'] };
+  // Baldwin Park Thursday is two groups: use the roster to tell Fischer (4537) from Magnus (4555)
+  ADDR.Fischer = ['Fischer', '4537 Anson Lane, Orlando, FL 32814']; ADDR.Magnus = ['Magnus', '4555 Anson Lane, Orlando, FL 32814'];
+  let group = {};
+  try { (await q('select r.n, p.club from registrations r join players p on p.id = r.player_id where r.session_id = $1', [sid])).forEach((r) => { group[r.n] = r.club; }); } catch (e) {}
   const clubs = [];
-  Object.entries(md).filter(([k]) => /^student_\d+$/.test(k)).forEach(([, v]) => {
-    const cd = String(v).split(' | ')[2] || '', club = cd.split(' · ')[0].replace('Baldwin Park · Monday', 'Winter Park'), day = cd.split(' · ')[1] || '';
-    const a = ADDR[club]; if (a && !clubs.some((c) => c.club === club)) clubs.push({ club, name: a[0], day, address: a[1], note: club === 'Baldwin Park' ? 'Your coach will confirm 4537 or 4555 Anson Lane.' : '' });
+  Object.entries(md).filter(([k]) => /^student_\d+$/.test(k)).forEach(([k, v]) => {
+    const cd = String(v).split(' | ')[2] || '', day = cd.split(' · ')[1] || '';
+    let club = cd.split(' · ')[0];
+    if (club === 'Baldwin Park') club = group[parseInt(k.slice(8), 10)] === 'Magnus' ? 'Magnus' : 'Fischer';
+    const a = ADDR[club]; if (a && !clubs.some((c) => c.club === club)) clubs.push({ club, name: a[0], day, address: a[1] });
   });
   return { ok: true, clubs };
 };

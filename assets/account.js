@@ -31,7 +31,7 @@
         '.bloc-r em{display:block;font-style:normal;font-size:12px;color:rgba(255,255,255,0.55);margin-top:3px}' +
         '.bloc-c{flex:0 0 auto;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,200,61,0.6);background:transparent;color:#FFC83D;font:700 13px "Plus Jakarta Sans",sans-serif;cursor:pointer;white-space:nowrap}' +
         '.bloc-c.ok{background:#FFC83D;color:#0A0806}' +
-        '.bloc-r b{white-space:nowrap;font-size:clamp(12.5px,3.6vw,15px)}@media (max-width:520px){.bloc-r{flex-direction:column;align-items:flex-start}}';
+        '.bloc-r b{white-space:nowrap;font-size:clamp(12.5px,3.6vw,15px)}@media (max-width:520px){.bloc-r{flex-direction:column;align-items:center;text-align:center}}';
       document.head.appendChild(st);
       var box = document.createElement('div'); box.className = 'bloc';
       box.innerHTML = d.clubs.map(function (c) {
