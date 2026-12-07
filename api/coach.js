@@ -206,18 +206,19 @@ A['hours.add'] = async (b, req, res, me) => {
   await q('insert into hours (coach_id, day, club, role, hours, note) values ($1,$2,$3,$4,$5,$6)', [me.id, d, club, clean(b.role, 30) || 'Coach', h, clean(b.note, 300)]);
   return A.bootstrap(b, req, res, me);
 };
-// Biweekly timesheets: periods are 14 days ending on a payday Friday (Dec 11 2026, then every other Friday).
+// Biweekly timesheets, paid every other Friday (Dec 11 2026, ...). Each covers Monday 11 days before payday through the Sunday 2 days after it.
 const PAY_ANCHOR = Date.UTC(2026, 11, 11), DAYMS = 86400000;
 const CLUB_DOW = { 'Winter Park': 1, 'Audubon Park': 2, 'Fischer': 4, 'Magnus': 4, 'Windermere': 4, 'Dr. Phillips': 0 };
 const isPeriodEnd = (d) => { const t = Date.parse(d + 'T00:00:00Z'); return !isNaN(t) && ((t - PAY_ANCHOR) / DAYMS) % 14 === 0; };
-const periodStart = (end) => new Date(Date.parse(end + 'T00:00:00Z') - 13 * DAYMS).toISOString().slice(0, 10);
+const periodStart = (end) => new Date(Date.parse(end + 'T00:00:00Z') - 11 * DAYMS).toISOString().slice(0, 10);
+const periodLast = (end) => new Date(Date.parse(end + 'T00:00:00Z') + 2 * DAYMS).toISOString().slice(0, 10);
 A['timesheet.save'] = async (b, req, res, me) => {
   const end = day(b.period_end); if (!end || !isPeriodEnd(end)) throw bad('Pick a pay period');
-  const start = periodStart(end);
+  const start = periodStart(end), last = periodLast(end);
   const ticks = (Array.isArray(b.ticks) ? b.ticks : []).slice(0, 60).map((t) => ({ d: day(t.day), c: clean(t.club, 40) }))
-    .filter((t) => t.d && t.d >= start && t.d <= end && CLUB_DOW[t.c] === new Date(t.d + 'T00:00:00Z').getUTCDay());
+    .filter((t) => t.d && t.d >= start && t.d <= last && CLUB_DOW[t.c] === new Date(t.d + 'T00:00:00Z').getUTCDay());
   const keep = (await q("select 1 from timesheets where coach_id = $1 and period_end = $2", [me.id, end])).length;
-  const ops = [["delete from hours where coach_id = $1 and day between $2 and $3 and club not in ('Camp', 'Event', 'Other')", [me.id, start, end]]];
+  const ops = [["delete from hours where coach_id = $1 and day between $2 and $3 and club not in ('Camp', 'Event', 'Other')", [me.id, start, last]]];
   ticks.forEach((t) => ops.push(["insert into hours (coach_id, day, club, role, hours, note) values ($1,$2,$3,'Coach',2,'')", [me.id, t.d, t.c]]));
   if (b.submit) ops.push(['insert into timesheets (coach_id, period_end) values ($1,$2) on conflict (coach_id, period_end) do update set submitted_at = now()', [me.id, end]]);
   await tx(ops);
@@ -357,10 +358,10 @@ ADMIN['section.delete'] = async (b) => {
 ADMIN['timesheet.report'] = async (b, req, res, me) => {
   if (!me || String(me.email || '').toLowerCase() !== OWNER) throw bad('Only Coach Kiani can see timesheets', 403);
   const end = day(b.period_end); if (!end || !isPeriodEnd(end)) throw bad('Pick a pay period');
-  const start = periodStart(end);
+  const start = periodStart(end), last = periodLast(end);
   const coaches = await q('select c.id, c.name, t.submitted_at::text as submitted_at from coaches c left join timesheets t on t.coach_id = c.id and t.period_end = $1 where c.active order by c.name', [end]);
-  const rows = await q('select coach_id, day::text as day, club, hours, note from hours where day between $1 and $2 order by day', [start, end]);
-  return { period_end: end, start, coaches: coaches.map((c) => ({ ...c, entries: rows.filter((r) => r.coach_id === c.id).map((r) => ({ day: r.day, club: r.club, hours: Number(r.hours), note: r.note })) })) };
+  const rows = await q('select coach_id, day::text as day, club, hours, note from hours where day between $1 and $2 order by day', [start, last]);
+  return { period_end: end, start, last, coaches: coaches.map((c) => ({ ...c, entries: rows.filter((r) => r.coach_id === c.id).map((r) => ({ day: r.day, club: r.club, hours: Number(r.hours), note: r.note })) })) };
 };
 ADMIN['hours.report'] = async (b) => {
   const from = day(b.from) || '2000-01-01', to = day(b.to) || '2100-01-01';

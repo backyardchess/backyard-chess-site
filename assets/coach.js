@@ -178,9 +178,9 @@
   function shortDay(d) { return new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }); }
   function onBreak(d) { return d >= '2026-12-21' && d <= '2027-01-03'; }
   function tsInit(end) {
-    var st = iso(Date.parse(end + 'T00:00:00Z') - 13 * DMS), t = {};
-    S.d.hours.forEach(function (h) { if (h.day >= st && h.day <= end && DOW[h.club] != null) t[h.day + '|' + h.club] = true; });
-    S.ts = { end: end, start: st, ticks: t, dirty: false };
+    var st = iso(Date.parse(end + 'T00:00:00Z') - 11 * DMS), la = iso(Date.parse(end + 'T00:00:00Z') + 2 * DMS), t = {};
+    S.d.hours.forEach(function (h) { if (h.day >= st && h.day <= la && DOW[h.club] != null) t[h.day + '|' + h.club] = true; });
+    S.ts = { end: end, start: st, last: la, ticks: t, dirty: false };
   }
   function tsSummary(entries) {
     var by = {}; entries.forEach(function (e) { by[e.club] = (by[e.club] || 0) + 1; });
@@ -197,7 +197,7 @@
     var h = '<span class="eb">Due every other Friday</span><h1>Clubs <span class="g">worked</span></h1>' +
       '<div class="gems" style="grid-template-columns:repeat(2,1fr)">' + [cur, prev].map(function (e) { var s2 = (S.d.timesheets || []).some(function (x) { return x.period_end === e; });
         return '<button class="pchip' + (e === T.end ? ' on' : '') + '" data-act="tsper" data-v="' + e + '"><b>' + (e === cur ? 'Due ' : 'Was due ') + esc(shortDay(e)) + '</b><small>' + (s2 ? 'Submitted ✓' : 'Not submitted') + '</small></button>'; }).join('') + '</div>' +
-      '<div class="card"><div class="row sb"><h3>Tick every club you worked</h3><span class="muted small">' + esc(shortDay(T.start)) + ' – ' + esc(shortDay(T.end)) + '</span></div>' +
+      '<div class="card"><div class="row sb"><h3>Select clubs you coached</h3><span class="muted small">' + esc(shortDay(T.start)) + ' – ' + esc(shortDay(T.last)) + '</span></div>' +
       days.map(function (x) { return '<div class="tsday"><div class="tsd">' + esc(shortDay(x[0])) + '</div><div class="tsrow">' + x[1].map(function (c) { var k = x[0] + '|' + c, on = !!T.ticks[k];
         return '<button class="tick gem-' + gemOf(c) + (on ? ' on' : '') + '" data-act="tstick" data-v="' + esc(k) + '"><span class="tbox">' + (on ? '✓' : '') + '</span>' + esc(cname(c)) + '</button>'; }).join('') + '</div></div>'; }).join('') +
       '<div class="tsfoot"><div><b>' + picked.length + (picked.length === 1 ? ' club' : ' clubs') + '</b> <span class="tsum">' + tsSummary(picked) + '</span></div>' +
