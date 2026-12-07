@@ -3,7 +3,22 @@ const { q, tx, migrate, sha, token } = require('./_db');
 const sw = require('./_swiss');
 
 const SITE = 'https://www.backyardchessclub.com';
-const CLUBS = ['Winter Park', 'Audubon Park', 'Baldwin Park', 'Windermere', 'Dr. Phillips'];
+const CLUBS = ['Winter Park', 'Audubon Park', 'Fischer', 'Magnus', 'Windermere', 'Dr. Phillips'];
+const OWNER = 'kwalker@backyardchessclub.com';
+// Baldwin Park Thursday is two groups: Fischer (4537 Anson Ln) and Magnus (4555 Anson Ln). One-time move of old 'Baldwin Park' rows.
+const MAGNUS_KIDS = ['gus', 'mihai', 'alex j', 'ethan h', 'maisie', 'panos', 'xander', 'myron', 'mabel', 'sebastian'];
+let splitDone = false;
+async function splitBaldwin() {
+  if (splitDone) return; splitDone = true;
+  const old = await q("select id, first, last from players where club = 'Baldwin Park'");
+  for (const p of old) {
+    const f = String(p.first || '').toLowerCase().trim(), li = String(p.last || '').trim().charAt(0).toLowerCase();
+    const mag = MAGNUS_KIDS.some((k) => { const [kf, kl] = k.split(' '); return kf === f && (!kl || kl === li); });
+    await q('update players set club = $1 where id = $2', [mag ? 'Magnus' : 'Fischer', p.id]);
+  }
+  await q("update sections set club = case when name ilike '%magnus%' then 'Magnus' else 'Fischer' end where club = 'Baldwin Park'");
+  await q("update coaches set clubs = replace(clubs, 'Baldwin Park', 'Fischer|Magnus') where clubs like '%Baldwin Park%'");
+}
 const ADMINS = (process.env.ADMIN_EMAILS || 'kwalker@backyardchessclub.com,info@backyardchessclub.com,backyardchessclub@gmail.com')
   .split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
 const RESULTS = ['1-0', '0-1', '1/2', '1F', '0F'];
@@ -33,7 +48,7 @@ async function sessionCoach(req) {
   const rows = await q("select c.* from sessions s join coaches c on c.id = s.coach_id where s.token_hash = $1 and s.expires > now() and c.active", [sha(t)]);
   return rows[0] || null;
 }
-const pub = (c) => c && { id: c.id, name: c.name, email: c.email, role: c.role, clubs: c.clubs ? c.clubs.split('|').filter(Boolean) : [] };
+const pub = (c) => c && { id: c.id, name: c.name, email: c.email, role: c.role, owner: String(c.email || '').toLowerCase() === OWNER, clubs: c.clubs ? c.clubs.split('|').filter(Boolean) : [] };
 
 // ---------- ladder helpers ----------
 async function loadSection(id) {
@@ -112,6 +127,8 @@ A.logout = async (b, req, res) => {
 };
 
 A.bootstrap = async (b, req, res, me) => {
+  try { await splitBaldwin(); } catch (e) { splitDone = false; console.error('baldwin split failed', e && e.message); }
+  if (me && me.clubs) me.clubs = me.clubs.replace('Baldwin Park', 'Fischer|Magnus');
   const sections = await q("select id, name, session, club, kind, rounds_planned, status, absent_rule, public, sort from sections where status = 'active' order by sort, club, name");
   const subs = await q(`select s.id, s.club, s.day::text as day, s.note, s.status, s.coach_id, c.name as coach, cl.name as claimed_by_name, s.claimed_by from subs s join coaches c on c.id = s.coach_id left join coaches cl on cl.id = s.claimed_by where s.day >= current_date - 1 and s.status <> 'cancelled' order by s.day`);
   const lessons = await q('select id, title, level, day::text as day, body, link, created_by from lessons order by coalesce(day, created::date) desc, id desc limit 40');
@@ -119,7 +136,7 @@ A.bootstrap = async (b, req, res, me) => {
   hours.forEach((h) => { h.hours = Number(h.hours); });
   try { await require('./_roster').syncFromStripe(false); } catch (e) { console.error('roster sync failed', e && e.message); }
   const players = await q('select id, first, last, club, grade, rating from players where active order by first, last');
-  const roster = await q("select session, club, day_name, student, grade, parent, email, phone, missing, lichess, paid_at::text as paid_at, player_id from registrations order by club, lower(student)");
+  const roster = await q("select r.session, coalesce(nullif(p.club, ''), r.club) as club, r.day_name, r.student, r.grade, r.parent, r.email, r.phone, r.missing, r.lichess, r.paid_at::text as paid_at, r.player_id from registrations r left join players p on p.id = r.player_id order by 2, lower(r.student)");
   return { me: pub(me), clubs: CLUBS, sections, players, roster, subs, lessons, hours };
 };
 
@@ -233,7 +250,8 @@ A['lesson.delete'] = async (b, req, res, me) => {
 
 // ---------- admin ----------
 const ADMIN = {};
-ADMIN['stats.get'] = async (b) => {
+ADMIN['stats.get'] = async (b, req, res, me) => {
+  if (!me || String(me.email || '').toLowerCase() !== OWNER) throw bad('Only Coach Kiani can see stats', 403);
   const days = [1, 7, 30, 90, 365].includes(int(b.days)) ? int(b.days) : 30;
   const W = "ts >= now() - ($1 || ' days')::interval";
   const P = [String(days)];
@@ -280,6 +298,11 @@ ADMIN['player.save'] = async (b) => {
   if (int(b.id)) await q('update players set first=$1, last=$2, club=$3, grade=$4, rating=$5, active=$6 where id=$7', [...v, int(b.id)]);
   else await q('insert into players (first, last, club, grade, rating, active) values ($1,$2,$3,$4,$5,$6)', v);
   return { players: await q('select id, first, last, club, grade, rating, active from players order by active desc, first, last') };
+};
+ADMIN['player.move'] = async (b, req, res, me) => {
+  const club = CLUBS.includes(b.club) ? b.club : ''; if (!club || !int(b.id)) throw bad('Pick a club');
+  await q('update players set club = $1 where id = $2', [club, int(b.id)]);
+  return A.bootstrap(b, req, res, me);
 };
 ADMIN['player.list'] = async () => ({ players: await q('select id, first, last, club, grade, rating, active from players order by active desc, first, last') });
 ADMIN['section.list'] = async () => ({ sections: await q('select s.*, (select count(*) from section_players sp where sp.section_id = s.id and not sp.withdrawn)::int as players, (select count(*) from rounds r where r.section_id = s.id)::int as rounds from sections s order by status, sort, session desc, name') });

@@ -23,8 +23,10 @@ async function importSession(s) {
     const missing = get('missing'); const lichess = get('lichess').replace(/^-$/, '');
     const parts = student.split(/\s+/); const first = parts[0]; const last = parts.slice(1).join(' ');
     // find or create the player on that club's roster
-    let [pl] = await q('select id from players where lower(first) = lower($1) and lower(last) = lower($2) and club = $3 order by active desc, id limit 1', [first, last, club]);
-    if (!pl) [pl] = await q('insert into players (first, last, club, grade) values ($1, $2, $3, $4) returning id', [first, last, club, grade]);
+    // Baldwin Park Thursday is split into Fischer and Magnus: keep a returning kid in their group, new kids start in Fischer (coaches can move them)
+    const clubs = club === 'Baldwin Park' ? ['Fischer', 'Magnus'] : [club];
+    let [pl] = await q('select id from players where lower(first) = lower($1) and lower(last) = lower($2) and club in ($3, $4) order by active desc, id limit 1', [first, last, clubs[0], clubs[clubs.length - 1]]);
+    if (!pl) [pl] = await q('insert into players (first, last, club, grade) values ($1, $2, $3, $4) returning id', [first, last, clubs[0], grade]);
     else await q("update players set active = true, grade = case when $2 <> '' then $2 else grade end where id = $1", [pl.id, grade]);
     const ins = await q(`insert into registrations (session_id, n, session, club, day_name, student, grade, parent, email, phone, missing, lichess, amount_cents, paid_at, player_id)
       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) on conflict (session_id, n) do nothing returning n`,

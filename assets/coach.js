@@ -3,8 +3,8 @@
   var S = { me: null, d: null, tab: 'club', club: '', day: today(), att: {}, secs: {}, open: {}, adm: 'coaches', A: {} };
   var app = document.getElementById('app'), tabsEl = document.getElementById('tabs'), whoEl = document.getElementById('who');
 
-  var GEMS = { 'Winter Park': ['Tal', 'ruby', 'Mon', 'Winter Park'], 'Audubon Park': ['Capablanca', 'sapphire', 'Tue', 'Audubon Park'], 'Baldwin Park': ['Rivals', 'rivals', 'Thu', 'Baldwin Park'], 'Windermere': ['Kasparov', 'emerald', 'Thu', 'Windermere'], 'Dr. Phillips': ['Karpov', 'opal', 'Sun', 'Dr. Phillips'] };
-  var GEMICON = { ruby: '♦', sapphire: '♦', rivals: '♢', emerald: '♦', opal: '◈' };
+  var GEMS = { 'Winter Park': ['Tal', 'ruby', 'Mon', 'Winter Park'], 'Audubon Park': ['Capablanca', 'sapphire', 'Tue', 'Audubon Park'], 'Fischer': ['Fischer', 'platinum', 'Thu', '4537 Anson'], 'Magnus': ['Magnus', 'diamond', 'Thu', '4555 Anson'], 'Windermere': ['Kasparov', 'emerald', 'Thu', 'Windermere'], 'Dr. Phillips': ['Karpov', 'opal', 'Sun', 'Dr. Phillips'] };
+  var GEMICON = { ruby: '♦', sapphire: '♦', platinum: '◆', diamond: '◇', emerald: '♦', opal: '◈' };
   function cname(c) { return GEMS[c] ? GEMS[c][0] : c; }
   function gemOf(c) { return GEMS[c] ? GEMS[c][1] : 'ruby'; }
   function regCount() { var seen = {}; (S.d && S.d.roster || []).forEach(function (r) { seen[(r.student + '|' + r.club).toLowerCase()] = 1; }); return Object.keys(seen).length; }
@@ -39,7 +39,7 @@
   function shell() {
     var rc = regCount(); whoEl.innerHTML = '<span class="regc pop" title="Students registered this session"><b>' + rc + '</b>registered</span><span class="name">' + esc(S.me.name) + '</span><button data-act="logout">Sign out</button>';
     tabsEl.hidden = false;
-    tabsEl.innerHTML = TABS.filter(function (t) { return (t[0] !== 'admin' && t[0] !== 'stats') || S.me.role === 'admin'; })
+    tabsEl.innerHTML = TABS.filter(function (t) { return t[0] === 'stats' ? !!S.me.owner : (t[0] !== 'admin' || S.me.role === 'admin'); })
       .map(function (t) { return '<button data-act="tab" data-v="' + t[0] + '" class="' + (S.tab === t[0] ? 'on' : '') + '"><span>' + t[1] + '</span>' + t[2] + '</button>'; }).join('');
     render();
   }
@@ -68,7 +68,7 @@
     ids.forEach(function (id) { api('section.get', { id: id }).then(function (d) { S.secs[id] = d; if (S.tab === 'club') render(); }).catch(fail); });
   }
   function clubView() {
-    var clubs = S.d.clubs, mine = S.me.clubs || [];
+    var clubs = S.d.clubs, mine = (S.me.clubs || []).filter(function (c) { return clubs.indexOf(c) >= 0; });
     var order = mine.concat(clubs.filter(function (c) { return mine.indexOf(c) < 0; }));
     var kids = clubPlayers();
     var here = kids.filter(function (p) { return S.att[p.id] === true; }).length;
@@ -81,7 +81,8 @@
     h += '<div class="card"><div class="row sb"><h3 class="clubhead"><span class="dot gem-' + gemOf(S.club) + '"></span>' + esc(cname(S.club)) + ' · ' + esc(sessName) + ' roster <span class="muted small">' + reg.length + ' registered</span></h3>' +
       (reg.length ? '<a class="btn2 sm" href="mailto:?bcc=' + encodeURIComponent(reg.map(function (r) { return r.email; }).filter(function (e, i, a) { return e && a.indexOf(e) === i; }).join(',')) + '">Email parents</a>' : '') + '</div>' +
       (reg.length ? '<p class="muted small" style="margin:6px 0 10px">Paid registrations land here automatically.</p>' + reg.map(function (r) {
-        return '<div style="padding:10px 0;border-top:1px solid rgba(255,255,255,0.08)"><div class="row sb"><strong>' + esc(r.student) + '</strong><span class="muted small">' + esc([r.grade, r.day_name].filter(Boolean).join(' · ')) + '</span></div>' +
+        var other = r.player_id && S.me.role === 'admin' ? { Fischer: 'Magnus', Magnus: 'Fischer' }[S.club] : '';
+        return '<div style="padding:10px 0;border-top:1px solid rgba(255,255,255,0.08)"><div class="row sb"><strong>' + esc(r.student) + (other ? ' <button class="btn2 sm" style="margin-left:8px;min-height:28px;padding:2px 10px" data-act="movekid" data-v="' + r.player_id + '" data-c="' + other + '">Move to ' + other + '</button>' : '') + '</strong><span class="muted small">' + esc([r.grade, r.day_name].filter(Boolean).join(' · ')) + '</span></div>' +
           '<div class="muted small" style="margin-top:4px">' + esc(r.parent || 'Parent') +
           (r.phone ? ' · <a href="tel:' + esc(r.phone.replace(/[^0-9+]/g, '')) + '">' + esc(r.phone) + '</a>' : '') +
           (r.email ? ' · <a href="mailto:' + esc(r.email) + '">' + esc(r.email) + '</a>' : '') + '</div>' +
@@ -379,6 +380,7 @@
     if (a === 'logout') { api('logout').finally(function () { S.me = null; loginView(); }); return; }
     if (a === 'relogin') { loginView(); return; }
     if (a === 'club') { S.club = v; S.att = {}; render(); loadClub(); return; }
+    if (a === 'movekid') { api('player.move', { id: +v, club: el.getAttribute('data-c') }).then(function (d) { S.d = d; render(); loadClub(); }).catch(fail); return; }
     if (a === 'att') { var cur = S.att[v]; var nx = cur === true ? false : true; S.att[v] = nx; attQ[v] = nx; render(); clearTimeout(attT); attT = setTimeout(saveAtt, 500); return; }
     if (a === 'allhere') { clubPlayers().forEach(function (p) { S.att[p.id] = true; attQ[p.id] = true; }); render(); saveAtt(); return; }
     if (a === 'join') { api('section.join', { section_id: +el.dataset.s, player_id: +el.dataset.p }).then(refreshSec).catch(fail); return; }
