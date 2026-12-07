@@ -11,6 +11,7 @@ const HOST_HASHES = ['0324281b77b5d194de50f017a24a30a11b0804fc97464ac8a05715fcd5
 const hostOf = (code) => { const c = clean(code, 40); return !!c && HOST_HASHES.includes(crypto.createHash('sha256').update(c).digest('hex')); };
 
 const PICKUP = [['Audubon Park', 'audubon'], ['Baldwin Park', 'baldwin'], ['Dr. Phillips', 'drphillips'], ['Windermere', 'windermere']];
+const WAIVER_REQUIRED = false; // paused Dec 6, 2026 while the attorney reviews it (also regpages.py WAIVER_ON)
 const CAMP_OPEN = false; // camp registration closed until Dec 11
 const CLUBS = ['Winter Park · Monday', 'Audubon Park · Tuesday', 'Baldwin Park · Thursday', 'Windermere · Thursday', 'Dr. Phillips · Sunday'];
 // club days with no class (e.g. coaches at Nationals): taken off automatically
@@ -115,12 +116,13 @@ module.exports = async (req, res) => {
     const nk = (v) => clean(v, 80).toLowerCase().replace(/\s+/g, ' ');
     const w = b.waiver || {};
     const onFile = w.onFile === true && onFileOk;
-    if (!onFile && (w.agreed !== true || !nk(w.signature) || nk(w.signature) !== nk(parent))) fail('Please sign the Host Venue Release and Waiver with your full name (it must match the parent name).');
+    if (WAIVER_REQUIRED && !onFile && (w.agreed !== true || !nk(w.signature) || nk(w.signature) !== nk(parent))) fail('Please sign the Host Venue Release and Waiver with your full name (it must match the parent name).');
     const byClub = {};
     for (const k of kids) { const c = clean(k.club, 60).replace('Baldwin Park · Monday', 'Winter Park · Monday'); (byClub[c] = byClub[c] || []).push(clean(k.student, 80)); }
     const signedAt = new Date().toISOString();
     const ip = clean(String(req.headers['x-forwarded-for'] || '').split(',')[0], 60);
-    if (onFile) meta('waiver', `on file in parent account ${fam.email} (${WAIVER_VERSION})`);
+    if (!WAIVER_REQUIRED) meta('waiver', 'not required (paused)');
+    else if (onFile) meta('waiver', `on file in parent account ${fam.email} (${WAIVER_VERSION})`);
     else {
       for (const [club, children] of Object.entries(byClub)) waivers.push({ club, children, parent, signature: clean(w.signature, 80), signedAt, ip, version: WAIVER_VERSION, ...waiverText(parent, children, club) });
       meta('waiver', `signed by ${clean(w.signature, 80)} at ${signedAt} (${WAIVER_VERSION}, ${ip || 'ip n/a'})`);
