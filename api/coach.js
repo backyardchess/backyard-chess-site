@@ -113,12 +113,14 @@ A.logout = async (b, req, res) => {
 
 A.bootstrap = async (b, req, res, me) => {
   const sections = await q("select id, name, session, club, kind, rounds_planned, status, absent_rule, public, sort from sections where status = 'active' order by sort, club, name");
-  const players = await q('select id, first, last, club, grade, rating from players where active order by first, last');
   const subs = await q(`select s.id, s.club, s.day::text as day, s.note, s.status, s.coach_id, c.name as coach, cl.name as claimed_by_name, s.claimed_by from subs s join coaches c on c.id = s.coach_id left join coaches cl on cl.id = s.claimed_by where s.day >= current_date - 1 and s.status <> 'cancelled' order by s.day`);
   const lessons = await q('select id, title, level, day::text as day, body, link, created_by from lessons order by coalesce(day, created::date) desc, id desc limit 40');
   const hours = await q('select id, day::text as day, club, role, hours, note from hours where coach_id = $1 order by day desc, id desc limit 30', [me.id]);
   hours.forEach((h) => { h.hours = Number(h.hours); });
-  return { me: pub(me), clubs: CLUBS, sections, players, subs, lessons, hours };
+  try { await require('./_roster').syncFromStripe(false); } catch (e) { console.error('roster sync failed', e && e.message); }
+  const players = await q('select id, first, last, club, grade, rating from players where active order by first, last');
+  const roster = await q("select session, club, day_name, student, grade, parent, email, phone, missing, lichess, paid_at::text as paid_at, player_id from registrations order by club, lower(student)");
+  return { me: pub(me), clubs: CLUBS, sections, players, roster, subs, lessons, hours };
 };
 
 A['attendance.get'] = async (b) => {

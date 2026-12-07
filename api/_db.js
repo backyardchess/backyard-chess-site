@@ -82,6 +82,8 @@ create index if not exists family_kids_f on family_kids (family_id);
 alter table family_kids add column if not exists tee text not null default '';
 alter table family_kids add column if not exists hoodie text not null default '';
 create index if not exists family_waivers_f on family_waivers (family_id);
+create table if not exists registrations (session_id text not null, n int not null, session text not null default '', club text not null default '', day_name text not null default '', student text not null, grade text not null default '', parent text not null default '', email text not null default '', phone text not null default '', missing text not null default '', lichess text not null default '', amount_cents int not null default 0, paid_at timestamptz not null default now(), player_id int, created timestamptz not null default now(), primary key (session_id, n));
+create index if not exists registrations_club on registrations (club, session);
 `;
 let ready = null;
 function migrate() {

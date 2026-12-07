@@ -149,7 +149,7 @@ module.exports = async (req, res) => {
       names.push(student); famKids.push({ student, grade, club, lichess: clean(k.lichess, 40) });
     }
     parentName = parentName || parent;
-    kinds.push('session'); desc.push(`${s.name}: ${names.join(', ')}`);
+    kinds.push('session'); desc.push(`${s.name}: ${names.join(', ')}`); meta('session', s.name);
     meta('session_parent', parent); meta('students', String(kids.length)); meta('pricing', early ? 'early bird' : 'regular');
   };
 

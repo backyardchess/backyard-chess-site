@@ -126,6 +126,7 @@ A.confirm = async (b, req) => {
   const ins = await q('insert into family_orders (session_id, family_id, email, kind, amount_cents, summary) values ($1, $2, $3, $4, $5, $6) on conflict (session_id) do nothing returning session_id',
     [sid, fid, email, clean(md.kind, 40), s.amount_total || 0, clean(summary, 2000)]);
   if (ins[0]) { try { await notifyOrder(s, md, email, phone); } catch (e) { console.error('order email failed', e && e.message); } }
+  try { await require('./_roster').importSession(s); } catch (e) { console.error('roster import failed', e && e.message); }
   return { ok: true };
 };
 

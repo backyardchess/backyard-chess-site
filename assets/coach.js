@@ -76,6 +76,18 @@
       (kids.length ? '' : '<p class="muted">No kids on the ' + esc(S.club) + ' roster yet. Add one below.</p>') + '</div>' +
       '<details style="margin-top:12px"><summary>+ Add a new kid</summary><form data-form="addkid" class="grid2" style="margin-top:10px"><label>First name<input name="first" required autocapitalize="words"></label><label>Last name<input name="last" autocapitalize="words"></label><label>Grade<input name="grade" placeholder="e.g. 3rd"></label>' +
       '<label>Section<select name="section_id"><option value="">None yet</option>' + clubSections().map(function (s) { return '<option value="' + s.id + '">' + esc(s.name) + '</option>'; }).join('') + '</select></label><button class="btn" type="submit">Add to ' + esc(S.club) + '</button></form></details></div>';
+    var reg = (S.d.roster || []).filter(function (r) { return r.club === S.club; });
+    var sessName = reg.length ? reg[0].session : 'Winter 2026';
+    h += '<div class="card"><div class="row sb"><h3>' + esc(sessName) + ' roster <span class="muted small">' + reg.length + ' registered</span></h3>' +
+      (reg.length ? '<a class="btn2 sm" href="mailto:?bcc=' + encodeURIComponent(reg.map(function (r) { return r.email; }).filter(function (e, i, a) { return e && a.indexOf(e) === i; }).join(',')) + '">Email parents</a>' : '') + '</div>' +
+      (reg.length ? '<p class="muted small" style="margin:6px 0 10px">Paid registrations land here automatically.</p>' + reg.map(function (r) {
+        return '<div style="padding:10px 0;border-top:1px solid rgba(255,255,255,0.08)"><div class="row sb"><strong>' + esc(r.student) + '</strong><span class="muted small">' + esc([r.grade, r.day_name].filter(Boolean).join(' · ')) + '</span></div>' +
+          '<div class="muted small" style="margin-top:4px">' + esc(r.parent || 'Parent') +
+          (r.phone ? ' · <a href="tel:' + esc(r.phone.replace(/[^0-9+]/g, '')) + '">' + esc(r.phone) + '</a>' : '') +
+          (r.email ? ' · <a href="mailto:' + esc(r.email) + '">' + esc(r.email) + '</a>' : '') + '</div>' +
+          (r.missing && r.missing !== 'none' ? '<div class="muted small" style="margin-top:2px">Missing: ' + esc(r.missing) + '</div>' : '') +
+          (r.lichess ? '<div class="muted small" style="margin-top:2px">Lichess: ' + esc(r.lichess) + '</div>' : '') + '</div>';
+      }).join('') : '<p class="muted" style="margin-top:8px">No paid registrations for ' + esc(S.club) + ' yet.</p>') + '</div>';
     // kids here who aren't in a section
     var inSec = {}; clubSections().forEach(function (s) { var d = S.secs[s.id]; if (d) d.players.forEach(function (p) { if (!p.withdrawn) inSec[p.id] = 1; }); });
     var loose = kids.filter(function (p) { return S.att[p.id] === true && !inSec[p.id]; });
