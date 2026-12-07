@@ -27,10 +27,11 @@
 <meta name="twitter:description" content="Smooth draped jersey, moisture-wicking. Free pickup at your club.">
 <meta name="twitter:image" content="https://www.backyardchessclub.com/assets/og/p-precision-polo-womens.jpg?v=9">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script type="speculationrules">{"prerender":[{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}}]},"eagerness":"moderate"}]}</script>
 <style>html:not(.intro-go) .intro,html:not(.intro-go) .intro *{animation-play-state:paused!important}</style>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Urbanist:ital,wght@0,500;0,600;0,700;0,800;1,600;1,700&amp;display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Urbanist:ital,wght@0,500;0,600;0,700;0,800;1,600;1,700&amp;display=swap"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Urbanist:ital,wght@0,500;0,600;0,700;0,800;1,600;1,700&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Urbanist:ital,wght@0,500;0,600;0,700;0,800;1,600;1,700&amp;display=swap" rel="stylesheet"></noscript>
 <style>
 body{margin:0;background:#07060A}
 a{color:#FFC83D}a:hover{color:#FFE08A}
@@ -425,11 +426,11 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
 </div>
 </template>
 <div id="dc-root"></div>
-<script src="/assets/dc-lite.js?v=39f54197"></script>
-<script src="/assets/carousel.js?v=39f54197" defer></script>
-<script src="/assets/cart.js?v=39f54197" defer></script>
-<script src="/assets/search.js?v=39f54197" defer></script>
-<script src="/assets/account.js?v=39f54197" defer></script>
+<script src="/assets/dc-lite.js?v=a6b160f5"></script>
+<script src="/assets/carousel.js?v=a6b160f5" defer></script>
+<script src="/assets/cart.js?v=a6b160f5" defer></script>
+<script src="/assets/search.js?v=a6b160f5" defer></script>
+<script src="/assets/account.js?v=a6b160f5" defer></script>
 <script>
 
 class Component extends DCLogic {
@@ -509,7 +510,7 @@ class Component extends DCLogic {
       if (!ok) seen = !false || window.__bycIntroSeen === true;
       try { if (/[?&]intro\b/.test(location.search)) seen = false; } catch (e) {}
       window.__bycIntroSeen = true;
-      this._intro = seen ? 'off' : '';
+      this._intro = '';
     }
     o.introCls = this._intro;
     return o;

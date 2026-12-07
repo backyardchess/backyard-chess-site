@@ -182,3 +182,30 @@ document.addEventListener('click', function (e) {
   try { new MutationObserver(soon).observe(document.getElementById('dc-root') || document.body, { childList: true, subtree: true }); } catch (e) {}
   setTimeout(mark, 400);
 })();
+
+/* Instant tabs: preload pages before they're tapped so the next page (and its crow intro) opens immediately. */
+(function () {
+  var done = {};
+  function pf(href) {
+    try {
+      var u = new URL(href, location.href);
+      if (u.origin !== location.origin || /^\/(api|assets)\//.test(u.pathname) || /\.[a-z0-9]+$/i.test(u.pathname)) return;
+      var k = u.pathname.replace(/\/+$/, '') || '/';
+      if (k === (location.pathname.replace(/\/+$/, '') || '/') || done[k]) return;
+      done[k] = 1;
+      fetch(k, { credentials: 'same-origin', priority: 'low' }).catch(function () { done[k] = 0; });
+    } catch (e) {}
+  }
+  function near(e) { var a = e.target && e.target.closest && e.target.closest('a[href]'); if (a) pf(a.href); }
+  document.addEventListener('touchstart', near, { passive: true, capture: true });
+  document.addEventListener('mouseover', near, { passive: true, capture: true });
+  document.addEventListener('focusin', near, true);
+  function warm() {
+    var c = navigator.connection; if (c && (c.saveData || /2g/.test(c.effectiveType || ''))) return;
+    var seen = {}, list = [];
+    [].forEach.call(document.querySelectorAll('header a[href], footer a[href]'), function (a) { var h = a.getAttribute('href') || ''; if (h.charAt(0) === '/' && !seen[h.split('#')[0]]) { seen[h.split('#')[0]] = 1; list.push(a.href); } });
+    var i = 0; (function next() { if (i >= list.length) return; pf(list[i++]); setTimeout(next, 250); })();
+  }
+  var ric = window.requestIdleCallback || function (f) { return setTimeout(f, 1200); };
+  if (document.readyState === 'complete') ric(warm); else window.addEventListener('load', function () { ric(warm); });
+})();
