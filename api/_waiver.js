@@ -25,4 +25,7 @@ function waiverText(parent, children, club) {
     signLine: `As Parent and Legal Guardian of ${kids}.`,
   };
 }
-module.exports = { WAIVER_VERSION, VENUES, waiverText, joinNames };
+// A signed waiver covers one child at one host address. If a child changes clubs, or a club's host address changes,
+// the key changes and the parent is asked to sign again for the new venue.
+const waiverKey = (club) => club + ' @ ' + String(VENUES[club] || '').replace(/^the owners and residents of the propert(y|ies) at /, '');
+module.exports = { WAIVER_VERSION, VENUES, waiverText, joinNames, waiverKey };

@@ -542,7 +542,8 @@ class Component extends DCLogic {
       return { ...t, paras: t.paragraphs.map((p) => ({ segs: segs(p) })), club: club.replace(' · ', ' club · '), sig: (this.wSig || '').trim(), hasSig: !!(this.wSig || '').trim() }; });
     const famW = (this.fam && Array.isArray(this.fam.waivers)) ? this.fam.waivers : [];
     const wvPairs = []; Object.entries(wvGroups).forEach(([club, kids]) => kids.forEach((n) => wvPairs.push([n, club])));
-    const wvFile = !!this.fam && wvPairs.length > 0 && wvPairs.length === K.length && wvPairs.every(([n, club]) => famW.some((w) => nk(w.student) === nk(n) && w.club === club));
+    const wvKey = (club) => club + ' @ ' + String(VENUES[club] || '').replace(/^the owners and residents of the propert(y|ies) at /, '');
+    const wvFile = !!this.fam && wvPairs.length > 0 && wvPairs.length === K.length && wvPairs.every(([n, club]) => famW.some((w) => nk(w.student) === nk(n) && w.club === wvKey(club)));
     const wvFileWhen = wvFile ? (famW.find((w) => nk(w.student) === nk(wvPairs[0][0])) || {}).signed || '' : '';
     const wvOk = () => wvFile || (!!this.wAgree && !!nk(this.wSig) && nk(this.wSig) === nk(this.parent));
     const NO_CLASS = { 'Dr. Phillips · Sunday': ['Dec 13'] };

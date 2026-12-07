@@ -2,7 +2,7 @@
 // Prices are always computed here from _catalog.json, never trusted from the browser.
 const CAT = require('./_catalog.json');
 const crypto = require('crypto');
-const { WAIVER_VERSION, waiverText } = require('./_waiver.js');
+const { WAIVER_VERSION, waiverText, waiverKey } = require('./_waiver.js');
 const db = require('./_db');
 const PRICING = require('./_pricing.js');
 const FAM = require('./_family');
@@ -66,7 +66,7 @@ module.exports = async (req, res) => {
     if (db.connected()) {
       await db.migrate(); fam = await FAM.sessionFamily(req);
       if (fam && sessBody && sessBody.waiver && sessBody.waiver.onFile === true) {
-        const pairs = (Array.isArray(sessBody.kids) ? sessBody.kids : []).map((k) => [clean(k.student, 80), clean(k.club, 60).replace('Baldwin Park · Monday', 'Winter Park · Monday')]);
+        const pairs = (Array.isArray(sessBody.kids) ? sessBody.kids : []).map((k) => [clean(k.student, 80), waiverKey(clean(k.club, 60).replace('Baldwin Park · Monday', 'Winter Park · Monday'))]);
         onFileOk = await FAM.waiverOnFile(fam.id, WAIVER_VERSION, pairs);
       }
     }
@@ -124,7 +124,7 @@ module.exports = async (req, res) => {
     else {
       for (const [club, children] of Object.entries(byClub)) waivers.push({ club, children, parent, signature: clean(w.signature, 80), signedAt, ip, version: WAIVER_VERSION, ...waiverText(parent, children, club) });
       meta('waiver', `signed by ${clean(w.signature, 80)} at ${signedAt} (${WAIVER_VERSION}, ${ip || 'ip n/a'})`);
-      freshWaiver = { signature: clean(w.signature, 80), ip, pairs: Object.entries(byClub).flatMap(([club, children]) => children.map((c) => [c, club])) };
+      freshWaiver = { signature: clean(w.signature, 80), ip, pairs: Object.entries(byClub).flatMap(([club, children]) => children.map((c) => [c, waiverKey(club)])) };
     }
     if (host && b.hostAgreed !== true) fail('Please read and agree to the Host Family Requirements.');
     if (host) meta('host_family', 'yes, agreed to Host Family Requirements');
