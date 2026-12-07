@@ -3,6 +3,11 @@
   var S = { me: null, d: null, tab: 'club', club: '', day: today(), att: {}, secs: {}, open: {}, adm: 'coaches', A: {} };
   var app = document.getElementById('app'), tabsEl = document.getElementById('tabs'), whoEl = document.getElementById('who');
 
+  var GEMS = { 'Winter Park': ['Tal', 'ruby', 'Mon', 'Winter Park'], 'Audubon Park': ['Capablanca', 'sapphire', 'Tue', 'Audubon Park'], 'Baldwin Park': ['Rivals', 'rivals', 'Thu', 'Baldwin Park'], 'Windermere': ['Kasparov', 'emerald', 'Thu', 'Windermere'], 'Dr. Phillips': ['Karpov', 'opal', 'Sun', 'Dr. Phillips'] };
+  var GEMICON = { ruby: '♦', sapphire: '♦', rivals: '♢', emerald: '♦', opal: '◈' };
+  function cname(c) { return GEMS[c] ? GEMS[c][0] : c; }
+  function gemOf(c) { return GEMS[c] ? GEMS[c][1] : 'ruby'; }
+  function regCount() { var seen = {}; (S.d && S.d.roster || []).forEach(function (r) { seen[(r.student + '|' + r.club).toLowerCase()] = 1; }); return Object.keys(seen).length; }
   function today() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function nice(d) { if (!d) return ''; var x = new Date(d + 'T12:00:00'); return x.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); }
@@ -32,7 +37,7 @@
   // ---------- shell ----------
   var TABS = [['club', '♟', 'Club day'], ['hours', '⏱', 'Hours'], ['subs', '⇄', 'Subs'], ['reports', '✎', 'Reports'], ['lessons', '❏', 'Lessons'], ['stats', '📈', 'Stats'], ['admin', '⚙', 'Admin']];
   function shell() {
-    whoEl.innerHTML = '<span class="name">' + esc(S.me.name) + '</span><button data-act="logout">Sign out</button>';
+    var rc = regCount(); whoEl.innerHTML = '<span class="regc pop" title="Students registered this session"><b>' + rc + '</b>registered</span><span class="name">' + esc(S.me.name) + '</span><button data-act="logout">Sign out</button>';
     tabsEl.hidden = false;
     tabsEl.innerHTML = TABS.filter(function (t) { return (t[0] !== 'admin' && t[0] !== 'stats') || S.me.role === 'admin'; })
       .map(function (t) { return '<button data-act="tab" data-v="' + t[0] + '" class="' + (S.tab === t[0] ? 'on' : '') + '"><span>' + t[1] + '</span>' + t[2] + '</button>'; }).join('');
@@ -69,10 +74,11 @@
     var here = kids.filter(function (p) { return S.att[p.id] === true; }).length;
     var h = '<div class="row sb"><div class="stack" style="gap:6px"><span class="eb">' + esc(nice(S.day)) + '</span><h1>Club <span class="g">day</span></h1></div>' +
       '<label style="width:170px">Date<input type="date" data-act-change="day" value="' + S.day + '"></label></div>' +
-      '<div class="chips" style="margin:14px 0">' + order.map(function (c) { return '<button class="chip' + (c === S.club ? ' on' : '') + '" data-act="club" data-v="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div>';
+      '<div class="gems">' + order.map(function (c) { var g = GEMS[c] || [c, 'ruby', '', c]; var n = (S.d.roster || []).filter(function (r) { return r.club === c; }).length;
+        return '<button class="gem gem-' + g[1] + (c === S.club ? ' on' : '') + '" data-act="club" data-v="' + esc(c) + '"><span class="gi">' + (GEMICON[g[1]] || '♦') + '</span><span class="gt"><b>' + esc(g[0]) + '</b><small>' + esc(g[3] + (g[2] ? ' · ' + g[2] : '')) + '</small></span>' + (n ? '<span class="gn">' + n + '</span>' : '') + '</button>'; }).join('') + '</div>';
     var reg = (S.d.roster || []).filter(function (r) { return r.club === S.club; });
     var sessName = reg.length ? reg[0].session : 'Winter 2026';
-    h += '<div class="card"><div class="row sb"><h3>' + esc(sessName) + ' roster <span class="muted small">' + reg.length + ' registered</span></h3>' +
+    h += '<div class="card"><div class="row sb"><h3 class="clubhead"><span class="dot gem-' + gemOf(S.club) + '"></span>' + esc(cname(S.club)) + ' · ' + esc(sessName) + ' roster <span class="muted small">' + reg.length + ' registered</span></h3>' +
       (reg.length ? '<a class="btn2 sm" href="mailto:?bcc=' + encodeURIComponent(reg.map(function (r) { return r.email; }).filter(function (e, i, a) { return e && a.indexOf(e) === i; }).join(',')) + '">Email parents</a>' : '') + '</div>' +
       (reg.length ? '<p class="muted small" style="margin:6px 0 10px">Paid registrations land here automatically.</p>' + reg.map(function (r) {
         return '<div style="padding:10px 0;border-top:1px solid rgba(255,255,255,0.08)"><div class="row sb"><strong>' + esc(r.student) + '</strong><span class="muted small">' + esc([r.grade, r.day_name].filter(Boolean).join(' · ')) + '</span></div>' +
@@ -81,11 +87,11 @@
           (r.email ? ' · <a href="mailto:' + esc(r.email) + '">' + esc(r.email) + '</a>' : '') + '</div>' +
           (r.missing && r.missing !== 'none' ? '<div class="muted small" style="margin-top:2px">Missing: ' + esc(r.missing) + '</div>' : '') +
           (r.lichess ? '<div class="muted small" style="margin-top:2px">Lichess: ' + esc(r.lichess) + '</div>' : '') + '</div>';
-      }).join('') : '<p class="muted" style="margin-top:8px">No paid registrations for ' + esc(S.club) + ' yet.</p>') + '</div>';
+      }).join('') : '<p class="muted" style="margin-top:8px">No paid registrations for ' + esc(cname(S.club)) + ' yet.</p>') + '</div>';
     h += '<div class="card"><div class="row sb"><h3>Attendance <span class="muted small">' + here + ' of ' + kids.length + ' here</span></h3><button class="btn2 sm" data-act="allhere">Everyone’s here</button></div>' +
       '<p class="muted small" style="margin:6px 0 12px">Tap a name to mark them here. Tap again for absent.</p><div class="kids">' +
       kids.map(function (p) { var a = S.att[p.id]; return '<button class="kid ' + (a === true ? 'in' : a === false ? 'out' : '') + '" data-act="att" data-v="' + p.id + '"><span class="dot"></span>' + esc(pname(p)) + '</button>'; }).join('') +
-      (kids.length ? '' : '<p class="muted">No kids on the ' + esc(S.club) + ' roster yet. Add one below.</p>') + '</div>' +
+      (kids.length ? '' : '<p class="muted">No kids on the ' + esc(cname(S.club)) + ' roster yet. Add one below.</p>') + '</div>' +
       '<details style="margin-top:12px"><summary>+ Add a new kid</summary><form data-form="addkid" class="grid2" style="margin-top:10px"><label>First name<input name="first" required autocapitalize="words"></label><label>Last name<input name="last" autocapitalize="words"></label><label>Grade<input name="grade" placeholder="e.g. 3rd"></label>' +
       '<label>Section<select name="section_id"><option value="">None yet</option>' + clubSections().map(function (s) { return '<option value="' + s.id + '">' + esc(s.name) + '</option>'; }).join('') + '</select></label><button class="btn" type="submit">Add to ' + esc(S.club) + '</button></form></details></div>';
     // kids here who aren't in a section
@@ -97,7 +103,7 @@
       }).join('') + '</div>';
     }
     var secs = clubSections();
-    h += secs.length ? secs.map(sectionCard).join('') : '<div class="card"><p class="muted">No ladder section for ' + esc(S.club) + ' this session yet.' + (S.me.role === 'admin' ? ' Create one in Admin → Sections.' : ' Ask Coach Kiani to set it up.') + '</p></div>';
+    h += secs.length ? secs.map(sectionCard).join('') : '<div class="card"><p class="muted">No ladder section for ' + esc(cname(S.club)) + ' this session yet.' + (S.me.role === 'admin' ? ' Create one in Admin → Sections.' : ' Ask Coach Kiani to set it up.') + '</p></div>';
     var ev = events();
     if (ev.length) h += '<h2 style="margin-top:26px">Events</h2>' + ev.map(sectionCard).join('');
     return h;
