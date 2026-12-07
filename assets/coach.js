@@ -35,6 +35,24 @@
       '</div></div>';
   }
 
+  var SIZES = ['Youth S', 'Youth M', 'Youth L', 'Adult S', 'Adult M', 'Adult L', 'Adult XL', 'Adult 2XL', 'Adult 3XL'];
+  function joinView(code, done) {
+    tabsEl.hidden = true; whoEl.innerHTML = '';
+    var sz = function (n) { return '<select name="' + n + '" required><option value="">Pick a size</option>' + SIZES.map(function (x) { return '<option>' + x + '</option>'; }).join('') + '</select>'; };
+    app.innerHTML = '<div class="card gold" style="max-width:520px;margin:40px auto"><div class="stack">' +
+      '<span class="eb">Backyard Chess Club</span><h1>Join the <span class="g">coaches</span></h1>' +
+      (done ? '<p>You’re in!<br>Check <b>' + esc(done) + '</b> for your sign-in link.</p><p class="muted small">Next time, go to backyardchessclub.com/coach and enter your email.</p>'
+        : '<p class="muted">Fill this out once.<br>We’ll email you a link to sign in.</p>' +
+          '<form data-form="join" class="grid2"><input type="hidden" name="invite" value="' + esc(code) + '">' +
+          '<label style="grid-column:1/-1">Full name<input name="name" required autocomplete="name" autocapitalize="words" placeholder="First and last name"></label>' +
+          '<label style="grid-column:1/-1">Email<input name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>' +
+          '<label>Cell phone<input name="phone" type="tel" required autocomplete="tel" placeholder="(407) 555-0123"></label>' +
+          '<label>Venmo username<input name="venmo" required autocapitalize="none" placeholder="@your-venmo"></label>' +
+          '<label>T-shirt size' + sz('shirt') + '</label><label>Hoodie size' + sz('hoodie') + '</label>' +
+          '<button class="btn" type="submit" style="grid-column:1/-1">Join the coaches portal</button></form>') +
+      '</div></div>';
+  }
+
   // ---------- shell ----------
   var TABS = [['club', '♟', 'Club day'], ['hours', '⏱', 'Hours'], ['subs', '⇄', 'Subs'], ['reports', '✎', 'Reports'], ['stats', '📈', 'Stats'], ['admin', '⚙', 'Admin']];
   function shell() {
@@ -284,12 +302,18 @@
     var A = S.A;
     if (S.adm === 'coaches') {
       var cs = A.coaches || [], ed = A.editCoach || {};
+      if (S.me.owner) {
+        if (!A.invite && !A.invLoading) { A.invLoading = true; api('invite.get').then(function (r) { A.invite = r.link; A.invLoading = false; if (S.tab === 'admin') render(); }).catch(fail); }
+        h += '<div class="card gold"><h3>Invite coaches</h3><p class="muted small" style="margin:6px 0 12px">Send this link to a coach. They sign up with their email, phone, Venmo and shirt sizes, then get a sign-in link by email.</p>' +
+          '<div class="invbox"><input readonly value="' + esc(A.invite || 'Loading…') + '" onclick="this.select()"><button class="btn sm" data-act="copyinv">Copy link</button></div>' +
+          '<div class="row" style="margin-top:10px"><button class="btn2 sm" data-act="resetinv">Make a new link</button><span class="muted small">The old link stops working.</span></div></div>';
+      }
       h += '<div class="card"><h3>' + (ed.id ? 'Edit coach' : 'Add a coach') + '</h3><form data-form="coach" class="grid2" style="margin-top:10px"><input type="hidden" name="id" value="' + (ed.id || '') + '"><label>Name<input name="name" required value="' + esc(ed.name || '') + '"></label><label>Email<input name="email" type="email" required value="' + esc(ed.email || '') + '"></label>' +
         '<label>Role<select name="role"><option value="coach">Coach</option><option value="admin"' + (ed.role === 'admin' ? ' selected' : '') + '>Admin</option></select></label>' +
         '<div style="grid-column:1/-1" class="row">' + S.d.clubs.map(function (c) { return '<label class="check"><input type="checkbox" name="clubs" value="' + esc(c) + '"' + ((ed.clubs || []).indexOf(c) >= 0 ? ' checked' : '') + '> ' + esc(cname(c)) + '</label>'; }).join('') + '</div>' +
         (ed.id ? '<label class="check"><input type="checkbox" name="active"' + (ed.active !== false ? ' checked' : '') + '> Active (uncheck to remove access)</label>' : '') +
         '<div class="row"><button class="btn" type="submit">' + (ed.id ? 'Save' : 'Add coach') + '</button>' + (ed.id ? '<button type="button" class="btn2" data-act="newcoach">Cancel</button>' : '') + '</div></form><p class="muted small" style="margin:10px 0 0">They sign in with that email. No passwords.</p></div>' +
-        '<div class="card"><div class="scroll"><table><tbody>' + cs.map(function (c) { return '<tr><td><b>' + esc(c.name) + '</b>' + (c.role === 'admin' ? ' <span class="pill on">Admin</span>' : '') + (c.active ? '' : ' <span class="pill">Inactive</span>') + '<div class="muted small">' + esc(c.email) + '</div></td><td class="small">' + esc(c.clubs.join(', ')) + '</td><td class="num"><button class="btn2 sm" data-act="editcoach" data-v="' + c.id + '">Edit</button></td></tr>'; }).join('') + '</tbody></table></div></div>';
+        '<div class="card"><div class="scroll"><table><tbody>' + cs.map(function (c) { return '<tr><td><b>' + esc(c.name) + '</b>' + (c.role === 'admin' ? ' <span class="pill on">Admin</span>' : '') + (c.active ? '' : ' <span class="pill">Inactive</span>') + '<div class="muted small">' + esc(c.email) + (c.phone ? ' · ' + esc(fphone(c.phone)) : '') + '</div>' + (c.venmo || c.shirt ? '<div class="muted small">' + (c.venmo ? 'Venmo @' + esc(c.venmo) : '') + (c.shirt ? ' · Shirt ' + esc(c.shirt) + ' · Hoodie ' + esc(c.hoodie) : '') + '</div>' : '') + '</td><td class="small">' + esc(c.clubs.map(cname).join(', ')) + '</td><td class="num"><button class="btn2 sm" data-act="editcoach" data-v="' + c.id + '">Edit</button></td></tr>'; }).join('') + '</tbody></table></div></div>';
     } else if (S.adm === 'sections') {
       var ss = A.sections || [], es = A.editSec;
       if (es) {
@@ -395,6 +419,7 @@
     var done = function () { if (btn) btn.disabled = false; };
     var P;
     if (k === 'login') P = api('login', { email: o.email }).then(function () { loginView(o.email); });
+    else if (k === 'join') P = api('join', o).then(function () { joinView('', o.email); });
     else if (k === 'addkid') P = api('player.add', Object.assign(o, { club: S.club })).then(function (r) { S.d.players.push(r.player); S.att[r.player.id] = true; attQ[r.player.id] = true; saveAtt(); toast(r.player.first + ' added'); loadClub(); });
     else if (k === 'hours') P = api('hours.add', o).then(function (d) { S.d = d; S.tr = null; toast('Added'); render(); });
     else if (k === 'sub') P = api('sub.add', o).then(function (d) { S.d = d; toast('Request posted'); render(); });
@@ -459,6 +484,8 @@
     if (a === 'admdelhours') { if (!confirm('Delete this entry?')) return; api('hours.delete', { id: +v }).then(admLoad).catch(fail); return; }
     if (a === 'claim' || a === 'cancelsub' || a === 'approve') { api({ claim: 'sub.claim', cancelsub: 'sub.cancel', approve: 'sub.approve' }[a], { id: +v }).then(function (d) { S.d = d; render(); toast('Done'); }).catch(fail); return; }
     if (a === 'dellesson') { if (!confirm('Delete this lesson?')) return; api('lesson.delete', { id: +v }).then(function (d) { S.d = d; render(); }).catch(fail); return; }
+    if (a === 'copyinv') { var inp = el.parentNode.querySelector('input'); (navigator.clipboard ? navigator.clipboard.writeText(inp.value) : Promise.reject()).then(function () { toast('Invite link copied'); }).catch(function () { inp.select(); document.execCommand('copy'); toast('Invite link copied'); }); return; }
+    if (a === 'resetinv') { if (!confirm('Make a new invite link? The old one stops working.')) return; api('invite.get', { reset: true }).then(function (r) { S.A.invite = r.link; render(); toast('New invite link ready'); }).catch(fail); return; }
     if (a === 'adm') { S.adm = v; render(); admLoad(); return; }
     if (a === 'editcoach') { S.A.editCoach = (S.A.coaches || []).filter(function (c) { return c.id === +v; })[0]; render(); window.scrollTo(0, 0); return; }
     if (a === 'newcoach') { S.A.editCoach = null; render(); return; }
@@ -486,6 +513,8 @@
 
   // ---------- start ----------
   function fromLink() {
+    var j = location.hash.match(/join=([\w-]+)/);
+    if (j) { history.replaceState(null, '', location.pathname); joinView(j[1]); return true; }
     var m = location.hash.match(/t=([\w-]+)/);
     if (!m) return false;
     history.replaceState(null, '', location.pathname);

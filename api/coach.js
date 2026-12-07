@@ -95,18 +95,48 @@ async function pairRound(coach, b) {
 // ---------- actions ----------
 const A = {};
 
+async function sendLink(c, welcome) {
+    const t = token();
+    await q("insert into logins (token_hash, coach_id, expires) values ($1, $2, now() + interval '20 minutes')", [sha(t), c.id]);
+    const link = SITE + '/coach#t=' + t;
+    await mail(c.email, welcome ? 'Welcome to the BYC coaches portal' : 'Your BYC coaches sign-in link',
+      `<p>Hi ${esc(c.name.split(' ')[0])},</p>${welcome ? '<p>You’re all set up. Tap below to sign in to the coaches portal.</p>' : ''}<p><a href="${link}" style="display:inline-block;padding:12px 22px;background:#FFC83D;color:#0A0806;border-radius:999px;font-weight:700;text-decoration:none">Sign in to the coaches portal</a></p><p style="color:#666;font-size:13px">This link works once and expires in 20 minutes. Next time, go to ${SITE}/coach and enter your email.</p>`);
+}
+// Private invite link: /coach#join=CODE lets a new coach sign themselves up.
+async function inviteCode(reset) {
+  if (reset) await q('delete from settings where k = $1', ['coach_invite']);
+  const [r] = await q('select v from settings where k = $1', ['coach_invite']);
+  if (r) return r.v;
+  const v = token().slice(0, 22);
+  await q('insert into settings (k, v) values ($1, $2) on conflict (k) do nothing', ['coach_invite', v]);
+  return (await q('select v from settings where k = $1', ['coach_invite']))[0].v;
+}
+const SIZES = ['Youth S', 'Youth M', 'Youth L', 'Adult S', 'Adult M', 'Adult L', 'Adult XL', 'Adult 2XL', 'Adult 3XL'];
+A.join = async (b) => {
+  const code = clean(b.invite, 60);
+  if (!code || code !== await inviteCode(false)) throw bad('This invite link is no longer valid. Ask Coach Kiani for a new one.', 403);
+  const email = clean(b.email, 120).toLowerCase(), name = clean(b.name, 60).replace(/\s+/g, ' ');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw bad('Enter a valid email.');
+  if (name.split(' ').length < 2) throw bad('Enter your first and last name.');
+  const phone = clean(b.phone, 30); if (phone.replace(/\D/g, '').length < 10) throw bad('Enter your cell number.');
+  const venmo = clean(b.venmo, 40).replace(/^@+/, ''); if (!/^[A-Za-z0-9_-]{3,40}$/.test(venmo)) throw bad('Enter your Venmo username.');
+  const shirt = SIZES.includes(b.shirt) ? b.shirt : '', hoodie = SIZES.includes(b.hoodie) ? b.hoodie : '';
+  if (!shirt || !hoodie) throw bad('Pick your T-shirt and hoodie sizes.');
+  let [c] = await q('select * from coaches where lower(email) = $1', [email]);
+  if (c && !c.active) throw bad('This email can’t join right now. Ask Coach Kiani.', 403);
+  const fresh = !c;
+  if (c) [c] = await q('update coaches set name = $1, phone = $2, venmo = $3, shirt = $4, hoodie = $5 where id = $6 returning *', [name, phone, venmo, shirt, hoodie, c.id]);
+  else [c] = await q("insert into coaches (email, name, role, phone, venmo, shirt, hoodie) values ($1,$2,'coach',$3,$4,$5,$6) returning *", [email, name, phone, venmo, shirt, hoodie]);
+  await sendLink(c, true);
+  if (fresh) mail('info@backyardchessclub.com', 'New coach joined the portal: ' + name, `<p><b>${esc(name)}</b> joined the coaches portal.</p><p>${esc(email)} · ${esc(phone)}<br>Venmo: @${esc(venmo)}<br>T-shirt: ${esc(shirt)} · Hoodie: ${esc(hoodie)}</p><p>Assign their clubs in Admin → Coaches.</p>`).catch(() => {});
+  return { ok: true };
+};
 A.login = async (b) => {
   const email = clean(b.email, 120).toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw bad('Enter a valid email.');
   let [c] = await q('select * from coaches where lower(email) = $1', [email]);
   if (!c && ADMINS.includes(email)) [c] = await q("insert into coaches (email, name, role) values ($1, 'Coach Kiani', 'admin') returning *", [email]);
-  if (c && c.active) {
-    const t = token();
-    await q("insert into logins (token_hash, coach_id, expires) values ($1, $2, now() + interval '20 minutes')", [sha(t), c.id]);
-    const link = SITE + '/coach#t=' + t;
-    await mail(c.email, 'Your BYC coaches sign-in link',
-      `<p>Hi ${esc(c.name.split(' ')[0])},</p><p><a href="${link}" style="display:inline-block;padding:12px 22px;background:#FFC83D;color:#0A0806;border-radius:999px;font-weight:700;text-decoration:none">Sign in to the coaches portal</a></p><p style="color:#666;font-size:13px">This link works once and expires in 20 minutes. If you didn't ask for it, ignore this email.</p>`);
-  }
+  if (c && c.active) await sendLink(c, false);
   return { ok: true }; // same answer either way
 };
 
@@ -328,7 +358,11 @@ ADMIN['stats.get'] = async (b, req, res, me) => {
   return { days, since: first.since, totals: { ...tot, ...ses, new_visitors: nw.n || 0 }, daily, pages, sources, devices, os, browsers, cities, hours, weekdays, clicks, searches, sales,
     funnel: { visits: tot.visits || 0, register_visits: regVisits, checkouts: (E.checkout || {}).visits || 0, purchases: (E.purchase || {}).n || 0, revenue_cents: (E.purchase || {}).cents || 0, leads: (E.lead || {}).n || 0, signins: (E.signin || {}).n || 0 } };
 };
-ADMIN['coach.list'] = async () => ({ coaches: (await q('select id, email, name, role, clubs, active from coaches order by active desc, name')).map((c) => ({ ...c, clubs: c.clubs ? c.clubs.split('|') : [] })) });
+ADMIN['invite.get'] = async (b, req, res, me) => {
+  if (String(me.email || '').toLowerCase() !== OWNER) throw bad('Only Coach Kiani can invite coaches', 403);
+  return { link: SITE + '/coach#join=' + await inviteCode(!!b.reset) };
+};
+ADMIN['coach.list'] = async () => ({ coaches: (await q('select id, email, name, role, clubs, active, phone, venmo, shirt, hoodie from coaches order by active desc, name')).map((c) => ({ ...c, clubs: c.clubs ? c.clubs.split('|') : [] })) });
 ADMIN['coach.save'] = async (b) => {
   const email = clean(b.email, 120).toLowerCase(), name = clean(b.name, 60);
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !name) throw bad('Name and a valid email are required');
@@ -418,7 +452,7 @@ module.exports = async (req, res) => {
   try {
     await migrate();
     const action = String(b.action || '');
-    if (action === 'login' || action === 'verify' || action === 'logout') return send(200, await A[action](b, req, res));
+    if (action === 'login' || action === 'verify' || action === 'logout' || action === 'join') return send(200, await A[action](b, req, res));
     const me = await sessionCoach(req);
     if (!me) return send(401, { error: 'Please sign in' });
     if (action === 'me') return send(200, { me: pub(me) });

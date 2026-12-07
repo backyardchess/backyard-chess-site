@@ -169,3 +169,5 @@ details.card summary{cursor:pointer;font-weight:700}
 .rpar a:hover{text-decoration:underline}
 @media (max-width:560px){.rpar{margin-left:0;flex-wrap:wrap;gap:4px 12px;text-align:left}}
 @media (max-width:560px){.rrow{gap:6px}}
+.invbox{display:flex;gap:8px}.invbox input{flex:1;min-width:0;font-size:13px}
+.tabs[hidden]{display:none!important}
