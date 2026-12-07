@@ -780,7 +780,7 @@ class Component extends DCLogic {
     const shareCard = async () => {
       if (!me0) return;
       const url = 'https://www.backyardchessclub.com/leaderboard?u=' + encodeURIComponent(me.u);
-      const text = 'My Backyard Chess Club player card. Think you can beat me?';
+      const text = 'Check out my Backyard Chess player card!';
       const mobile = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
       if (mobile && navigator.share) { try { await navigator.share({ title: me.u + ' · BYC Player Card', text, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
       try { await navigator.clipboard.writeText(url); this.setState({ shareMsg: 'Link copied. Paste it anywhere to show off your card.' }); return; } catch (e) {}
