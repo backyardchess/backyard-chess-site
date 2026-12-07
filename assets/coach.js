@@ -548,5 +548,8 @@
     return true;
   }
   window.addEventListener('hashchange', fromLink);
+  window.addEventListener('hashchange', function () { var c = location.hash.match(/club=([^&]+)/); if (!c) return; var v = decodeURIComponent(c[1]); history.replaceState(null, '', location.pathname); if (CLUB_ORDER.indexOf(v) >= 0 && S.d) { S.club = v; S.att = {}; S.tab = 'club'; shell(); loadClub(); } });
+  (function () { var c = location.hash.match(/club=([^&]+)/); if (c) { try { var v = decodeURIComponent(c[1]); if (CLUB_ORDER.indexOf(v) >= 0) { S.club = v; try { sessionStorage.setItem('byc_club', v); } catch (e) {} } } catch (e) {} history.replaceState(null, '', location.pathname); }
+    else { try { var sv = sessionStorage.getItem('byc_club'); if (sv && CLUB_ORDER.indexOf(sv) >= 0) S.club = sv; } catch (e) {} } })();
   if (!fromLink()) load().catch(function () { if (!S.me) loginView(); });
 })();
