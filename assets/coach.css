@@ -155,3 +155,6 @@ details.card summary{cursor:pointer;font-weight:700}
 .gem .gi{font:800 16px Urbanist,sans-serif}
 .kid.out{background:linear-gradient(135deg,rgba(255,110,110,0.16),rgba(255,110,110,0.04));border-color:rgba(255,120,120,0.6);color:#fff;box-shadow:0 0 18px -8px rgba(255,110,110,0.85)}.kid.out .dot{background:#FF7A7A;border-color:#FF7A7A}
 .gem .gt small{white-space:nowrap}
+.segs{display:inline-flex;gap:4px;padding:4px;margin-top:14px;border-radius:999px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1)}
+.segs button{padding:7px 18px;border-radius:999px;border:0;background:transparent;color:rgba(255,255,255,0.7);font:700 13px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+.segs button.on{background:linear-gradient(135deg,#FFD66B,#F2A900);color:#1a1300;box-shadow:0 4px 14px -6px rgba(255,200,80,0.8)}

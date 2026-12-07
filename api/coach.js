@@ -54,7 +54,7 @@ const pub = (c) => c && { id: c.id, name: c.name, email: c.email, role: c.role, 
 async function loadSection(id) {
   const [s] = await q('select * from sections where id = $1', [id]);
   if (!s) throw bad('Section not found', 404);
-  const players = await q(`select p.id, p.first, p.last, p.club, p.grade, p.rating, sp.withdrawn from section_players sp join players p on p.id = sp.player_id where sp.section_id = $1 order by p.first, p.last`, [id]);
+  const players = await q(`select p.id, p.first, p.last, p.club, p.grade, p.rating, p.uscf_id, p.uscf_note, sp.withdrawn from section_players sp join players p on p.id = sp.player_id where sp.section_id = $1 order by p.first, p.last`, [id]);
   const rounds = await q('select n, day::text as day, status from rounds where section_id = $1 order by n', [id]);
   const games = await q('select id, round, board, white, black, result from games where section_id = $1 order by round, board', [id]);
   const absences = await q('select round, player_id as player, points from absences where section_id = $1', [id]);
@@ -126,17 +126,38 @@ A.logout = async (b, req, res) => {
   return { ok: true };
 };
 
+// Every club gets a Swiss ladder for the session; every registered kid is entered in their club's ladder.
+const LADDER_NAME = { 'Winter Park': 'Tal', 'Audubon Park': 'Capablanca', 'Fischer': 'Fischer', 'Magnus': 'Magnus', 'Windermere': 'Kasparov', 'Dr. Phillips': 'Karpov' };
+async function ensureLadders() {
+  const have = await q("select club from sections where kind = 'ladder' and status = 'active'");
+  for (const c of CLUBS.filter((c) => !have.some((h) => h.club === c))) {
+    await q("insert into sections (name, session, club, kind, absent_rule, bye_points, public, sort) values ($1, 'Winter 2026', $2, 'ladder', 'half_first', 1, true, 0)", [LADDER_NAME[c] + ' Ladder', c]);
+  }
+  // registered kids -> their club's active ladder; leave other clubs' ladders if they moved (Fischer <-> Magnus)
+  await q(`insert into section_players (section_id, player_id)
+    select s.id, p.id from registrations r join players p on p.id = r.player_id join sections s on s.club = p.club and s.kind = 'ladder' and s.status = 'active'
+    where p.active on conflict (section_id, player_id) do nothing`);
+  await q(`update section_players sp set withdrawn = true from sections s, players p
+    where sp.section_id = s.id and sp.player_id = p.id and s.kind = 'ladder' and s.status = 'active' and s.club <> p.club and not sp.withdrawn
+      and not exists (select 1 from games g where g.section_id = s.id and (g.white = p.id or g.black = p.id))`);
+  await q(`update section_players sp set withdrawn = false from sections s, players p
+    where sp.section_id = s.id and sp.player_id = p.id and s.kind = 'ladder' and s.status = 'active' and s.club = p.club and sp.withdrawn
+      and exists (select 1 from registrations r where r.player_id = p.id)`);
+}
 A.bootstrap = async (b, req, res, me) => {
   try { await splitBaldwin(); } catch (e) { splitDone = false; console.error('baldwin split failed', e && e.message); }
   if (me && me.clubs) me.clubs = me.clubs.replace('Baldwin Park', 'Fischer|Magnus');
-  const sections = await q("select id, name, session, club, kind, rounds_planned, status, absent_rule, public, sort from sections where status = 'active' order by sort, club, name");
+  
   const subs = await q(`select s.id, s.club, s.day::text as day, s.note, s.status, s.coach_id, c.name as coach, cl.name as claimed_by_name, s.claimed_by from subs s join coaches c on c.id = s.coach_id left join coaches cl on cl.id = s.claimed_by where s.day >= current_date - 1 and s.status <> 'cancelled' order by s.day`);
   const lessons = await q('select id, title, level, day::text as day, body, link, created_by from lessons order by coalesce(day, created::date) desc, id desc limit 40');
   const hours = await q("select id, day::text as day, club, role, hours, note from hours where coach_id = $1 and day > current_date - 70 order by day desc, id desc", [me.id]);
   const timesheets = await q('select period_end::text as period_end, submitted_at::text as submitted_at from timesheets where coach_id = $1 order by period_end desc limit 10', [me.id]);
   hours.forEach((h) => { h.hours = Number(h.hours); });
   try { await require('./_roster').syncFromStripe(false); } catch (e) { console.error('roster sync failed', e && e.message); }
-  const players = await q('select id, first, last, club, grade, rating from players where active order by first, last');
+  try { await ensureLadders(); } catch (e) { console.error('ladders failed', e && e.message); }
+  try { await require('./_uscf').refresh(q, 6); } catch (e) { console.error('uscf failed', e && e.message); }
+  const sections = await q("select id, name, session, club, kind, rounds_planned, status, absent_rule, public, sort from sections where status = 'active' order by sort, club, name");
+  const players = await q('select id, first, last, club, grade, rating, uscf_id from players where active order by first, last');
   const roster = await q("select r.session, coalesce(nullif(p.club, ''), r.club) as club, r.day_name, r.student, r.grade, r.parent, r.email, r.phone, r.missing, r.lichess, r.paid_at::text as paid_at, r.player_id from registrations r left join players p on p.id = r.player_id order by 2, lower(r.student)");
   // Coaches only get the parent's name and phone (for emergencies). Full contact info is for Coach Kiani only.
   const full = String(me.email || '').toLowerCase() === OWNER;
@@ -328,6 +349,12 @@ ADMIN['player.move'] = async (b, req, res, me) => {
   const club = CLUBS.includes(b.club) ? b.club : ''; if (!club || !int(b.id)) throw bad('Pick a club');
   await q('update players set club = $1 where id = $2', [club, int(b.id)]);
   return A.bootstrap(b, req, res, me);
+};
+ADMIN['uscf.refresh'] = async (b, req, res, me) => {
+  const sid = int(b.section_id);
+  const ids = sid ? (await q('select player_id from section_players where section_id = $1 and not withdrawn', [sid])).map((r) => r.player_id) : [];
+  const r = await require('./_uscf').refresh(q, 40, ids.slice(0, 40));
+  return { ...r, ...(sid ? await loadSection(sid) : {}) };
 };
 ADMIN['player.list'] = async () => ({ players: await q('select id, first, last, club, grade, rating, active from players order by active desc, first, last') });
 ADMIN['section.list'] = async () => ({ sections: await q('select s.*, (select count(*) from section_players sp where sp.section_id = s.id and not sp.withdrawn)::int as players, (select count(*) from rounds r where r.section_id = s.id)::int as rounds from sections s order by status, sort, session desc, name') });

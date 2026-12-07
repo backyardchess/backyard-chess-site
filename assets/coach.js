@@ -118,6 +118,13 @@
     var lastGames = last ? d.games.filter(function (g) { return g.round === last.n; }) : [];
     var pending = last && lastGames.some(function (g) { return g.black != null && !g.result; });
     h += '<span class="pill ' + (pending ? 'on' : 'ok') + '">' + (last ? 'Round ' + last.n + (pending ? ' live' : ' done') : 'Not started') + '</span></div>';
+    var view = S.open['view' + s.id] || 'rounds';
+    h += '<div class="segs"><button class="' + (view === 'rounds' ? 'on' : '') + '" data-act="secview" data-s="' + s.id + '" data-v="rounds">Rounds</button><button class="' + (view === 'standings' ? 'on' : '') + '" data-act="secview" data-s="' + s.id + '" data-v="standings">Standings</button></div>';
+    if (view === 'standings') {
+      h += '<div class="scroll" style="margin-top:12px">' + standingsTable(d) + '</div>';
+      if (S.me.role === 'admin') h += '<div class="row" style="margin-top:12px"><button class="btn2 sm" data-act="uscf" data-s="' + s.id + '">Refresh USCF ratings</button></div>';
+      return h + '</div>';
+    }
     if (pending) {
       h += '<p class="muted small" style="margin:10px 0 4px">Tap the result for each board. White is listed first.</p><div>' + lastGames.map(function (g) { return boardRow(g, byId); }).join('') + '</div>';
       var anyRes = lastGames.some(function (g) { return g.black != null && g.result; });
@@ -132,10 +139,10 @@
           return '<button class="kid ' + (on ? 'in' : 'out') + '" data-act="evp" data-s="' + s.id + '" data-p="' + p.id + '"><span class="dot"></span>' + esc(pname(p)) + '</button>';
         }).join('') + '</div>';
       } else {
-        h += '<p class="muted small" style="margin:10px 0">' + present.length + ' of ' + members.length + ' players marked here. Absent players get ' + (s.absent_rule === 'zero' ? '0' : s.absent_rule === 'half_all' ? '½' : '½ for their first missed round, then 0') + '.</p>';
+        h += '<p class="muted small" style="margin:10px 0">' + present.length + ' of ' + members.length + ' players marked here. Absent kids sit out: ' + (s.absent_rule === 'zero' ? '0 points' : s.absent_rule === 'half_all' ? '½ point' : '½ point the first time, then 0') + '.</p>';
       }
       if (s.rounds_planned && n > s.rounds_planned) h += '<p class="muted small">All ' + s.rounds_planned + ' planned rounds are done.</p>';
-      h += '<button class="btn" data-act="pair" data-s="' + s.id + '"' + (present.length < 2 ? ' disabled' : '') + '>Pair round ' + n + ' (' + present.length + ' players)</button>';
+      h += '<button class="btn" data-act="pair" data-s="' + s.id + '"' + (present.length < 2 ? ' disabled' : '') + '>Generate round ' + n + ' · ' + present.length + ' players</button>';
     }
     if (last) {
       var abs = d.absences.filter(function (a) { return a.round === last.n; });
@@ -143,7 +150,6 @@
         return '<div class="row sb" style="padding:6px 0"><span>' + esc(pname(byId[a.player])) + '</span><span class="res">' + [0, 0.5].map(function (v) { return '<button class="' + (a.points === v ? 'on' : '') + '" data-act="abs" data-s="' + s.id + '" data-r="' + a.round + '" data-p="' + a.player + '" data-v="' + v + '">' + fmt(v) + '</button>'; }).join('') + '</span></div>';
       }).join('') + '</details>';
     }
-    h += '<details style="margin-top:10px"' + (S.open['st' + s.id] ? ' open' : '') + ' data-act-toggle="st' + s.id + '"><summary>Standings</summary><div class="scroll">' + standingsTable(d) + '</div></details>';
     if (d.rounds.length > (pending ? 1 : 0)) {
       h += '<details style="margin-top:4px"' + (S.open['hist' + s.id] ? ' open' : '') + ' data-act-toggle="hist' + s.id + '"><summary>Earlier rounds (fix a result)</summary>' + d.rounds.slice().reverse().filter(function (r) { return !(pending && r.n === last.n); }).map(function (r) {
         return '<div style="margin:10px 0 4px" class="eb">Round ' + r.n + (r.day ? ' · ' + esc(nice(r.day)) : '') + '</div>' + d.games.filter(function (g) { return g.round === r.n; }).map(function (g) { return boardRow(g, byId); }).join('');
@@ -158,9 +164,11 @@
       R.map(function (x) { return '<button class="' + (g.result === x[0] ? 'on' : '') + '" data-act="res" data-g="' + g.id + '" data-v="' + x[0] + '" aria-label="' + x[1] + '">' + x[1] + '</button>'; }).join('') + '</span></div>';
   }
   function standingsTable(d) {
-    if (!d.standings.length) return '<p class="muted">No players yet.</p>';
-    return '<table><thead><tr><th>#</th><th>Player</th><th class="num">Pts</th><th class="num">Buc1</th><th class="num">BucT</th></tr></thead><tbody>' +
-      d.standings.map(function (r) { return '<tr><td>' + r.rank + '</td><td>' + esc(r.name) + '</td><td class="num"><b>' + fmt(r.score) + '</b></td><td class="num">' + fmt(r.buc1) + '</td><td class="num">' + fmt(r.bucT) + '</td></tr>'; }).join('') + '</tbody></table>';
+    if (!d.standings.length) return '<p class="muted">No players yet. Kids join automatically when their parents register.</p>';
+    var info = {}; (d.players || []).forEach(function (p) { info[p.id] = p; });
+    return '<table><thead><tr><th>#</th><th>Player</th><th class="num">USCF</th><th class="num">Pts</th><th class="num">Buc1</th><th class="num">BucT</th></tr></thead><tbody>' +
+      d.standings.filter(function (r) { return !(info[r.id] || {}).withdrawn; }).map(function (r) { var p = info[r.id] || {};
+        return '<tr><td>' + r.rank + '</td><td>' + esc(r.name) + '</td><td class="num">' + (r.rating ? r.rating : '<span class="muted small" title="' + esc(p.uscf_note || '') + '">Unrated</span>') + '</td><td class="num"><b>' + fmt(r.score) + '</b></td><td class="num">' + fmt(r.buc1) + '</td><td class="num">' + fmt(r.bucT) + '</td></tr>'; }).join('') + '</tbody></table>';
   }
 
   var attQ = {}, attT;
@@ -426,6 +434,8 @@
     if (a === 'movekid') { api('player.move', { id: +v, club: el.getAttribute('data-c') }).then(function (d) { S.d = d; render(); loadClub(); }).catch(fail); return; }
     if (a === 'att') { var cur = S.att[v]; var nx = cur === true ? false : cur === false ? null : true; if (nx === null) delete S.att[v]; else S.att[v] = nx; attQ[v] = nx; render(); clearTimeout(attT); attT = setTimeout(saveAtt, 500); return; }
     if (a === 'allhere') { clubPlayers().forEach(function (p) { S.att[p.id] = true; attQ[p.id] = true; }); render(); saveAtt(); return; }
+    if (a === 'secview') { S.open['view' + el.dataset.s] = v; render(); return; }
+    if (a === 'uscf') { el.disabled = true; el.textContent = 'Checking US Chess…'; api('uscf.refresh', { section_id: +el.dataset.s }).then(function (d2) { toast('Found ' + d2.found + ' of ' + d2.checked + ' on US Chess'); refreshSec(d2); }).catch(function (er) { fail(er); render(); }); return; }
     if (a === 'join') { api('section.join', { section_id: +el.dataset.s, player_id: +el.dataset.p }).then(refreshSec).catch(fail); return; }
     if (a === 'evp') { var key = 'ev' + el.dataset.s + '_' + el.dataset.p; S.open[key] = S.open[key] === false; render(); return; }
     if (a === 'pair') {
