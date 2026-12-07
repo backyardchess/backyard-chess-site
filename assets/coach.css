@@ -153,3 +153,4 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 details.card summary{cursor:pointer;font-weight:700}
 @media (max-width:560px){.tsday{flex-direction:column;align-items:flex-start;gap:8px}.tsd{width:auto}.tick{padding:6px 12px 6px 6px;font-size:13px}.card h3{white-space:nowrap}}
 .gem .gi{font:800 16px Urbanist,sans-serif}
+.kid.out{background:linear-gradient(135deg,rgba(255,110,110,0.16),rgba(255,110,110,0.04));border-color:rgba(255,120,120,0.6);color:#fff;box-shadow:0 0 18px -8px rgba(255,110,110,0.85)}.kid.out .dot{background:#FF7A7A;border-color:#FF7A7A}
