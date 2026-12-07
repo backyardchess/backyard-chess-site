@@ -71,6 +71,7 @@ const SIZES = ['Youth Small', 'Youth Medium', 'Youth Large', 'Youth XLarge', 'Ad
 const CLUBS = ['Winter Park · Monday', 'Audubon Park · Tuesday', 'Baldwin Park · Thursday', 'Windermere · Thursday', 'Dr. Phillips · Sunday'];
 A.save = async (b, req) => {
   const f = await sessionFamily(req); if (!f) throw bad('Not signed in', 401);
+  if (Array.isArray(b.kids) && String(b.phone || '').replace(/\D/g, '').length < 10 && !f.phone) throw bad('Please add a phone number so coaches can reach you.');
   await q("update families set name = coalesce(nullif($2, ''), name), phone = coalesce(nullif($3, ''), phone) where id = $1", [f.id, clean(b.name, 80), clean(b.phone, 30)]);
   if (Array.isArray(b.kids)) {
     const kids = b.kids.slice(0, 8).map((k) => ({ student: clean(k.student, 80).replace(/\s+/g, ' '), grade: GRADES.includes(k.grade) ? k.grade : '', club: CLUBS.includes(k.club) ? k.club : '',

@@ -90,7 +90,7 @@
     var draw = function (msg) {
       var b = modal('<h3>' + (first ? 'Set up your family' : 'Edit your family') + '</h3><p>' + (first ? 'Add each child once.<br>Registration and the shop fill in from here.' : 'Changes save to your account.') + '</p>' +
         '<label class="bacct-lab">Parent name<input class="bacct-f" data-k="name" autocomplete="name" placeholder="Your full name" value="' + esc(fam.name || '') + '"></label>' +
-        '<label class="bacct-lab">Phone (optional)<input class="bacct-f" data-k="phone" type="tel" autocomplete="tel" placeholder="(407) 555-0123" value="' + esc(fam.phone || '') + '"></label>' +
+        '<label class="bacct-lab">Phone<input class="bacct-f" data-k="phone" type="tel" autocomplete="tel" placeholder="(407) 555-0123" value="' + esc(fam.phone || '') + '"></label>' +
         kids.map(function (k, i) { return '<div class="bacct-kid" data-i="' + i + '"><div class="hd"><span>CHILD ' + (i + 1) + '</span>' + (kids.length > 1 ? '<button class="bacct-lnk" data-rm="' + i + '" style="padding:0;letter-spacing:0">Remove</button>' : '') + '</div>' +
           '<div class="bacct-2"><input class="bacct-f" data-f="first" placeholder="First name" autocapitalize="words" value="' + esc(k.first) + '"><input class="bacct-f" data-f="last" placeholder="Last name" autocapitalize="words" value="' + esc(k.last) + '"></div>' +
           '<div class="bacct-2"><select class="bacct-sel" data-f="grade">' + opts(GRADES, k.grade, 'Grade') + '</select><select class="bacct-sel" data-f="club">' + opts(CLUBS, k.club, 'Club day') + '</select></div>' +
@@ -107,6 +107,7 @@
         var cap = function (v) { return v.replace(/\s+/g, ' ').replace(/(^|[\s\-'’])(\p{Ll})/gu, function (m, a, c) { return a + c.toUpperCase(); }); };
         var list = kids.filter(function (k) { return k.first || k.last; }).map(function (k) { return { student: cap((k.first + ' ' + k.last).trim()), grade: k.grade, club: k.club, tee: k.tee, hoodie: k.hoodie }; });
         if (!fam.name) return draw('Please add your name.');
+        if (String(fam.phone || '').replace(/\D/g, '').length < 10) return draw('Please add a phone number so coaches can reach you.');
         if (!list.length) return draw('Please add at least one child.');
         if (list.some(function (k) { return k.student.split(' ').length < 2; })) return draw('Please add a first and last name for each child.');
         sv.disabled = true; sv.textContent = 'Saving…';
