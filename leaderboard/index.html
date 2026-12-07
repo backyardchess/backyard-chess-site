@@ -732,11 +732,13 @@ class Component extends DCLogic {
     const saveBlob = (blob) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileName(); document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); };
     const downloadCard = async () => { const b = await drawCard(true); if (b) { saveBlob(b); this.setState({ shareMsg: 'Saved. Post it to your story and tag your friends.' }); } };
     const shareCard = async () => {
-      const b = await drawCard(); if (!b) return;
-      const file = new File([b], fileName(), { type: 'image/png' });
-      const text = 'My Backyard Chess Club player card. Think you can beat me? Follow me on Lichess: https://lichess.org/@/' + me.u;
-      try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
-      saveBlob(b); this.setState({ shareMsg: 'Card saved. Send it to your friends or post it to your story.' });
+      if (!me0) return;
+      const url = 'https://www.backyardchessclub.com/leaderboard?u=' + encodeURIComponent(me.u);
+      const text = 'My Backyard Chess Club player card. Think you can beat me?';
+      const mobile = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+      if (mobile && navigator.share) { try { await navigator.share({ title: me.u + ' · BYC Player Card', text, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+      try { await navigator.clipboard.writeText(url); this.setState({ shareMsg: 'Link copied. Paste it anywhere to show off your card.' }); return; } catch (e) {}
+      this.setState({ shareMsg: 'Share this link: ' + url });
     };
     const openAll = () => this.setState({ showAll: true, allQ: '' });
     const closeAll = (e) => { if (!e || !e.target || e.currentTarget === e.target) this.setState({ showAll: false }); };
@@ -762,7 +764,10 @@ class Component extends DCLogic {
       const step = (now) => { const t = Math.min(1, (now - t0) / dur); window.scrollTo(0, y0 + (tgt() - y0) * ease(t)); if (t < 1) requestAnimationFrame(step); };
       requestAnimationFrame(step);
     };
-    const run = (v) => { const q = (v || '').trim(); if (this.inp) this.inp.value = q; this.setState({ q, typed: q, flip: !st.flip, shareMsg: '', caseOpen: false }); if (q && ALL.some((x) => x.id === q.toLowerCase())) setTimeout(landFx, 60); };
+    const run = (v) => { const q = (v || '').trim(); if (this.inp) this.inp.value = q; this.setState({ q, typed: q, flip: !st.flip, shareMsg: '', caseOpen: false }); const hit = q && ALL.find((x) => x.id === q.toLowerCase());
+      try { if (location.pathname.indexOf('/leaderboard') === 0 && location.pathname.indexOf('/standings') < 0) history.replaceState(null, '', '/leaderboard' + (hit ? '?u=' + encodeURIComponent(hit.u) : '')); } catch (e) {}
+      if (hit) setTimeout(landFx, 60); };
+    if (!st.deepU) { let du = ''; try { du = new URLSearchParams(location.search).get('u') || ''; } catch (e) {} setTimeout(() => { this.setState({ deepU: 1 }); if (du) setTimeout(() => run(du), 120); }, 0); }
     const lookup = (e) => { if (e && e.preventDefault) e.preventDefault(); run(this.inp ? this.inp.value : st.typed); };
     const typed = (st.typed || '').trim().toLowerCase();
     const q = (st.q || '').trim();
