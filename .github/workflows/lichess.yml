@@ -1,7 +1,7 @@
 name: Refresh Lichess leaderboard
 on:
   schedule:
-    - cron: '0 * * * *'   # every hour on the hour (UTC); GitHub may start it a few minutes late
+    - cron: '30 * * * *'   # every hour on the hour (UTC); GitHub may start it a few minutes late
   workflow_dispatch: {}
 permissions:
   contents: write
