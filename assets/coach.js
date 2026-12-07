@@ -170,16 +170,55 @@
   }
 
   // ---------- hours ----------
+  // ---------- hours: biweekly club timesheet (due every other Friday) ----------
+  var DOW = { 'Winter Park': 1, 'Audubon Park': 2, 'Fischer': 4, 'Magnus': 4, 'Windermere': 4, 'Dr. Phillips': 0 };
+  var PAY0 = Date.UTC(2026, 11, 11), DMS = 86400000;
+  function iso(t) { return new Date(t).toISOString().slice(0, 10); }
+  function periodEnd(dstr) { var t = Date.parse(dstr + 'T00:00:00Z'); var k = Math.ceil((t - PAY0) / DMS / 14); return iso(PAY0 + k * 14 * DMS); }
+  function shortDay(d) { return new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }); }
+  function onBreak(d) { return d >= '2026-12-21' && d <= '2027-01-03'; }
+  function tsInit(end) {
+    var st = iso(Date.parse(end + 'T00:00:00Z') - 13 * DMS), t = {};
+    S.d.hours.forEach(function (h) { if (h.day >= st && h.day <= end && DOW[h.club] != null) t[h.day + '|' + h.club] = true; });
+    S.ts = { end: end, start: st, ticks: t, dirty: false };
+  }
+  function tsSummary(entries) {
+    var by = {}; entries.forEach(function (e) { by[e.club] = (by[e.club] || 0) + 1; });
+    return Object.keys(by).sort(function (a, b) { return by[b] - by[a]; }).map(function (c) { return '<span class="tchip gem-' + gemOf(c) + '">' + by[c] + ' ' + esc(cname(c)) + '</span>'; }).join('');
+  }
   function hoursView() {
-    var hs = S.d.hours, wk = weekStart(), tot = hs.filter(function (x) { return x.day >= wk; }).reduce(function (a, x) { return a + x.hours; }, 0);
-    return '<span class="eb">Log your work</span><h1>Clubs <span class="g">worked</span></h1>' +
-      '<div class="card"><form data-form="hours" class="grid2"><label>Date<input type="date" name="day" value="' + today() + '" required></label>' +
-      '<label>Club<select name="club">' + S.d.clubs.concat(['Camp', 'Event', 'Other']).map(function (c) { return '<option' + (c === S.club ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></label>' +
-      '<label>Role<select name="role"><option>Lead coach</option><option selected>Coach</option><option>Assistant</option><option>Helper</option></select></label>' +
-      '<label>Hours<input type="number" name="hours" value="2" min="0.25" max="12" step="0.25" required></label>' +
-      '<label style="grid-column:1/-1">Note (optional)<input name="note" placeholder="Anything Coach Kiani should know"></label><button class="btn" type="submit">Log it</button></form></div>' +
-      '<div class="card"><div class="row sb"><h3>Recent</h3><span class="pill on">This week: ' + fmt(tot) + ' hrs</span></div>' +
-      (hs.length ? '<div class="scroll"><table><tbody>' + hs.map(function (x) { return '<tr><td>' + esc(nice(x.day)) + '</td><td>' + esc(x.club) + '<div class="muted small">' + esc(x.role) + (x.note ? ' · ' + esc(x.note) : '') + '</div></td><td class="num">' + fmt(x.hours) + ' h</td><td class="num"><button class="btn2 sm" data-act="delhours" data-v="' + x.id + '">✕</button></td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="muted">Nothing logged yet.</p>') + '</div>';
+    var cur = periodEnd(today()), prev = iso(Date.parse(cur + 'T00:00:00Z') - 14 * DMS);
+    if (!S.ts || (S.ts.end !== cur && S.ts.end !== prev)) tsInit(cur);
+    var T = S.ts, sub = (S.d.timesheets || []).filter(function (x) { return x.period_end === T.end; })[0];
+    var days = [], t0 = Date.parse(T.start + 'T00:00:00Z');
+    for (var i = 0; i < 14; i++) { var d = iso(t0 + i * DMS), w = new Date(d + 'T00:00:00Z').getUTCDay();
+      var cl = S.d.clubs.filter(function (c) { return DOW[c] === w; }); if (cl.length && !onBreak(d)) days.push([d, cl]); }
+    var picked = Object.keys(T.ticks).filter(function (k) { return T.ticks[k]; }).map(function (k) { var p = k.split('|'); return { day: p[0], club: p[1] }; });
+    var h = '<span class="eb">Due every other Friday</span><h1>Clubs <span class="g">worked</span></h1>' +
+      '<div class="gems" style="grid-template-columns:repeat(2,1fr)">' + [cur, prev].map(function (e) { var s2 = (S.d.timesheets || []).some(function (x) { return x.period_end === e; });
+        return '<button class="pchip' + (e === T.end ? ' on' : '') + '" data-act="tsper" data-v="' + e + '"><b>' + (e === cur ? 'Due ' : 'Was due ') + esc(shortDay(e)) + '</b><small>' + (s2 ? 'Submitted ✓' : 'Not submitted') + '</small></button>'; }).join('') + '</div>' +
+      '<div class="card"><div class="row sb"><h3>Tick every club you worked</h3><span class="muted small">' + esc(shortDay(T.start)) + ' – ' + esc(shortDay(T.end)) + '</span></div>' +
+      days.map(function (x) { return '<div class="tsday"><div class="tsd">' + esc(shortDay(x[0])) + '</div><div class="tsrow">' + x[1].map(function (c) { var k = x[0] + '|' + c, on = !!T.ticks[k];
+        return '<button class="tick gem-' + gemOf(c) + (on ? ' on' : '') + '" data-act="tstick" data-v="' + esc(k) + '"><span class="tbox">' + (on ? '✓' : '') + '</span>' + esc(cname(c)) + '</button>'; }).join('') + '</div></div>'; }).join('') +
+      '<div class="tsfoot"><div><b>' + picked.length + (picked.length === 1 ? ' club' : ' clubs') + '</b> <span class="tsum">' + tsSummary(picked) + '</span></div>' +
+      '<button class="btn" data-act="tssubmit">' + (sub && !T.dirty ? 'Submitted ✓ · Update' : 'Submit for ' + esc(shortDay(T.end))) + '</button></div>' +
+      (sub ? '<p class="muted small" style="margin-top:8px">Submitted ' + esc(nice(sub.submitted_at.slice(0, 10))) + '. You can still change it and submit again.</p>' : '') + '</div>';
+    var other = S.d.hours.filter(function (x) { return DOW[x.club] == null; });
+    h += '<details class="card"><summary>Worked a camp or event?</summary><form data-form="hours" class="grid2" style="margin-top:12px"><label>Date<input type="date" name="day" value="' + today() + '" required></label>' +
+      '<label>What<select name="club"><option>Camp</option><option>Event</option><option>Other</option></select></label>' +
+      '<label>Hours<input type="number" name="hours" value="2" min="0.25" max="12" step="0.25" required></label><label>Note<input name="note" placeholder="e.g. Nationals"></label><button class="btn" type="submit">Add it</button></form>' +
+      (other.length ? '<div class="scroll" style="margin-top:10px"><table><tbody>' + other.map(function (x) { return '<tr><td>' + esc(nice(x.day)) + '</td><td>' + esc(x.club) + (x.note ? '<div class="muted small">' + esc(x.note) + '</div>' : '') + '</td><td class="num">' + fmt(x.hours) + ' h</td><td class="num"><button class="btn2 sm" data-act="delhours" data-v="' + x.id + '">✕</button></td></tr>'; }).join('') + '</tbody></table></div>' : '') + '</details>';
+    if (S.me.owner) {
+      var R = S.tr || {};
+      h += '<div class="card"><div class="row sb"><h3>Team timesheets</h3><span class="muted small">' + esc(shortDay(T.end)) + ' payday</span></div>';
+      if (!R.d || R.d.period_end !== T.end) { if (!R.loading) { S.tr = { loading: true }; api('timesheet.report', { period_end: T.end }).then(function (r) { S.tr = { d: r }; if (S.tab === 'hours') render(); }).catch(fail); } h += '<p class="muted">Loading…</p>'; }
+      else h += R.d.coaches.map(function (c) { var cl = c.entries.filter(function (e) { return DOW[e.club] != null; }), ot = c.entries.filter(function (e) { return DOW[e.club] == null; });
+        return '<div class="tsteam"><div class="row sb"><b>' + esc(c.name) + '</b><span class="muted small">' + (c.submitted_at ? 'Submitted ' + esc(nice(c.submitted_at.slice(0, 10))) : 'Not submitted') + '</span></div>' +
+          '<div class="tsum" style="margin-top:6px">' + (cl.length ? tsSummary(cl) + '<span class="tchip tot">' + cl.length + ' clubs</span>' : '<span class="muted small">No clubs ticked</span>') + '</div>' +
+          (ot.length ? '<div class="muted small" style="margin-top:4px">+ ' + ot.map(function (e) { return esc(e.club) + ' ' + fmt(e.hours) + 'h' + (e.note ? ' (' + esc(e.note) + ')' : ''); }).join(', ') + '</div>' : '') + '</div>'; }).join('');
+      h += '</div>';
+    }
+    return h;
   }
   function weekStart() { var d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
 
@@ -349,7 +388,7 @@
     var P;
     if (k === 'login') P = api('login', { email: o.email }).then(function () { loginView(o.email); });
     else if (k === 'addkid') P = api('player.add', Object.assign(o, { club: S.club })).then(function (r) { S.d.players.push(r.player); S.att[r.player.id] = true; attQ[r.player.id] = true; saveAtt(); toast(r.player.first + ' added'); loadClub(); });
-    else if (k === 'hours') P = api('hours.add', o).then(function (d) { S.d = d; toast('Logged'); render(); });
+    else if (k === 'hours') P = api('hours.add', o).then(function (d) { S.d = d; S.tr = null; toast('Added'); render(); });
     else if (k === 'sub') P = api('sub.add', o).then(function (d) { S.d = d; toast('Request posted'); render(); });
     else if (k === 'incident') P = api('incident.add', o).then(function () { toast('Report sent to Coach Kiani'); f.reset(); });
     else if (k === 'feedback') P = api('feedback.add', o).then(function () { toast('Sent anonymously. Thank you.'); f.reset(); });
@@ -379,6 +418,10 @@
     if (a === 'tab') { S.tab = v; render(); window.scrollTo(0, 0); if (v === 'club') loadClub(); if (v === 'admin') admLoad(); if (v === 'stats') statsLoad(); return; }
     if (a === 'logout') { api('logout').finally(function () { S.me = null; loginView(); }); return; }
     if (a === 'relogin') { loginView(); return; }
+    if (a === 'tsper') { tsInit(v); render(); return; }
+    if (a === 'tstick') { S.ts.ticks[v] = !S.ts.ticks[v]; S.ts.dirty = true; render(); return; }
+    if (a === 'tssubmit') { var tk = Object.keys(S.ts.ticks).filter(function (k) { return S.ts.ticks[k]; }).map(function (k) { var p = k.split('|'); return { day: p[0], club: p[1] }; });
+      var keepEnd = S.ts.end; api('timesheet.save', { period_end: keepEnd, ticks: tk, submit: true }).then(function (d) { S.d = d; tsInit(keepEnd); S.tr = null; toast('Submitted. Thanks!'); render(); }).catch(fail); return; }
     if (a === 'club') { S.club = v; S.att = {}; render(); loadClub(); return; }
     if (a === 'movekid') { api('player.move', { id: +v, club: el.getAttribute('data-c') }).then(function (d) { S.d = d; render(); loadClub(); }).catch(fail); return; }
     if (a === 'att') { var cur = S.att[v]; var nx = cur === true ? false : cur === false ? null : true; if (nx === null) delete S.att[v]; else S.att[v] = nx; attQ[v] = nx; render(); clearTimeout(attT); attT = setTimeout(saveAtt, 500); return; }

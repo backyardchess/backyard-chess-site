@@ -130,3 +130,25 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 @media (prefers-reduced-motion:reduce){.gem::after,.gem.gem-diamond::before{animation:none}}
 @media (min-width:700px){.gems{gap:8px}.gem{padding-right:14px;gap:8px}.gem .gt b{font-size:16px}}
 @media (min-width:700px){.gems{display:grid;grid-template-columns:repeat(3,1fr)}.gem{min-width:0}.gem .gn{margin-left:auto}}
+.pchip{display:flex;flex-direction:column;gap:2px;padding:12px 16px;border-radius:18px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.04);color:#fff;font-family:inherit;text-align:left;cursor:pointer}
+.pchip b{font:800 16px Urbanist,sans-serif}.pchip small{font-size:12px;color:rgba(255,255,255,0.6)}
+.pchip.on{border-color:rgba(255,200,80,0.7);background:linear-gradient(135deg,rgba(255,200,80,0.16),rgba(255,200,80,0.03));box-shadow:0 0 22px -10px rgba(255,200,80,0.9)}
+.gems:has(.pchip){display:grid}
+.tsday{display:flex;align-items:center;gap:14px;padding:10px 0;border-top:1px solid rgba(255,255,255,0.07)}
+.tsday:first-of-type{margin-top:10px}
+.tsd{width:96px;flex:0 0 auto;font-weight:700;font-size:13px;color:rgba(255,255,255,0.75);white-space:nowrap}
+.tsrow{display:flex;flex-wrap:wrap;gap:8px}
+.tick{display:flex;align-items:center;gap:8px;padding:8px 14px 8px 8px;border-radius:999px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.8);font:700 14px 'Plus Jakarta Sans',sans-serif;cursor:pointer;white-space:nowrap;transition:transform .12s}
+.tick:active{transform:scale(.96)}
+.tick .tbox{width:22px;height:22px;border-radius:7px;border:2px solid rgba(255,255,255,0.35);display:grid;place-items:center;font-size:13px}
+.tick.on{background:var(--gem);color:#fff;border-color:rgba(255,255,255,0.4);box-shadow:0 0 16px -6px var(--glow)}
+.tick.on .tbox{background:rgba(255,255,255,0.9);border-color:#fff;color:#111}
+.tick.on.gem-platinum,.tick.on.gem-diamond,.tick.on.gem-opal{color:#111}
+.tsfoot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.1)}
+.tsum{display:inline-flex;flex-wrap:wrap;gap:6px;vertical-align:middle}
+.tchip{padding:3px 10px;border-radius:999px;background:var(--gem);font-size:12px;font-weight:800;color:#fff;white-space:nowrap}
+.tchip.gem-platinum,.tchip.gem-diamond,.tchip.gem-opal{color:#111}
+.tchip.tot{background:rgba(255,200,80,0.18);color:#FFD27A;border:1px solid rgba(255,200,80,0.5)}
+.tsteam{padding:12px 0;border-top:1px solid rgba(255,255,255,0.07)}
+details.card summary{cursor:pointer;font-weight:700}
+@media (max-width:560px){.tsday{flex-direction:column;align-items:flex-start;gap:8px}.tsd{width:auto}.tick{padding:6px 12px 6px 6px;font-size:13px}.card h3{white-space:nowrap}}

@@ -132,7 +132,8 @@ A.bootstrap = async (b, req, res, me) => {
   const sections = await q("select id, name, session, club, kind, rounds_planned, status, absent_rule, public, sort from sections where status = 'active' order by sort, club, name");
   const subs = await q(`select s.id, s.club, s.day::text as day, s.note, s.status, s.coach_id, c.name as coach, cl.name as claimed_by_name, s.claimed_by from subs s join coaches c on c.id = s.coach_id left join coaches cl on cl.id = s.claimed_by where s.day >= current_date - 1 and s.status <> 'cancelled' order by s.day`);
   const lessons = await q('select id, title, level, day::text as day, body, link, created_by from lessons order by coalesce(day, created::date) desc, id desc limit 40');
-  const hours = await q('select id, day::text as day, club, role, hours, note from hours where coach_id = $1 order by day desc, id desc limit 30', [me.id]);
+  const hours = await q("select id, day::text as day, club, role, hours, note from hours where coach_id = $1 and day > current_date - 70 order by day desc, id desc", [me.id]);
+  const timesheets = await q('select period_end::text as period_end, submitted_at::text as submitted_at from timesheets where coach_id = $1 order by period_end desc limit 10', [me.id]);
   hours.forEach((h) => { h.hours = Number(h.hours); });
   try { await require('./_roster').syncFromStripe(false); } catch (e) { console.error('roster sync failed', e && e.message); }
   const players = await q('select id, first, last, club, grade, rating from players where active order by first, last');
@@ -140,7 +141,7 @@ A.bootstrap = async (b, req, res, me) => {
   // Coaches only get the parent's name and phone (for emergencies). Full contact info is for Coach Kiani only.
   const full = String(me.email || '').toLowerCase() === OWNER;
   const rosterOut = full ? roster : roster.map((r) => ({ session: r.session, club: r.club, day_name: r.day_name, student: r.student, grade: r.grade, parent: r.parent, phone: r.phone, player_id: r.player_id }));
-  return { me: pub(me), clubs: CLUBS, sections, players, roster: rosterOut, subs, lessons, hours };
+  return { me: pub(me), clubs: CLUBS, sections, players, roster: rosterOut, subs, lessons, hours, timesheets };
 };
 
 A['attendance.get'] = async (b) => {
@@ -203,6 +204,23 @@ A['hours.add'] = async (b, req, res, me) => {
   if (!d || !(CLUBS.includes(club) || club === 'Camp' || club === 'Event' || club === 'Other')) throw bad('Pick a date and club');
   const h = num(b.hours); if (h == null || h <= 0 || h > 12) throw bad('Hours must be between 0 and 12');
   await q('insert into hours (coach_id, day, club, role, hours, note) values ($1,$2,$3,$4,$5,$6)', [me.id, d, club, clean(b.role, 30) || 'Coach', h, clean(b.note, 300)]);
+  return A.bootstrap(b, req, res, me);
+};
+// Biweekly timesheets: periods are 14 days ending on a payday Friday (Dec 11 2026, then every other Friday).
+const PAY_ANCHOR = Date.UTC(2026, 11, 11), DAYMS = 86400000;
+const CLUB_DOW = { 'Winter Park': 1, 'Audubon Park': 2, 'Fischer': 4, 'Magnus': 4, 'Windermere': 4, 'Dr. Phillips': 0 };
+const isPeriodEnd = (d) => { const t = Date.parse(d + 'T00:00:00Z'); return !isNaN(t) && ((t - PAY_ANCHOR) / DAYMS) % 14 === 0; };
+const periodStart = (end) => new Date(Date.parse(end + 'T00:00:00Z') - 13 * DAYMS).toISOString().slice(0, 10);
+A['timesheet.save'] = async (b, req, res, me) => {
+  const end = day(b.period_end); if (!end || !isPeriodEnd(end)) throw bad('Pick a pay period');
+  const start = periodStart(end);
+  const ticks = (Array.isArray(b.ticks) ? b.ticks : []).slice(0, 60).map((t) => ({ d: day(t.day), c: clean(t.club, 40) }))
+    .filter((t) => t.d && t.d >= start && t.d <= end && CLUB_DOW[t.c] === new Date(t.d + 'T00:00:00Z').getUTCDay());
+  const keep = (await q("select 1 from timesheets where coach_id = $1 and period_end = $2", [me.id, end])).length;
+  const ops = [["delete from hours where coach_id = $1 and day between $2 and $3 and club not in ('Camp', 'Event', 'Other')", [me.id, start, end]]];
+  ticks.forEach((t) => ops.push(["insert into hours (coach_id, day, club, role, hours, note) values ($1,$2,$3,'Coach',2,'')", [me.id, t.d, t.c]]));
+  if (b.submit) ops.push(['insert into timesheets (coach_id, period_end) values ($1,$2) on conflict (coach_id, period_end) do update set submitted_at = now()', [me.id, end]]);
+  await tx(ops);
   return A.bootstrap(b, req, res, me);
 };
 A['hours.delete'] = async (b, req, res, me) => {
@@ -335,6 +353,14 @@ ADMIN['section.delete'] = async (b) => {
   if (r.length) throw bad('This section has rounds. Mark it Done instead.');
   await tx([['delete from section_players where section_id = $1', [id]], ['delete from sections where id = $1', [id]]]);
   return ADMIN['section.list']();
+};
+ADMIN['timesheet.report'] = async (b, req, res, me) => {
+  if (!me || String(me.email || '').toLowerCase() !== OWNER) throw bad('Only Coach Kiani can see timesheets', 403);
+  const end = day(b.period_end); if (!end || !isPeriodEnd(end)) throw bad('Pick a pay period');
+  const start = periodStart(end);
+  const coaches = await q('select c.id, c.name, t.submitted_at::text as submitted_at from coaches c left join timesheets t on t.coach_id = c.id and t.period_end = $1 where c.active order by c.name', [end]);
+  const rows = await q('select coach_id, day::text as day, club, hours, note from hours where day between $1 and $2 order by day', [start, end]);
+  return { period_end: end, start, coaches: coaches.map((c) => ({ ...c, entries: rows.filter((r) => r.coach_id === c.id).map((r) => ({ day: r.day, club: r.club, hours: Number(r.hours), note: r.note })) })) };
 };
 ADMIN['hours.report'] = async (b) => {
   const from = day(b.from) || '2000-01-01', to = day(b.to) || '2100-01-01';
