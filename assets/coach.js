@@ -75,7 +75,7 @@
     var h = '<div class="row sb"><div class="stack" style="gap:6px"><span class="eb">' + esc(nice(S.day)) + '</span><h1>Club <span class="g">day</span></h1></div>' +
       '<label style="width:170px">Date<input type="date" data-act-change="day" value="' + S.day + '"></label></div>' +
       '<div class="gems">' + order.map(function (c) { var g = GEMS[c] || [c, 'ruby', '', c]; var n = (S.d.roster || []).filter(function (r) { return r.club === c; }).length;
-        return '<button class="gem gem-' + g[1] + (c === S.club ? ' on' : '') + '" data-act="club" data-v="' + esc(c) + '"><span class="gi">' + (GEMICON[g[1]] || '♦') + '</span><span class="gt"><b>' + esc(g[0]) + '</b><small>' + esc(g[3] + (g[2] ? ' · ' + g[2] : '')) + '</small></span>' + (n ? '<span class="gn">' + n + '</span>' : '') + '</button>'; }).join('') + '</div>';
+        return '<button class="gem gem-' + g[1] + (c === S.club ? ' on' : '') + '" data-act="club" data-v="' + esc(c) + '"><span class="gi">' + n + '</span><span class="gt"><b>' + esc(g[0]) + '</b><small>' + esc(g[3] + (g[2] ? ' · ' + g[2] : '')) + '</small></span>' + '</button>'; }).join('') + '</div>';
     var reg = (S.d.roster || []).filter(function (r) { return r.club === S.club; });
     var sessName = reg.length ? reg[0].session : 'Winter 2026';
     h += '<div class="card"><div class="row sb"><h3 class="clubhead"><span class="dot gem-' + gemOf(S.club) + '"></span>' + esc(cname(S.club)) + ' · ' + esc(sessName) + ' roster <span class="muted small">' + reg.length + ' registered</span></h3>' +
