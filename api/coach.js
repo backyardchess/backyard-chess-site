@@ -111,7 +111,7 @@ async function inviteCode(reset) {
   await q('insert into settings (k, v) values ($1, $2) on conflict (k) do nothing', ['coach_invite', v]);
   return (await q('select v from settings where k = $1', ['coach_invite']))[0].v;
 }
-const SIZES = ['Youth S', 'Youth M', 'Youth L', 'Adult S', 'Adult M', 'Adult L', 'Adult XL', 'Adult 2XL', 'Adult 3XL'];
+const SIZES = ['Adult S', 'Adult M', 'Adult L', 'Adult XL', 'Adult 2XL', 'Adult 3XL'];
 A.join = async (b) => {
   const code = clean(b.invite, 60);
   if (!code || code !== await inviteCode(false)) throw bad('This invite link is no longer valid. Ask Coach Kiani for a new one.', 403);

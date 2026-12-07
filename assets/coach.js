@@ -35,7 +35,7 @@
       '</div></div>';
   }
 
-  var SIZES = ['Youth S', 'Youth M', 'Youth L', 'Adult S', 'Adult M', 'Adult L', 'Adult XL', 'Adult 2XL', 'Adult 3XL'];
+  var SIZES = ['Adult S', 'Adult M', 'Adult L', 'Adult XL', 'Adult 2XL', 'Adult 3XL'];
   function joinView(code, done) {
     tabsEl.hidden = true; whoEl.innerHTML = '';
     var sz = function (n) { return '<select name="' + n + '" required><option value="">Pick a size</option>' + SIZES.map(function (x) { return '<option>' + x + '</option>'; }).join('') + '</select>'; };
