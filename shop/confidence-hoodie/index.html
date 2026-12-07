@@ -140,6 +140,7 @@ html.zen .intro .hole{background:radial-gradient(circle at 50% 50%,rgba(7,6,10,0
 .hostwel{position:fixed;inset:0;z-index:55;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(5,4,8,0.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}.hostwel .hw{max-width:520px;width:100%;border-radius:28px;padding:38px 32px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;background:radial-gradient(120% 80% at 50% 0%,rgba(180,107,255,0.32),rgba(11,9,16,0) 65%),radial-gradient(90% 60% at 100% 100%,rgba(255,110,199,0.2),rgba(11,9,16,0) 70%),#0B0910;border:1px solid rgba(255,110,199,0.55);box-shadow:0 30px 90px -30px rgba(200,120,255,0.75);animation:popA .6s cubic-bezier(.2,.8,.2,1) both}.hostwel .hwico{font-size:46px;line-height:1;filter:drop-shadow(0 0 14px rgba(255,110,199,0.8))}
 @media (max-width:620px){.grpp{display:none!important}}
 .srchbtn{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.04);color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color .2s,color .2s}.srchbtn:hover{border-color:#FFC83D;color:#FFC83D}
+.wvfile{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:14px;border:1px solid rgba(110,231,160,0.45);background:rgba(110,231,160,0.07)}.wvfilechk{flex:0 0 32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#6EE7A0;color:#06140C;font-weight:800}
 .wvbox{max-height:260px;overflow:auto;padding:18px 20px;border-radius:14px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.03);font-size:13.5px;line-height:1.65;color:rgba(255,255,255,0.82);overscroll-behavior:contain}
 .wvbox p{margin:0 0 12px}.wvtitle{display:block;color:#fff;font-size:14px;letter-spacing:.04em;margin-bottom:4px}.wvclub{display:block;color:#FFC83D;font-size:12px;font-weight:700;margin-bottom:12px;text-transform:uppercase;letter-spacing:.12em}
 .wvsign{color:#fff;font-weight:600}
@@ -422,10 +423,11 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
 </div>
 </template>
 <div id="dc-root"></div>
-<script src="/assets/dc-lite.js?v=811845cb"></script>
-<script src="/assets/carousel.js?v=811845cb" defer></script>
-<script src="/assets/cart.js?v=811845cb" defer></script>
-<script src="/assets/search.js?v=811845cb" defer></script>
+<script src="/assets/dc-lite.js?v=b8503697"></script>
+<script src="/assets/carousel.js?v=b8503697" defer></script>
+<script src="/assets/cart.js?v=b8503697" defer></script>
+<script src="/assets/search.js?v=b8503697" defer></script>
+<script src="/assets/account.js?v=b8503697" defer></script>
 <script>
 
 class Component extends DCLogic {
@@ -453,7 +455,7 @@ class Component extends DCLogic {
       open: (e) => { if (e && e.preventDefault) e.preventDefault(); if (p.sold) return; setUrl('/shop/' + p.id); this.setState({ modal: p.id, size: sizeFor(p), qty: 1 }); },
       imgStyle: 'aspect-ratio:1/1;height:auto;object-fit:cover;' + (p.sold ? 'opacity:0.45' : ''),
       card: 'padding:12px;display:flex;flex-direction:column;gap:14px;text-decoration:none;color:#FFFFFF;cursor:' + (p.sold ? 'default' : 'pointer') + ';animation:' + anim + ' .7s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:' + Math.min(i * 50, 700) + 'ms' }));
-    const sizeFor = (p) => { const ok = p.sizes.filter((z) => z.stock === null || z.stock > 0); return p.one ? p.sizes[0].size : (ok.length === 1 ? ok[0].size : ''); };
+    const sizeFor = (p) => { const ok = p.sizes.filter((z) => z.stock === null || z.stock > 0); if (p.one) return p.sizes[0].size; let pref = ''; try { const kind = /hoodie/.test(p.id) ? 'hoodie' : /tee/.test(p.id) ? 'tee' : /polo/.test(p.id) ? 'polo' : /jacket/.test(p.id) ? 'jacket' : ''; const f = window.BYCFamily; pref = (f && f.sizes && f.sizes[kind]) || ''; } catch (e) {} if (pref && ok.some((z) => z.size === pref)) return pref; return ok.length === 1 ? ok[0].size : ''; };
     const onShop = () => { try { return location.pathname.indexOf('/shop') === 0; } catch (e) { return false; } };
     const setUrl = (u) => { try { if (onShop()) history.replaceState(null, '', u); } catch (e) {} };
     if (!st.deep) { let d = null; try { const parts = location.pathname.split('/'); if (parts[1] === 'shop' && parts[2]) d = all.find((p) => p.id === parts[2]); } catch (e) {} setTimeout(() => { const s2 = { deep: 1 }; if (d) { s2.cat = d.cat === 'supplies' ? 'supplies' : 'all'; if (!d.sold) { s2.modal = d.id; s2.size = sizeFor(d); s2.qty = 1; } } this.setState(s2); }, 0); }

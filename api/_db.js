@@ -72,6 +72,14 @@ create table if not exists subs (id serial primary key, coach_id int not null, c
 create table if not exists incidents (id serial primary key, coach_id int not null, club text not null, day date not null, at_time text not null default '', kind text not null, players text not null default '', description text not null, action text not null default '', parent_notified boolean not null default false, created timestamptz not null default now());
 create table if not exists lessons (id serial primary key, title text not null, level text not null default '', day date, body text not null default '', link text not null default '', created_by int, created timestamptz not null default now());
 create index if not exists games_section on games (section_id, round);
+create table if not exists families (id serial primary key, email text unique not null, name text not null default '', phone text not null default '', sizes text not null default '{}', created timestamptz not null default now(), last_seen timestamptz);
+create table if not exists family_kids (id serial primary key, family_id int not null, student text not null, grade text not null default '', club text not null default '', lichess text not null default '', updated timestamptz not null default now());
+create table if not exists family_waivers (id serial primary key, family_id int not null, student text not null, club text not null, version text not null, signature text not null, signed_at timestamptz not null default now(), ip text not null default '');
+create table if not exists family_codes (email text primary key, code_hash text not null, expires timestamptz not null, tries int not null default 0);
+create table if not exists family_sessions (token_hash text primary key, family_id int not null, expires timestamptz not null, created timestamptz not null default now());
+create table if not exists family_orders (session_id text primary key, family_id int, email text not null default '', kind text not null default '', amount_cents int not null default 0, summary text not null default '', paid_at timestamptz not null default now());
+create index if not exists family_kids_f on family_kids (family_id);
+create index if not exists family_waivers_f on family_waivers (family_id);
 `;
 let ready = null;
 function migrate() {

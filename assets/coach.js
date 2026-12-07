@@ -24,7 +24,7 @@
     app.innerHTML = '<div class="card gold" style="max-width:460px;margin:40px auto"><div class="stack">' +
       '<span class="eb">Coaches portal</span><h1>Sign <span class="g">in</span></h1>' +
       (sent ? '<p>Check your email. We sent a sign-in link to <b>' + esc(sent) + '</b>.<br>It works once and expires in 20 minutes.</p><button class="btn2" data-act="relogin">Use a different email</button>'
-        : '<p class="muted">Enter the email Coach Kiani has on file. We’ll email you a one-tap sign-in link.</p>' +
+        : '<p class="muted">Sign in with your email.<br>We’ll send you a link to log in.</p>' +
           '<form data-form="login" class="stack"><label>Email<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label><button class="btn" type="submit">Email me a sign-in link</button></form>') +
       '</div></div>';
   }

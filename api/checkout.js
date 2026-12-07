@@ -3,6 +3,8 @@
 const CAT = require('./_catalog.json');
 const crypto = require('crypto');
 const { WAIVER_VERSION, waiverText } = require('./_waiver.js');
+const db = require('./_db');
+const FAM = require('./_family');
 // host-family link: sha256 of the private code. Hosts get 50% off each lesson they attend ($27.50 per attended lesson); Suites are not discounted.
 const HOST_HASHES = ['0324281b77b5d194de50f017a24a30a11b0804fc97464ac8a05715fcd5b24cd3'];
 const hostOf = (code) => { const c = clean(code, 40); return !!c && HOST_HASHES.includes(crypto.createHash('sha256').update(c).digest('hex')); };
@@ -56,6 +58,18 @@ module.exports = async (req, res) => {
   };
 
   let li = 0; const kinds = []; const desc = []; let parentName = ''; const waivers = [];
+  // signed-in family (optional): lets a waiver already on file count, and saves children and sizes for next time
+  let fam = null, onFileOk = false, freshWaiver = null; const famKids = [];
+  const sessBody = body.type === 'session' ? body : body.type === 'cart' ? body.session : null;
+  try {
+    if (db.connected()) {
+      await db.migrate(); fam = await FAM.sessionFamily(req);
+      if (fam && sessBody && sessBody.waiver && sessBody.waiver.onFile === true) {
+        const pairs = (Array.isArray(sessBody.kids) ? sessBody.kids : []).map((k) => [clean(k.student, 80), clean(k.club, 60).replace('Baldwin Park · Monday', 'Winter Park · Monday')]);
+        onFileOk = await FAM.waiverOnFile(fam.id, WAIVER_VERSION, pairs);
+      }
+    }
+  } catch (e) { console.error('family lookup failed', e && e.message); fam = null; }
   const fail = (msg) => { throw Object.assign(new Error(msg), { user: true }); };
 
   const addShop = (rawItems) => {
@@ -100,13 +114,18 @@ module.exports = async (req, res) => {
     const names = [];
     const nk = (v) => clean(v, 80).toLowerCase().replace(/\s+/g, ' ');
     const w = b.waiver || {};
-    if (w.agreed !== true || !nk(w.signature) || nk(w.signature) !== nk(parent)) fail('Please sign the Host Venue Release and Waiver with your full name (it must match the parent name).');
+    const onFile = w.onFile === true && onFileOk;
+    if (!onFile && (w.agreed !== true || !nk(w.signature) || nk(w.signature) !== nk(parent))) fail('Please sign the Host Venue Release and Waiver with your full name (it must match the parent name).');
     const byClub = {};
     for (const k of kids) { const c = clean(k.club, 60).replace('Baldwin Park · Monday', 'Winter Park · Monday'); (byClub[c] = byClub[c] || []).push(clean(k.student, 80)); }
     const signedAt = new Date().toISOString();
     const ip = clean(String(req.headers['x-forwarded-for'] || '').split(',')[0], 60);
-    for (const [club, children] of Object.entries(byClub)) waivers.push({ club, children, parent, signature: clean(w.signature, 80), signedAt, ip, version: WAIVER_VERSION, ...waiverText(parent, children, club) });
-    meta('waiver', `signed by ${clean(w.signature, 80)} at ${signedAt} (${WAIVER_VERSION}, ${ip || 'ip n/a'})`);
+    if (onFile) meta('waiver', `on file in parent account ${fam.email} (${WAIVER_VERSION})`);
+    else {
+      for (const [club, children] of Object.entries(byClub)) waivers.push({ club, children, parent, signature: clean(w.signature, 80), signedAt, ip, version: WAIVER_VERSION, ...waiverText(parent, children, club) });
+      meta('waiver', `signed by ${clean(w.signature, 80)} at ${signedAt} (${WAIVER_VERSION}, ${ip || 'ip n/a'})`);
+      freshWaiver = { signature: clean(w.signature, 80), ip, pairs: Object.entries(byClub).flatMap(([club, children]) => children.map((c) => [c, club])) };
+    }
     if (host && b.hostAgreed !== true) fail('Please read and agree to the Host Family Requirements.');
     if (host) meta('host_family', 'yes, agreed to Host Family Requirements');
     for (let n = 0; n < kids.length; n++) {
@@ -128,7 +147,7 @@ module.exports = async (req, res) => {
       const cents = Math.round(pre * 100) - Math.round(pre * sibPct);
       line(li++, s.name, `${student} · ${grade} · ${club}${missed ? ` · missing ${missedDates.join(', ')} (−$${missed * s.per_missed})` : ''}${offTxt}${skips.length ? ` · no ${skips.join(' or ')} Suite (−$${skipOff})` : ''}${sibPct ? ` · sibling discount ${sibPct}%` : ''}${hostOff ? ` · host family 50% off ${attended} lessons (−$${hostOff.toFixed(2).replace('.00', '')})` : ''}${host ? ' · late fee waived' : early ? ' · early bird' : ''}`, cents, 1);
       meta(`student_${n + 1}`, `${student} | ${grade} | ${club} | missing: ${missedDates.join(', ') || 'none'} | suites skipped: ${skips.join(', ') || 'none'} | lichess: ${clean(k.lichess, 40) || '-'}`);
-      names.push(student);
+      names.push(student); famKids.push({ student, grade, club, lichess: clean(k.lichess, 40) });
     }
     parentName = parentName || parent;
     kinds.push('session'); desc.push(`${s.name}: ${names.join(', ')}`);
@@ -156,7 +175,7 @@ module.exports = async (req, res) => {
       if (CARE[care][1]) line(li++, 'Camp · ' + CARE[care][0], `${student} · ${c.dates}`, CARE[care][1] * 100, 1);
       if (lunch) line(li++, 'Camp · Lunch all week', `${student} · ${c.dates}`, c.lunch * 100, 1);
       meta(`camper_${n + 1}`, `${student} | ${grade} | ${c.dates} | ${CARE[care][0]} | lunch: ${lunch ? 'yes' : 'no'}`);
-      names.push(student);
+      names.push(student); famKids.push({ student, grade });
     }
     parentName = parentName || parent;
     kinds.push('camp'); desc.push(`BYC Summer Camp 2027: ${names.join(', ')}`);
@@ -178,6 +197,15 @@ module.exports = async (req, res) => {
   params.cancel_url = origin + (/^\/[a-z0-9\-\/]*$/i.test(back) ? back : '/');
   params.payment_intent_data.description = clean(desc.join(' + '), 900);
   meta('kind', kinds.join('+')); if (parentName) meta('parent', parentName);
+  if (fam) {
+    meta('family', String(fam.id)); params.customer_email = fam.email;
+    try {
+      await FAM.saveKids(fam.id, famKids);
+      if (body.type === 'shop' || body.type === 'cart') await FAM.saveSizes(fam.id, body.items);
+      if (freshWaiver) await FAM.saveWaivers(fam.id, WAIVER_VERSION, freshWaiver.signature, freshWaiver.ip, freshWaiver.pairs);
+      if (parentName) await db.q("update families set name = $2 where id = $1 and name = ''", [fam.id, parentName]);
+    } catch (e) { console.error('family save failed', e && e.message); }
+  }
 
   // signed waivers: PDF saved to Drive + emailed (via the Apps Script hook). Never blocks checkout; the Stripe metadata keeps the record too.
   if (waivers.length && process.env.FREE_LESSON_HOOK) {
