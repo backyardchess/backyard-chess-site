@@ -256,8 +256,9 @@ A['incident.add'] = async (b, req, res, me) => {
   if (!d || !club || !kind || desc.length < 5) throw bad('Fill in the date, club, type and what happened.');
   const row = [me.id, club, d, clean(b.at_time, 20), kind, clean(b.players, 300), desc, clean(b.action, 2000), !!b.parent_notified];
   await q('insert into incidents (coach_id, club, day, at_time, kind, players, description, action, parent_notified) values ($1,$2,$3,$4,$5,$6,$7,$8,$9)', row);
-  const html = `<h3>${esc(kind)} report: ${esc(club)}, ${esc(d)} ${esc(row[3])}</h3><p><b>Reported by:</b> ${esc(me.name)}<br><b>Players involved:</b> ${esc(row[5]) || '-'}</p><p><b>What happened:</b><br>${esc(desc).replace(/\n/g, '<br>')}</p><p><b>Action taken:</b><br>${esc(row[7]).replace(/\n/g, '<br>') || '-'}</p><p><b>Parent notified:</b> ${row[8] ? 'Yes' : 'No'}</p>`;
-  mail('info@backyardchessclub.com', `Incident report (${kind}): ${club} ${d}`, html).catch(() => {});
+  const GEM = { 'Winter Park': 'Tal', 'Audubon Park': 'Capablanca', 'Windermere': 'Kasparov', 'Dr. Phillips': 'Karpov' }, cn = GEM[club] || club;
+  const html = `<h3>${esc(kind)} report: ${esc(cn)}, ${esc(d)}</h3><p><b>Reported by:</b> ${esc(me.name)}<br><b>Players involved:</b> ${esc(row[5]) || '-'}</p><p><b>What happened:</b><br>${esc(desc).replace(/\n/g, '<br>')}</p><p><b>Action taken:</b><br>${esc(row[7]).replace(/\n/g, '<br>') || '-'}</p><p><b>Parent notified:</b> ${row[8] ? 'Yes' : 'No'}</p>`;
+  mail('info@backyardchessclub.com', `Incident report (${kind}): ${cn} ${d}`, html).catch(() => {});
   return { ok: true };
 };
 

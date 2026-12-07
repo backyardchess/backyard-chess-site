@@ -35,7 +35,7 @@
   }
 
   // ---------- shell ----------
-  var TABS = [['club', '♟', 'Club day'], ['hours', '⏱', 'Hours'], ['subs', '⇄', 'Subs'], ['reports', '✎', 'Reports'], ['lessons', '❏', 'Lessons'], ['stats', '📈', 'Stats'], ['admin', '⚙', 'Admin']];
+  var TABS = [['club', '♟', 'Club day'], ['hours', '⏱', 'Hours'], ['subs', '⇄', 'Subs'], ['reports', '✎', 'Reports'], ['stats', '📈', 'Stats'], ['admin', '⚙', 'Admin']];
   function shell() {
     var rc = regCount(); whoEl.innerHTML = '<span class="regc pop" title="Students registered this session"><b>' + rc + '</b>registered</span><span class="name">' + esc(S.me.name) + '</span><button data-act="logout">Sign out</button>';
     tabsEl.hidden = false;
@@ -226,7 +226,7 @@
   function subsView() {
     var subs = S.d.subs;
     return '<span class="eb">Can’t make it?</span><h1>Sub <span class="g">requests</span></h1>' +
-      '<div class="card"><form data-form="sub" class="grid2"><label>Club<select name="club">' + S.d.clubs.map(function (c) { return '<option' + (c === S.club ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></label>' +
+      '<div class="card"><form data-form="sub" class="grid2"><label>Club<select name="club">' + S.d.clubs.map(function (c) { return '<option value="' + esc(c) + '"' + (c === S.club ? ' selected' : '') + '>' + esc(cname(c)) + '</option>'; }).join('') + '</select></label>' +
       '<label>Date<input type="date" name="day" min="' + today() + '" required></label><label style="grid-column:1/-1">Note<input name="note" placeholder="e.g. exam that night"></label><button class="btn" type="submit">Ask for a sub</button></form></div>' +
       '<div class="card"><h3>Upcoming</h3>' + (subs.length ? subs.map(function (s) {
         var mine = s.coach_id === S.me.id, btn = '';
@@ -241,8 +241,8 @@
   // ---------- reports ----------
   function reportsView() {
     return '<span class="eb">Keep everyone safe</span><h1>Incident <span class="g">report</span></h1>' +
-      '<div class="card"><form data-form="incident" class="grid2"><label>Date<input type="date" name="day" value="' + today() + '" required></label><label>Time<input type="time" name="at_time"></label>' +
-      '<label>Club<select name="club">' + S.d.clubs.concat(['Camp', 'Event']).map(function (c) { return '<option' + (c === S.club ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></label>' +
+      '<div class="card"><form data-form="incident" class="grid2"><label>Date<input type="date" name="day" value="' + today() + '" required></label>' +
+      '<label>Club<select name="club">' + S.d.clubs.concat(['Camp', 'Event']).map(function (c) { return '<option value="' + esc(c) + '"' + (c === S.club ? ' selected' : '') + '>' + esc(cname(c)) + '</option>'; }).join('') + '</select></label>' +
       '<label>Type<select name="kind"><option>Injury</option><option>Behavior</option><option>Property damage</option><option>Other</option></select></label>' +
       '<label style="grid-column:1/-1">Kids involved<input name="players" placeholder="First names"></label>' +
       '<label style="grid-column:1/-1">What happened<textarea name="description" required></textarea></label>' +
@@ -278,7 +278,7 @@
       var cs = A.coaches || [], ed = A.editCoach || {};
       h += '<div class="card"><h3>' + (ed.id ? 'Edit coach' : 'Add a coach') + '</h3><form data-form="coach" class="grid2" style="margin-top:10px"><input type="hidden" name="id" value="' + (ed.id || '') + '"><label>Name<input name="name" required value="' + esc(ed.name || '') + '"></label><label>Email<input name="email" type="email" required value="' + esc(ed.email || '') + '"></label>' +
         '<label>Role<select name="role"><option value="coach">Coach</option><option value="admin"' + (ed.role === 'admin' ? ' selected' : '') + '>Admin</option></select></label>' +
-        '<div style="grid-column:1/-1" class="row">' + S.d.clubs.map(function (c) { return '<label class="check"><input type="checkbox" name="clubs" value="' + esc(c) + '"' + ((ed.clubs || []).indexOf(c) >= 0 ? ' checked' : '') + '> ' + esc(c) + '</label>'; }).join('') + '</div>' +
+        '<div style="grid-column:1/-1" class="row">' + S.d.clubs.map(function (c) { return '<label class="check"><input type="checkbox" name="clubs" value="' + esc(c) + '"' + ((ed.clubs || []).indexOf(c) >= 0 ? ' checked' : '') + '> ' + esc(cname(c)) + '</label>'; }).join('') + '</div>' +
         (ed.id ? '<label class="check"><input type="checkbox" name="active"' + (ed.active !== false ? ' checked' : '') + '> Active (uncheck to remove access)</label>' : '') +
         '<div class="row"><button class="btn" type="submit">' + (ed.id ? 'Save' : 'Add coach') + '</button>' + (ed.id ? '<button type="button" class="btn2" data-act="newcoach">Cancel</button>' : '') + '</div></form><p class="muted small" style="margin:10px 0 0">They sign in with that email. No passwords.</p></div>' +
         '<div class="card"><div class="scroll"><table><tbody>' + cs.map(function (c) { return '<tr><td><b>' + esc(c.name) + '</b>' + (c.role === 'admin' ? ' <span class="pill on">Admin</span>' : '') + (c.active ? '' : ' <span class="pill">Inactive</span>') + '<div class="muted small">' + esc(c.email) + '</div></td><td class="small">' + esc(c.clubs.join(', ')) + '</td><td class="num"><button class="btn2 sm" data-act="editcoach" data-v="' + c.id + '">Edit</button></td></tr>'; }).join('') + '</tbody></table></div></div>';
@@ -290,13 +290,13 @@
         h += '<div class="card gold"><h3>' + (es.id ? 'Edit section' : 'New section') + '</h3><form data-form="section" class="grid2" style="margin-top:10px"><input type="hidden" name="id" value="' + (es.id || '') + '">' +
           '<label>Name<input name="name" required value="' + esc(es.name || '') + '" placeholder="e.g. Tal"></label><label>Session<input name="session" value="' + esc(es.session || 'Winter 2026') + '"></label>' +
           '<label>Type<select name="kind"><option value="ladder">Tournament games (weekly)</option><option value="oneday"' + (es.kind === 'oneday' ? ' selected' : '') + '>One-day event</option></select></label>' +
-          '<label>Club<select name="club"><option value="">None (event)</option>' + S.d.clubs.map(function (c) { return '<option' + (es.club === c ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></label>' +
+          '<label>Club<select name="club"><option value="">None (event)</option>' + S.d.clubs.map(function (c) { return '<option value="' + esc(c) + '"' + (es.club === c ? ' selected' : '') + '>' + esc(cname(c)) + '</option>'; }).join('') + '</select></label>' +
           '<label>Rounds planned<input type="number" name="rounds_planned" min="1" max="20" value="' + esc(es.rounds_planned || '') + '"></label>' +
           '<label>Missed round<select name="absent_rule"><option value="half_first">½ for first missed, then 0</option><option value="zero"' + (es.absent_rule === 'zero' ? ' selected' : '') + '>Always 0</option><option value="half_all"' + (es.absent_rule === 'half_all' ? ' selected' : '') + '>Always ½</option></select></label>' +
           '<label>Status<select name="status"><option value="active">Active</option><option value="done"' + (es.status === 'done' ? ' selected' : '') + '>Done (moves to archive)</option></select></label>' +
           '<label>Order<input type="number" name="sort" value="' + esc(es.sort || 0) + '"></label>' +
           '<label class="check" style="grid-column:1/-1"><input type="checkbox" name="public"' + (es.public !== false ? ' checked' : '') + '> Show standings on the website</label>' +
-          '<div style="grid-column:1/-1"><div class="row sb"><b>Players (' + Object.keys(sel).filter(function (k) { return sel[k]; }).length + ')</b><span class="row"><select data-act-change="secfilter" style="width:auto;min-height:36px"><option value="">All clubs</option>' + S.d.clubs.map(function (c) { return '<option' + (A.secFilter === c ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select><button type="button" class="btn2 sm" data-act="selall">Select shown</button></span></div>' +
+          '<div style="grid-column:1/-1"><div class="row sb"><b>Players (' + Object.keys(sel).filter(function (k) { return sel[k]; }).length + ')</b><span class="row"><select data-act-change="secfilter" style="width:auto;min-height:36px"><option value="">All clubs</option>' + S.d.clubs.map(function (c) { return '<option value="' + esc(c) + '"' + (A.secFilter === c ? ' selected' : '') + '>' + esc(cname(c)) + '</option>'; }).join('') + '</select><button type="button" class="btn2 sm" data-act="selall">Select shown</button></span></div>' +
           '<div class="kids" style="margin-top:10px">' + pool.map(function (p) { return '<button type="button" class="kid ' + (sel[p.id] ? 'in' : '') + '" data-act="selp" data-v="' + p.id + '"><span class="dot"></span>' + esc(pname(p)) + '</button>'; }).join('') + '</div></div>' +
           '<div class="row"><button class="btn" type="submit">Save section</button><button type="button" class="btn2" data-act="closesec">Cancel</button>' + (es.id ? '<button type="button" class="btn2 danger" data-act="delsec" data-v="' + es.id + '">Delete</button>' : '') + '</div></form></div>';
       } else h += '<button class="btn" data-act="newsec" style="margin:6px 0 4px">+ New section</button>';
@@ -306,7 +306,7 @@
     } else if (S.adm === 'players') {
       var ps = (A.players || []).filter(function (p) { return !A.pq || (pname(p) + ' ' + p.club).toLowerCase().indexOf(A.pq.toLowerCase()) >= 0; }), ep = A.editPlayer || {};
       h += '<div class="card"><h3>' + (ep.id ? 'Edit player' : 'Add a player') + '</h3><form data-form="player" class="grid2" style="margin-top:10px"><input type="hidden" name="id" value="' + (ep.id || '') + '"><label>First<input name="first" required value="' + esc(ep.first || '') + '"></label><label>Last<input name="last" value="' + esc(ep.last || '') + '"></label>' +
-        '<label>Club<select name="club"><option value="">None</option>' + S.d.clubs.map(function (c) { return '<option' + (ep.club === c ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></label><label>Grade<input name="grade" value="' + esc(ep.grade || '') + '"></label>' +
+        '<label>Club<select name="club"><option value="">None</option>' + S.d.clubs.map(function (c) { return '<option value="' + esc(c) + '"' + (ep.club === c ? ' selected' : '') + '>' + esc(cname(c)) + '</option>'; }).join('') + '</select></label><label>Grade<input name="grade" value="' + esc(ep.grade || '') + '"></label>' +
         '<label>Rating (helps first-round pairings)<input type="number" name="rating" value="' + esc(ep.rating || '') + '"></label>' + (ep.id ? '<label class="check"><input type="checkbox" name="active"' + (ep.active !== false ? ' checked' : '') + '> Active</label>' : '') +
         '<div class="row"><button class="btn" type="submit">' + (ep.id ? 'Save' : 'Add player') + '</button>' + (ep.id ? '<button type="button" class="btn2" data-act="newplayer">Cancel</button>' : '') + '</div></form></div>' +
         '<input placeholder="Search players" data-act-input="pq" value="' + esc(A.pq || '') + '" style="margin:6px 0">' +
@@ -320,7 +320,7 @@
     } else if (S.adm === 'fb') {
       h += (A.feedback || []).map(function (f) { return '<div class="card' + (f.read ? '' : ' unread') + '"><div class="row sb"><span class="eb">' + esc(f.topic || 'Feedback') + ' · ' + esc(String(f.created).slice(0, 10)) + '</span>' + (f.read ? '' : '<button class="btn2 sm" data-act="fbread" data-v="' + f.id + '">Mark read</button>') + '</div><p class="lesson-body">' + esc(f.message) + '</p></div>'; }).join('') || '<div class="card"><p class="muted">No feedback yet.</p></div>';
     } else if (S.adm === 'inc') {
-      h += (A.incidents || []).map(function (i) { return '<div class="card"><span class="eb">' + esc(i.kind) + ' · ' + esc(i.club) + ' · ' + esc(nice(i.day)) + ' ' + esc(i.at_time) + '</span><p style="margin:8px 0 0"><b>' + esc(i.coach) + '</b>' + (i.players ? ' · Kids: ' + esc(i.players) : '') + (i.parent_notified ? ' · Parent told' : ' · Parent not told') + '</p><p class="lesson-body">' + esc(i.description) + '</p>' + (i.action ? '<p class="lesson-body muted">Action: ' + esc(i.action) + '</p>' : '') + '</div>'; }).join('') || '<div class="card"><p class="muted">No incident reports.</p></div>';
+      h += (A.incidents || []).map(function (i) { return '<div class="card"><span class="eb">' + esc(i.kind) + ' · ' + esc(cname(i.club)) + ' · ' + esc(nice(i.day)) + '</span><p style="margin:8px 0 0"><b>' + esc(i.coach) + '</b>' + (i.players ? ' · Kids: ' + esc(i.players) : '') + (i.parent_notified ? ' · Parent told' : ' · Parent not told') + '</p><p class="lesson-body">' + esc(i.description) + '</p>' + (i.action ? '<p class="lesson-body muted">Action: ' + esc(i.action) + '</p>' : '') + '</div>'; }).join('') || '<div class="card"><p class="muted">No incident reports.</p></div>';
     }
     return h;
   }
