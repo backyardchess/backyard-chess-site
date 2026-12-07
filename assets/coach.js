@@ -70,12 +70,6 @@
     var h = '<div class="row sb"><div class="stack" style="gap:6px"><span class="eb">' + esc(nice(S.day)) + '</span><h1>Club <span class="g">day</span></h1></div>' +
       '<label style="width:170px">Date<input type="date" data-act-change="day" value="' + S.day + '"></label></div>' +
       '<div class="chips" style="margin:14px 0">' + order.map(function (c) { return '<button class="chip' + (c === S.club ? ' on' : '') + '" data-act="club" data-v="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div>';
-    h += '<div class="card"><div class="row sb"><h3>Attendance <span class="muted small">' + here + ' of ' + kids.length + ' here</span></h3><button class="btn2 sm" data-act="allhere">Everyone’s here</button></div>' +
-      '<p class="muted small" style="margin:6px 0 12px">Tap a name to mark them here. Tap again for absent.</p><div class="kids">' +
-      kids.map(function (p) { var a = S.att[p.id]; return '<button class="kid ' + (a === true ? 'in' : a === false ? 'out' : '') + '" data-act="att" data-v="' + p.id + '"><span class="dot"></span>' + esc(pname(p)) + '</button>'; }).join('') +
-      (kids.length ? '' : '<p class="muted">No kids on the ' + esc(S.club) + ' roster yet. Add one below.</p>') + '</div>' +
-      '<details style="margin-top:12px"><summary>+ Add a new kid</summary><form data-form="addkid" class="grid2" style="margin-top:10px"><label>First name<input name="first" required autocapitalize="words"></label><label>Last name<input name="last" autocapitalize="words"></label><label>Grade<input name="grade" placeholder="e.g. 3rd"></label>' +
-      '<label>Section<select name="section_id"><option value="">None yet</option>' + clubSections().map(function (s) { return '<option value="' + s.id + '">' + esc(s.name) + '</option>'; }).join('') + '</select></label><button class="btn" type="submit">Add to ' + esc(S.club) + '</button></form></details></div>';
     var reg = (S.d.roster || []).filter(function (r) { return r.club === S.club; });
     var sessName = reg.length ? reg[0].session : 'Winter 2026';
     h += '<div class="card"><div class="row sb"><h3>' + esc(sessName) + ' roster <span class="muted small">' + reg.length + ' registered</span></h3>' +
@@ -88,6 +82,12 @@
           (r.missing && r.missing !== 'none' ? '<div class="muted small" style="margin-top:2px">Missing: ' + esc(r.missing) + '</div>' : '') +
           (r.lichess ? '<div class="muted small" style="margin-top:2px">Lichess: ' + esc(r.lichess) + '</div>' : '') + '</div>';
       }).join('') : '<p class="muted" style="margin-top:8px">No paid registrations for ' + esc(S.club) + ' yet.</p>') + '</div>';
+    h += '<div class="card"><div class="row sb"><h3>Attendance <span class="muted small">' + here + ' of ' + kids.length + ' here</span></h3><button class="btn2 sm" data-act="allhere">Everyone’s here</button></div>' +
+      '<p class="muted small" style="margin:6px 0 12px">Tap a name to mark them here. Tap again for absent.</p><div class="kids">' +
+      kids.map(function (p) { var a = S.att[p.id]; return '<button class="kid ' + (a === true ? 'in' : a === false ? 'out' : '') + '" data-act="att" data-v="' + p.id + '"><span class="dot"></span>' + esc(pname(p)) + '</button>'; }).join('') +
+      (kids.length ? '' : '<p class="muted">No kids on the ' + esc(S.club) + ' roster yet. Add one below.</p>') + '</div>' +
+      '<details style="margin-top:12px"><summary>+ Add a new kid</summary><form data-form="addkid" class="grid2" style="margin-top:10px"><label>First name<input name="first" required autocapitalize="words"></label><label>Last name<input name="last" autocapitalize="words"></label><label>Grade<input name="grade" placeholder="e.g. 3rd"></label>' +
+      '<label>Section<select name="section_id"><option value="">None yet</option>' + clubSections().map(function (s) { return '<option value="' + s.id + '">' + esc(s.name) + '</option>'; }).join('') + '</select></label><button class="btn" type="submit">Add to ' + esc(S.club) + '</button></form></details></div>';
     // kids here who aren't in a section
     var inSec = {}; clubSections().forEach(function (s) { var d = S.secs[s.id]; if (d) d.players.forEach(function (p) { if (!p.withdrawn) inSec[p.id] = 1; }); });
     var loose = kids.filter(function (p) { return S.att[p.id] === true && !inSec[p.id]; });
