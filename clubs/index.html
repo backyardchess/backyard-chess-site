@@ -270,7 +270,7 @@ a.lk,a.lk:hover,a.lk:focus-visible{background:none;box-shadow:none}.lk .nm{trans
 
 
 
-.intro{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden;animation:inGone 0s linear 3.1s forwards}
+.intro{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden;animation:inGone 0s linear 3.1s forwards} .intro.off{display:none!important}
 @property --hr{syntax:'<length>';inherits:false;initial-value:0px}.intro .hole{position:absolute;inset:0;--hr:0px;background:radial-gradient(circle at 50% 50%,rgba(7,6,10,0) 0,rgba(7,6,10,0) max(0px,calc(var(--hr) - 46px)),rgba(255,200,61,0.42) max(1px,calc(var(--hr) - 6px)),rgba(255,214,110,0.9) max(2px,var(--hr)),#07060A max(3px,calc(var(--hr) + 3px)));animation:inHole 1.3s cubic-bezier(.75,0,.2,1) 1.35s forwards}
 .intro .glow{position:absolute;left:50%;top:46%;width:80vmin;height:80vmin;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,200,61,0.38),rgba(255,200,61,0.08) 45%,rgba(255,200,61,0) 70%);opacity:0;animation:inGlow 1.7s ease-out forwards}
 .intro .king{position:absolute;left:50%;top:46%;width:min(80vmin,520px);transform:translate(-50%,-50%) scale(.7);opacity:0;animation:inKing 1.45s cubic-bezier(.2,.8,.2,1) forwards}
@@ -626,12 +626,11 @@ class Component extends DCLogic {
     if (this._intro === undefined) {
       let seen = false;
       let ok = true;
-      try { seen = localStorage.getItem('byc_intro_seen') === '1'; localStorage.setItem('byc_intro_seen', '1'); } catch (e) { ok = false; }
-      if (!ok) { try { seen = sessionStorage.getItem('byc_intro_seen') === '1'; sessionStorage.setItem('byc_intro_seen', '1'); ok = true; } catch (e) {} }
+      try { seen = sessionStorage.getItem('byc_intro_seen') === '1'; sessionStorage.setItem('byc_intro_seen', '1'); } catch (e) { ok = false; }
       if (!ok) seen = !false || window.__bycIntroSeen === true;
       try { if (/[?&]intro\b/.test(location.search)) seen = false; } catch (e) {}
       window.__bycIntroSeen = true;
-      this._intro = '';
+      this._intro = seen ? 'off' : '';
     }
     o.introCls = this._intro;
     return o;
