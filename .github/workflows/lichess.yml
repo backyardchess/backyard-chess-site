@@ -1,0 +1,29 @@
+name: Refresh Lichess leaderboard
+on:
+  schedule:
+    - cron: '0 * * * *'   # every hour on the hour (UTC); GitHub may start it a few minutes late
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: lichess-refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/refresh-lichess.mjs
+      - name: Commit the new numbers
+        run: |
+          git config user.name "BYC leaderboard bot"
+          git config user.email "info@backyardchessclub.com"
+          git add assets/lichess-live.json
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git commit -m "Leaderboard: hourly Lichess refresh"
+          git pull --rebase origin main
+          git push origin HEAD:main
