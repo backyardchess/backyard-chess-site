@@ -11,8 +11,8 @@ module.exports = async (req, res) => {
   if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
   b = b || {};
   const d = {
-    parent: clean(b.parent, 80), phone: clean(b.phone, 40), email: clean(b.email, 120), grade: clean(b.grade, 10),
-    school: clean(b.school, 120), clubs: (Array.isArray(b.clubs) ? b.clubs : []).map((c) => clean(c, 60)).slice(0, 12).join(', '),
+    parent: clean(b.parent, 80), phone: clean(b.phone, 40), email: clean(b.email, 120), grade: clean(b.grade, 60),
+    school: clean(b.school, 300), children: Math.min(Math.max(parseInt(b.children, 10) || 1, 1), 4), clubs: (Array.isArray(b.clubs) ? b.clubs : []).map((c) => clean(c, 60)).slice(0, 12).join(', '),
     notes: clean(b.notes, 1000), page: clean(b.page, 200), at: new Date().toISOString(),
   };
   if (!d.parent || (!d.phone && !d.email)) { res.statusCode = 400; return res.end(JSON.stringify({ error: 'Please add your name and a phone number or email.' })); }
