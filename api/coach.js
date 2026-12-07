@@ -162,8 +162,9 @@ const LADDER_NAME = { 'Winter Park': 'Tal', 'Audubon Park': 'Capablanca', 'Fisch
 async function ensureLadders() {
   const have = await q("select club from sections where kind = 'ladder' and status = 'active'");
   for (const c of CLUBS.filter((c) => !have.some((h) => h.club === c))) {
-    await q("insert into sections (name, session, club, kind, absent_rule, bye_points, public, sort) values ($1, 'Winter 2026', $2, 'ladder', 'half_first', 1, true, 0)", [LADDER_NAME[c] + ' Ladder', c]);
+    await q("insert into sections (name, session, club, kind, absent_rule, bye_points, public, sort) values ($1, 'Winter 2026', $2, 'ladder', 'half_first', 1, true, 0)", [LADDER_NAME[c] + ' Tournament Games', c]);
   }
+  await q("update sections set name = regexp_replace(name, ' Ladder$', ' Tournament Games') where kind = 'ladder' and name like '% Ladder'");
   // registered kids -> their club's active ladder; leave other clubs' ladders if they moved (Fischer <-> Magnus)
   await q(`insert into section_players (section_id, player_id)
     select s.id, p.id from registrations r join players p on p.id = r.player_id join sections s on s.club = p.club and s.kind = 'ladder' and s.status = 'active'

@@ -129,7 +129,15 @@ A.confirm = async (b, req) => {
   if (ins[0]) { try { await notifyOrder(s, md, email, phone); } catch (e) { console.error('order email failed', e && e.message); } }
   if (ins[0]) await require('./_stats').logEvent(req, { type: 'purchase', path: '/thank-you', label: clean(md.kind, 40), amount_cents: s.amount_total || 0, vid: clean(b.vid, 40), sid: clean(b.sid, 40) });
   try { await require('./_roster').importSession(s); } catch (e) { console.error('roster import failed', e && e.message); }
-  return { ok: true };
+  // club locations for the thank-you card (one per club registered for)
+  const ADDR = { 'Winter Park': ['Tal', '1647 Barcelona Way, Winter Park, FL 32789'], 'Audubon Park': ['Capablanca', '1935 Lakeside Drive, Orlando, FL 32803'],
+    'Baldwin Park': ['Baldwin Park', '4537 Anson Lane, Orlando, FL 32814'], 'Windermere': ['Kasparov', '9135 Balmoral Mews Square, Windermere, FL 34786'], 'Dr. Phillips': ['Karpov', '8588 Chilton Drive, Orlando, FL 32836'] };
+  const clubs = [];
+  Object.entries(md).filter(([k]) => /^student_\d+$/.test(k)).forEach(([, v]) => {
+    const cd = String(v).split(' | ')[2] || '', club = cd.split(' · ')[0].replace('Baldwin Park · Monday', 'Winter Park'), day = cd.split(' · ')[1] || '';
+    const a = ADDR[club]; if (a && !clubs.some((c) => c.club === club)) clubs.push({ club, name: a[0], day, address: a[1], note: club === 'Baldwin Park' ? 'Your coach will confirm 4537 or 4555 Anson Lane.' : '' });
+  });
+  return { ok: true, clubs };
 };
 
 module.exports = async (req, res) => {

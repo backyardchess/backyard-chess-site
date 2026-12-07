@@ -13,7 +13,40 @@
   var set = function (d) { window.BYCFamily = d || null; try { window.dispatchEvent(new CustomEvent('byc-family', { detail: window.BYCFamily })); } catch (e) {} render(); };
 
   // record a finished checkout on the thank-you page (works signed in or not)
-  try { var sid = new URLSearchParams(location.search).get('session_id'); if (sid && /^\/thank-you/.test(path)) api({ action: 'confirm', session_id: sid }); } catch (e) {}
+  try { var sid = new URLSearchParams(location.search).get('session_id'); if (sid && /^\/thank-you/.test(path)) api({ action: 'confirm', session_id: sid }).then(showClubs); } catch (e) {}
+
+  // thank-you page: show where the club meets, with a one-tap "Copy address"
+  function showClubs(d) {
+    if (!d || !d.clubs || !d.clubs.length) return;
+    var tries = 0;
+    (function place() {
+      var host = [].filter.call(document.querySelectorAll('.glow'), function (g) { return /One small favor/.test(g.textContent); })[0];
+      if (!host) { if (tries++ < 40) setTimeout(place, 150); return; }
+      if (host.querySelector('.bloc')) return;
+      var st = document.createElement('style');
+      st.textContent = '.bloc{width:100%;max-width:560px;margin-top:10px;display:flex;flex-direction:column;gap:10px}' +
+        '.bloc-r{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;border-radius:16px;border:1px solid rgba(255,200,61,0.35);background:rgba(255,200,61,0.06);text-align:left}' +
+        '.bloc-r small{display:block;font:700 11px "Plus Jakarta Sans",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#FFC83D;margin-bottom:4px}' +
+        '.bloc-r b{display:block;font:600 15px "Plus Jakarta Sans",sans-serif;color:#fff}' +
+        '.bloc-r em{display:block;font-style:normal;font-size:12px;color:rgba(255,255,255,0.55);margin-top:3px}' +
+        '.bloc-c{flex:0 0 auto;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,200,61,0.6);background:transparent;color:#FFC83D;font:700 13px "Plus Jakarta Sans",sans-serif;cursor:pointer;white-space:nowrap}' +
+        '.bloc-c.ok{background:#FFC83D;color:#0A0806}' +
+        '.bloc-r b{white-space:nowrap;font-size:clamp(12.5px,3.6vw,15px)}@media (max-width:520px){.bloc-r{flex-direction:column;align-items:flex-start}}';
+      document.head.appendChild(st);
+      var box = document.createElement('div'); box.className = 'bloc';
+      box.innerHTML = d.clubs.map(function (c) {
+        return '<div class="bloc-r"><div><small>Club location' + (d.clubs.length > 1 ? ' · ' + esc(c.name) : '') + '</small><b>' + esc(c.address) + '</b>' + (c.note ? '<em>' + esc(c.note) + '</em>' : '') + '</div>' +
+          '<button type="button" class="bloc-c" data-addr="' + esc(c.address) + '">Copy address</button></div>';
+      }).join('');
+      box.addEventListener('click', function (e) {
+        var b = e.target.closest('.bloc-c'); if (!b) return;
+        var t = b.getAttribute('data-addr'), done = function () { b.textContent = 'Copied ✓'; b.classList.add('ok'); setTimeout(function () { b.textContent = 'Copy address'; b.classList.remove('ok'); }, 2200); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { fallback(t); done(); }); else { fallback(t); done(); }
+      });
+      host.appendChild(box);
+    })();
+  }
+  function fallback(t) { var a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e) {} a.remove(); }
 
   var css = document.createElement('style');
   css.textContent = '' +
