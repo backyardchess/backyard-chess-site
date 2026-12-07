@@ -92,6 +92,7 @@ alter table coaches add column if not exists phone text not null default '';
 alter table coaches add column if not exists venmo text not null default '';
 alter table coaches add column if not exists shirt text not null default '';
 alter table coaches add column if not exists hoodie text not null default '';
+alter table coaches add column if not exists club_roles text not null default '{}';
 create table if not exists settings (k text primary key, v text not null);
 create table if not exists timesheets (coach_id int not null, period_end date not null, submitted_at timestamptz not null default now(), primary key (coach_id, period_end));
 create index if not exists site_events_ts on site_events (ts);

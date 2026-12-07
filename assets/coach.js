@@ -35,6 +35,13 @@
       '</div></div>';
   }
 
+  var CLUB_ORDER = ['Winter Park', 'Audubon Park', 'Fischer', 'Magnus', 'Windermere', 'Dr. Phillips'];
+  function clubPicker(on, roles) {
+    on = on || []; roles = roles || {};
+    return '<div class="jclubs">' + CLUB_ORDER.map(function (c, i) { var g = GEMS[c], chk = on.indexOf(c) >= 0, head = roles[c] === 'head';
+      return '<div class="jrow"><label class="jck"><input type="checkbox" name="clubs" value="' + esc(c) + '"' + (chk ? ' checked' : '') + '><span class="dot gem-' + g[1] + '"></span><span><b>' + esc(g[0]) + '</b><small>' + esc(g[3] + ' · ' + g[2]) + '</small></span></label>' +
+        '<span class="jrole"><label><input type="radio" name="role_' + i + '" value="head"' + (head ? ' checked' : '') + '><span>Head coach</span></label><label><input type="radio" name="role_' + i + '" value="assistant"' + (head ? '' : ' checked') + '><span>Assistant</span></label></span></div>'; }).join('') + '</div>';
+  }
   var SIZES = ['Adult S', 'Adult M', 'Adult L', 'Adult XL', 'Adult 2XL', 'Adult 3XL'];
   function joinView(code, done) {
     tabsEl.hidden = true; whoEl.innerHTML = '';
@@ -49,6 +56,7 @@
           '<label>Cell phone<input name="phone" type="tel" required autocomplete="tel" placeholder="(407) 555-0123"></label>' +
           '<label>Venmo username<input name="venmo" required autocapitalize="none" placeholder="@your-venmo"></label>' +
           '<label>T-shirt size' + sz('shirt') + '</label><label>Hoodie size' + sz('hoodie') + '</label>' +
+          '<div style="grid-column:1/-1"><span class="jlab">Select all clubs you coach</span><span class="muted small" style="display:block;margin:2px 0 10px">Then pick Head coach or Assistant for each.</span>' + clubPicker() + '</div>' +
           '<button class="btn" type="submit" style="grid-column:1/-1">Join the coaches portal</button></form>') +
       '</div></div>';
   }
@@ -310,10 +318,10 @@
       }
       h += '<div class="card"><h3>' + (ed.id ? 'Edit coach' : 'Add a coach') + '</h3><form data-form="coach" class="grid2" style="margin-top:10px"><input type="hidden" name="id" value="' + (ed.id || '') + '"><label>Name<input name="name" required value="' + esc(ed.name || '') + '"></label><label>Email<input name="email" type="email" required value="' + esc(ed.email || '') + '"></label>' +
         '<label>Role<select name="role"><option value="coach">Coach</option><option value="admin"' + (ed.role === 'admin' ? ' selected' : '') + '>Admin</option></select></label>' +
-        '<div style="grid-column:1/-1" class="row">' + S.d.clubs.map(function (c) { return '<label class="check"><input type="checkbox" name="clubs" value="' + esc(c) + '"' + ((ed.clubs || []).indexOf(c) >= 0 ? ' checked' : '') + '> ' + esc(cname(c)) + '</label>'; }).join('') + '</div>' +
+        '<div style="grid-column:1/-1"><span class="jlab">Clubs and role</span>' + clubPicker(ed.clubs, ed.club_roles) + '</div>' +
         (ed.id ? '<label class="check"><input type="checkbox" name="active"' + (ed.active !== false ? ' checked' : '') + '> Active (uncheck to remove access)</label>' : '') +
         '<div class="row"><button class="btn" type="submit">' + (ed.id ? 'Save' : 'Add coach') + '</button>' + (ed.id ? '<button type="button" class="btn2" data-act="newcoach">Cancel</button>' : '') + '</div></form><p class="muted small" style="margin:10px 0 0">They sign in with that email. No passwords.</p></div>' +
-        '<div class="card"><div class="scroll"><table><tbody>' + cs.map(function (c) { return '<tr><td><b>' + esc(c.name) + '</b>' + (c.role === 'admin' ? ' <span class="pill on">Admin</span>' : '') + (c.active ? '' : ' <span class="pill">Inactive</span>') + '<div class="muted small">' + esc(c.email) + (c.phone ? ' · ' + esc(fphone(c.phone)) : '') + '</div>' + (c.venmo || c.shirt ? '<div class="muted small">' + (c.venmo ? 'Venmo @' + esc(c.venmo) : '') + (c.shirt ? ' · Shirt ' + esc(c.shirt) + ' · Hoodie ' + esc(c.hoodie) : '') + '</div>' : '') + '</td><td class="small">' + esc(c.clubs.map(cname).join(', ')) + '</td><td class="num"><button class="btn2 sm" data-act="editcoach" data-v="' + c.id + '">Edit</button></td></tr>'; }).join('') + '</tbody></table></div></div>';
+        '<div class="card"><div class="scroll"><table><tbody>' + cs.map(function (c) { return '<tr><td><b>' + esc(c.name) + '</b>' + (c.role === 'admin' ? ' <span class="pill on">Admin</span>' : '') + (c.active ? '' : ' <span class="pill">Inactive</span>') + '<div class="muted small">' + esc(c.email) + (c.phone ? ' · ' + esc(fphone(c.phone)) : '') + '</div>' + (c.venmo || c.shirt ? '<div class="muted small">' + (c.venmo ? 'Venmo @' + esc(c.venmo) : '') + (c.shirt ? ' · Shirt ' + esc(c.shirt) + ' · Hoodie ' + esc(c.hoodie) : '') + '</div>' : '') + '</td><td class="small">' + esc(c.clubs.map(function (k) { return cname(k) + ((c.club_roles || {})[k] === 'head' ? ' (Head)' : ' (Asst)'); }).join(', ')) + '</td><td class="num"><button class="btn2 sm" data-act="editcoach" data-v="' + c.id + '">Edit</button></td></tr>'; }).join('') + '</tbody></table></div></div>';
     } else if (S.adm === 'sections') {
       var ss = A.sections || [], es = A.editSec;
       if (es) {

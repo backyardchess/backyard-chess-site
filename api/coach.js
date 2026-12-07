@@ -111,6 +111,12 @@ async function inviteCode(reset) {
   await q('insert into settings (k, v) values ($1, $2) on conflict (k) do nothing', ['coach_invite', v]);
   return (await q('select v from settings where k = $1', ['coach_invite']))[0].v;
 }
+// clubs a coach works + Head/Assistant for each, from form fields clubs[] and role_<index in CLUBS>
+function clubPicks(b) {
+  const clubs = (Array.isArray(b.clubs) ? b.clubs : b.clubs ? [b.clubs] : []).filter((c) => CLUBS.includes(c));
+  const roles = {}; clubs.forEach((c) => { roles[c] = b['role_' + CLUBS.indexOf(c)] === 'head' ? 'head' : 'assistant'; });
+  return { clubs: clubs.join('|'), roles: JSON.stringify(roles) };
+}
 const SIZES = ['Adult S', 'Adult M', 'Adult L', 'Adult XL', 'Adult 2XL', 'Adult 3XL'];
 A.join = async (b) => {
   const code = clean(b.invite, 60);
@@ -122,13 +128,14 @@ A.join = async (b) => {
   const venmo = clean(b.venmo, 40).replace(/^@+/, ''); if (!/^[A-Za-z0-9_-]{3,40}$/.test(venmo)) throw bad('Enter your Venmo username.');
   const shirt = SIZES.includes(b.shirt) ? b.shirt : '', hoodie = SIZES.includes(b.hoodie) ? b.hoodie : '';
   if (!shirt || !hoodie) throw bad('Pick your T-shirt and hoodie sizes.');
+  const pk = clubPicks(b); if (!pk.clubs) throw bad('Select the clubs you coach.');
   let [c] = await q('select * from coaches where lower(email) = $1', [email]);
   if (c && !c.active) throw bad('This email can’t join right now. Ask Coach Kiani.', 403);
   const fresh = !c;
-  if (c) [c] = await q('update coaches set name = $1, phone = $2, venmo = $3, shirt = $4, hoodie = $5 where id = $6 returning *', [name, phone, venmo, shirt, hoodie, c.id]);
-  else [c] = await q("insert into coaches (email, name, role, phone, venmo, shirt, hoodie) values ($1,$2,'coach',$3,$4,$5,$6) returning *", [email, name, phone, venmo, shirt, hoodie]);
+  if (c) [c] = await q('update coaches set name = $1, phone = $2, venmo = $3, shirt = $4, hoodie = $5, clubs = $6, club_roles = $7 where id = $8 returning *', [name, phone, venmo, shirt, hoodie, pk.clubs, pk.roles, c.id]);
+  else [c] = await q("insert into coaches (email, name, role, phone, venmo, shirt, hoodie, clubs, club_roles) values ($1,$2,'coach',$3,$4,$5,$6,$7,$8) returning *", [email, name, phone, venmo, shirt, hoodie, pk.clubs, pk.roles]);
   await sendLink(c, true);
-  if (fresh) mail('info@backyardchessclub.com', 'New coach joined the portal: ' + name, `<p><b>${esc(name)}</b> joined the coaches portal.</p><p>${esc(email)} · ${esc(phone)}<br>Venmo: @${esc(venmo)}<br>T-shirt: ${esc(shirt)} · Hoodie: ${esc(hoodie)}</p><p>Assign their clubs in Admin → Coaches.</p>`).catch(() => {});
+  if (fresh) mail('info@backyardchessclub.com', 'New coach joined the portal: ' + name, `<p><b>${esc(name)}</b> joined the coaches portal.</p><p>${esc(email)} · ${esc(phone)}<br>Venmo: @${esc(venmo)}<br>T-shirt: ${esc(shirt)} · Hoodie: ${esc(hoodie)}<br>Clubs: ${esc(Object.entries(JSON.parse(pk.roles)).map(([k, v]) => (LADDER_NAME[k] || k) + ' (' + (v === 'head' ? 'Head' : 'Assistant') + ')').join(', '))}</p>`).catch(() => {});
   return { ok: true };
 };
 A.login = async (b) => {
@@ -160,6 +167,7 @@ A.logout = async (b, req, res) => {
 // Every club gets a Swiss ladder for the session; every registered kid is entered in their club's ladder.
 const LADDER_NAME = { 'Winter Park': 'Tal', 'Audubon Park': 'Capablanca', 'Fischer': 'Fischer', 'Magnus': 'Magnus', 'Windermere': 'Kasparov', 'Dr. Phillips': 'Karpov' };
 async function ensureLadders() {
+  await q(`update coaches set clubs = 'Magnus', club_roles = '{"Magnus":"head"}' where lower(email) = 'chessmoo22@gmail.com' and club_roles = '{}'`);
   const have = await q("select club from sections where kind = 'ladder' and status = 'active'");
   for (const c of CLUBS.filter((c) => !have.some((h) => h.club === c))) {
     await q("insert into sections (name, session, club, kind, absent_rule, bye_points, public, sort) values ($1, 'Winter 2026', $2, 'ladder', 'half_first', 1, true, 0)", [LADDER_NAME[c] + ' Tournament Games', c]);
@@ -363,14 +371,14 @@ ADMIN['invite.get'] = async (b, req, res, me) => {
   if (String(me.email || '').toLowerCase() !== OWNER) throw bad('Only Coach Kiani can invite coaches', 403);
   return { link: SITE + '/coach#join=' + await inviteCode(!!b.reset) };
 };
-ADMIN['coach.list'] = async () => ({ coaches: (await q('select id, email, name, role, clubs, active, phone, venmo, shirt, hoodie from coaches order by active desc, name')).map((c) => ({ ...c, clubs: c.clubs ? c.clubs.split('|') : [] })) });
+ADMIN['coach.list'] = async () => ({ coaches: (await q('select id, email, name, role, clubs, club_roles, active, phone, venmo, shirt, hoodie from coaches order by active desc, name')).map((c) => ({ ...c, clubs: c.clubs ? c.clubs.split('|') : [], club_roles: (() => { try { return JSON.parse(c.club_roles || '{}'); } catch (e) { return {}; } })() })) });
 ADMIN['coach.save'] = async (b) => {
   const email = clean(b.email, 120).toLowerCase(), name = clean(b.name, 60);
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !name) throw bad('Name and a valid email are required');
-  const clubs = (Array.isArray(b.clubs) ? b.clubs : []).filter((c) => CLUBS.includes(c)).join('|');
+  const pk = clubPicks(b), clubs = pk.clubs;
   const role = b.role === 'admin' ? 'admin' : 'coach';
-  if (int(b.id)) await q('update coaches set email = $1, name = $2, role = $3, clubs = $4, active = $5 where id = $6', [email, name, role, clubs, b.active !== false, int(b.id)]);
-  else await q('insert into coaches (email, name, role, clubs) values ($1,$2,$3,$4) on conflict (email) do update set name = excluded.name, role = excluded.role, clubs = excluded.clubs, active = true', [email, name, role, clubs]);
+  if (int(b.id)) await q('update coaches set email = $1, name = $2, role = $3, clubs = $4, active = $5, club_roles = $6 where id = $7', [email, name, role, clubs, b.active !== false, pk.roles, int(b.id)]);
+  else await q('insert into coaches (email, name, role, clubs, club_roles) values ($1,$2,$3,$4,$5) on conflict (email) do update set name = excluded.name, role = excluded.role, clubs = excluded.clubs, club_roles = excluded.club_roles, active = true', [email, name, role, clubs, pk.roles]);
   if (b.active === false && int(b.id)) await q('delete from sessions where coach_id = $1', [int(b.id)]);
   return ADMIN['coach.list']();
 };

@@ -171,3 +171,17 @@ details.card summary{cursor:pointer;font-weight:700}
 @media (max-width:560px){.rrow{gap:6px}}
 .invbox{display:flex;gap:8px}.invbox input{flex:1;min-width:0;font-size:13px}
 .tabs[hidden]{display:none!important}
+.jlab{display:block;font-weight:700;font-size:14px}
+.jclubs{display:flex;flex-direction:column;gap:8px}
+.jrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.03)}
+.jrow:has(.jck input:checked){border-color:rgba(255,200,61,0.55);background:rgba(255,200,61,0.06)}
+.jck{display:flex!important;align-items:center;gap:10px;cursor:pointer;flex-direction:row!important;margin:0!important}
+.jck input{width:20px;height:20px;min-height:0!important;accent-color:#FFC83D;margin:0}
+.jck .dot{width:14px;height:14px;border-radius:50%;background:var(--gem);flex:0 0 auto}
+.jck b{display:block;font-size:15px}.jck small{display:block;font-size:12px;color:rgba(255,255,255,0.55);font-weight:500}
+.jrole{display:none;gap:4px;padding:3px;border-radius:999px;background:rgba(255,255,255,0.06)}
+.jrow:has(.jck input:checked) .jrole{display:inline-flex}
+.jrole label{display:block!important;margin:0!important;cursor:pointer}
+.jrole input{position:absolute;opacity:0;pointer-events:none}
+.jrole span{display:block;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;color:rgba(255,255,255,0.7);white-space:nowrap}
+.jrole input:checked+span{background:linear-gradient(135deg,#FFD66B,#F2A900);color:#1a1300}
