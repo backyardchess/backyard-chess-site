@@ -84,6 +84,10 @@
   }
 
   // ---------- club day ----------
+  // Dinner alternates weekly (Mon–Sun weeks): week of Dec 7, 2026 = pizza, the next = Chick-fil-A, and so on.
+  function dinnerOf(d) { var t = Date.parse(d + 'T12:00:00Z'), w = Math.floor((t - Date.parse('2026-12-07T00:00:00Z')) / (7 * 86400000)); return ((w % 2) + 2) % 2 === 0 ? 'pizza' : 'cfa'; }
+  function dinnerChip(d) { var p = dinnerOf(d) === 'pizza', nx = dinnerOf(new Date(Date.parse(d + 'T12:00:00Z') + 7 * 86400000).toISOString().slice(0, 10)) === 'pizza';
+    return '<div class="dinner ' + (p ? 'pz' : 'cf') + '"><span class="de">' + (p ? '🍕' : '🐔') + '</span><span><b>' + (p ? 'Pizza night' : 'Chick-fil-A night') + '</b><small>Next week: ' + (nx ? '🍕 Pizza' : '🐔 Chick-fil-A') + '</small></span></div>'; }
   function clubPlayers() { return S.d.players.filter(function (p) { return p.club === S.club; }); }
   function clubSections() { return S.d.sections.filter(function (s) { return s.club === S.club && s.kind === 'ladder'; }); }
   function events() { return S.d.sections.filter(function (s) { return s.kind === 'oneday'; }); }
@@ -99,7 +103,7 @@
     var order = mine.concat(clubs.filter(function (c) { return mine.indexOf(c) < 0; }));
     var kids = clubPlayers();
     var here = kids.filter(function (p) { return S.att[p.id] === true; }).length;
-    var h = '<div class="row sb"><div class="stack" style="gap:6px"><span class="eb">' + esc(nice(S.day)) + '</span><h1>Club <span class="g">day</span></h1></div>' +
+    var h = '<div class="row sb"><div class="stack" style="gap:6px"><span class="eb">' + esc(nice(S.day)) + '</span><h1>Club <span class="g">day</span></h1>' + dinnerChip(S.day) + '</div>' +
       '<label style="width:170px">Date<input type="date" data-act-change="day" value="' + S.day + '"></label></div>' +
       '<div class="gems">' + order.map(function (c) { var g = GEMS[c] || [c, 'ruby', '', c]; var n = (S.d.roster || []).filter(function (r) { return r.club === c; }).length;
         return '<button class="gem gem-' + g[1] + (c === S.club ? ' on' : '') + '" data-act="club" data-v="' + esc(c) + '"><span class="gi">' + n + '</span><span class="gt"><b>' + esc(g[0]) + '</b><small>' + esc(g[3] + (g[2] ? ' · ' + g[2] : '')) + '</small></span>' + '</button>'; }).join('') + '</div>';
