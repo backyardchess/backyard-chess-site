@@ -883,7 +883,7 @@ class Component extends DCLogic {
         [own, '⚜️', 'Owner', 'Founder and owner of Backyard Chess Club'],
         [!!TTL[String(x.u || '').toLowerCase()], '🎖️', 'Master', ({ GM: 'Grandmaster', IM: 'International Master', FM: 'FIDE Master', NM: 'National Master', CM: 'Candidate Master', WGM: 'Woman Grandmaster', WIM: 'Woman International Master', WFM: 'Woman FIDE Master' })[TTL[String(x.u || '').toLowerCase()]] || 'Titled player'],
         [x.coach, '🎓', 'Coach', 'Coach at Backyard Chess Club'],
-        [x.tp >= 100, '💯', 'Iron Crow', 'Play 100 BYC tournaments'],
+        [x.tp >= 100, '💯', 'Centurion', 'Play 100 BYC tournaments'],
         [firm('bullet', 1500) && firm('blitz', 1500) && firm('rapid', 1500), '🎯', 'Triple Threat', 'Reach 1500 in bullet, blitz and rapid'],
         [pkMax >= 2000, '💎', '2000 Club', 'Reach 2000 in any time control']
       ].filter((r) => r[0]).map(([, icon, title, sub]) => title === 'Owner' ? ({ icon, title: 'One of one · Owner', sub, cls: 'r-rare' + OCLS, l1: title, l2: '1 of 1',
