@@ -79,8 +79,8 @@
     var reg = (S.d.roster || []).filter(function (r) { return r.club === S.club; });
     var sessName = reg.length ? reg[0].session : 'Winter 2026';
     h += '<div class="card"><div class="row sb"><h3 class="clubhead"><span class="dot gem-' + gemOf(S.club) + '"></span>' + esc(cname(S.club)) + ' · ' + esc(sessName) + ' roster <span class="muted small">' + reg.length + ' registered</span></h3>' +
-      (reg.length ? '<a class="btn2 sm" href="mailto:?bcc=' + encodeURIComponent(reg.map(function (r) { return r.email; }).filter(function (e, i, a) { return e && a.indexOf(e) === i; }).join(',')) + '">Email parents</a>' : '') + '</div>' +
-      (reg.length ? '<p class="muted small" style="margin:6px 0 10px">Paid registrations land here automatically.</p>' + reg.map(function (r) {
+      (reg.length && S.me.owner ? '<a class="btn2 sm" href="mailto:?bcc=' + encodeURIComponent(reg.map(function (r) { return r.email; }).filter(function (e, i, a) { return e && a.indexOf(e) === i; }).join(',')) + '">Email parents</a>' : '') + '</div>' +
+      (reg.length ? '<p class="muted small" style="margin:6px 0 10px">' + (S.me.owner ? 'Paid registrations land here automatically.' : 'Parent phone numbers are for emergencies only.') + '</p>' + reg.map(function (r) {
         var other = r.player_id && S.me.role === 'admin' ? { Fischer: 'Magnus', Magnus: 'Fischer' }[S.club] : '';
         return '<div style="padding:10px 0;border-top:1px solid rgba(255,255,255,0.08)"><div class="row sb"><strong>' + esc(r.student) + (other ? ' <button class="btn2 sm" style="margin-left:8px;min-height:28px;padding:2px 10px" data-act="movekid" data-v="' + r.player_id + '" data-c="' + other + '">Move to ' + other + '</button>' : '') + '</strong><span class="muted small">' + esc([r.grade, r.day_name].filter(Boolean).join(' · ')) + '</span></div>' +
           '<div class="muted small" style="margin-top:4px">' + esc(r.parent || 'Parent') +
@@ -90,7 +90,7 @@
           (r.lichess ? '<div class="muted small" style="margin-top:2px">Lichess: ' + esc(r.lichess) + '</div>' : '') + '</div>';
       }).join('') : '<p class="muted" style="margin-top:8px">No paid registrations for ' + esc(cname(S.club)) + ' yet.</p>') + '</div>';
     h += '<div class="card"><div class="row sb"><h3>Attendance <span class="muted small">' + here + ' of ' + kids.length + ' here</span></h3><button class="btn2 sm" data-act="allhere">Everyone’s here</button></div>' +
-      '<p class="muted small" style="margin:6px 0 12px">Tap a name to mark them here. Tap again for absent.</p><div class="kids">' +
+      '<p class="muted small" style="margin:6px 0 12px">Tap once for here, twice for absent, three times to clear.</p><div class="kids">' +
       kids.map(function (p) { var a = S.att[p.id]; return '<button class="kid ' + (a === true ? 'in' : a === false ? 'out' : '') + '" data-act="att" data-v="' + p.id + '"><span class="dot"></span>' + esc(pname(p)) + '</button>'; }).join('') +
       (kids.length ? '' : '<p class="muted">No kids on the ' + esc(cname(S.club)) + ' roster yet. Add one below.</p>') + '</div>' +
       '<details style="margin-top:12px"><summary>+ Add a new kid</summary><form data-form="addkid" class="grid2" style="margin-top:10px"><label>First name<input name="first" required autocapitalize="words"></label><label>Last name<input name="last" autocapitalize="words"></label><label>Grade<input name="grade" placeholder="e.g. 3rd"></label>' +
@@ -381,7 +381,7 @@
     if (a === 'relogin') { loginView(); return; }
     if (a === 'club') { S.club = v; S.att = {}; render(); loadClub(); return; }
     if (a === 'movekid') { api('player.move', { id: +v, club: el.getAttribute('data-c') }).then(function (d) { S.d = d; render(); loadClub(); }).catch(fail); return; }
-    if (a === 'att') { var cur = S.att[v]; var nx = cur === true ? false : true; S.att[v] = nx; attQ[v] = nx; render(); clearTimeout(attT); attT = setTimeout(saveAtt, 500); return; }
+    if (a === 'att') { var cur = S.att[v]; var nx = cur === true ? false : cur === false ? null : true; if (nx === null) delete S.att[v]; else S.att[v] = nx; attQ[v] = nx; render(); clearTimeout(attT); attT = setTimeout(saveAtt, 500); return; }
     if (a === 'allhere') { clubPlayers().forEach(function (p) { S.att[p.id] = true; attQ[p.id] = true; }); render(); saveAtt(); return; }
     if (a === 'join') { api('section.join', { section_id: +el.dataset.s, player_id: +el.dataset.p }).then(refreshSec).catch(fail); return; }
     if (a === 'evp') { var key = 'ev' + el.dataset.s + '_' + el.dataset.p; S.open[key] = S.open[key] === false; render(); return; }

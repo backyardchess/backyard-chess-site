@@ -137,7 +137,10 @@ A.bootstrap = async (b, req, res, me) => {
   try { await require('./_roster').syncFromStripe(false); } catch (e) { console.error('roster sync failed', e && e.message); }
   const players = await q('select id, first, last, club, grade, rating from players where active order by first, last');
   const roster = await q("select r.session, coalesce(nullif(p.club, ''), r.club) as club, r.day_name, r.student, r.grade, r.parent, r.email, r.phone, r.missing, r.lichess, r.paid_at::text as paid_at, r.player_id from registrations r left join players p on p.id = r.player_id order by 2, lower(r.student)");
-  return { me: pub(me), clubs: CLUBS, sections, players, roster, subs, lessons, hours };
+  // Coaches only get the parent's name and phone (for emergencies). Full contact info is for Coach Kiani only.
+  const full = String(me.email || '').toLowerCase() === OWNER;
+  const rosterOut = full ? roster : roster.map((r) => ({ session: r.session, club: r.club, day_name: r.day_name, student: r.student, grade: r.grade, parent: r.parent, phone: r.phone, player_id: r.player_id }));
+  return { me: pub(me), clubs: CLUBS, sections, players, roster: rosterOut, subs, lessons, hours };
 };
 
 A['attendance.get'] = async (b) => {
@@ -149,8 +152,10 @@ A['attendance.set'] = async (b, req, res, me) => {
   const club = clean(b.club, 40), d = day(b.day); if (!CLUBS.includes(club) || !d) throw bad('Pick a club and date');
   const marks = (Array.isArray(b.marks) ? b.marks : []).slice(0, 200);
   if (!marks.length) return { ok: true };
-  await tx(marks.map((m) => ['insert into attendance (club, day, player_id, present, by_coach) values ($1,$2,$3,$4,$5) on conflict (club, day, player_id) do update set present = excluded.present, by_coach = excluded.by_coach',
-    [club, d, int(m.player_id), !!m.present, me.id]]));
+  await tx(marks.map((m) => m.present === null
+    ? ['delete from attendance where club = $1 and day = $2 and player_id = $3', [club, d, int(m.player_id)]]
+    : ['insert into attendance (club, day, player_id, present, by_coach) values ($1,$2,$3,$4,$5) on conflict (club, day, player_id) do update set present = excluded.present, by_coach = excluded.by_coach',
+      [club, d, int(m.player_id), !!m.present, me.id]]));
   return { ok: true };
 };
 
