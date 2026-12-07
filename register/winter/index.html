@@ -419,6 +419,41 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
 
 class Component extends DCLogic {
   _rv() {
+    if (!window.BYCPricing) {// Shared Winter session pricing. One source for the registration page and api/checkout.js so the page total matches Stripe.
+// A child's price is split into parts. Only the LESSONS part can be discounted (missed classes, host family, sibling %).
+// Suites, the late fee and any bundled item (hoodies, merch, supplies) are always charged at full price.
+(function (factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else window.BYCPricing = factory();
+})(function () {
+  var SUITE = 110; // Nationals Suite and States Suite, each
+  var WINTER = { price: 500, price_early: 450, per_missed: 55 }; // the page uses this; checkout uses api/_catalog.json (same numbers, written by export.py)
+
+  // sibling discount on lessons: 1st child 0%, 2nd 5%, 3rd and up 15%. Host link: none.
+  function sibPct(index, host) { return (host || index < 1) ? 0 : (index === 1 ? 5 : 15); }
+
+  // o: { cfg: { price, price_early, per_missed }, early, host, index, classes, off, missed, skipN, skipS, items: [{ name, cents }] }
+  function winterChild(o) {
+    var cfg = o.cfg, per = cfg.per_missed;
+    var lateFee = (o.early || o.host) ? 0 : cfg.price - cfg.price_early; // $50 after early bird; waived on the host link
+    var nationals = o.skipN ? 0 : SUITE, states = o.skipS ? 0 : SUITE;
+    var lessonsFull = cfg.price_early - 2 * SUITE; // lesson part of the session, before deductions
+    var offAmt = o.off * per, missedAmt = o.missed * per;
+    var attended = Math.max(0, o.classes - o.off - o.missed);
+    var hostOff = (o.host && o.index === 0) ? attended * per / 2 : 0; // host family: 50% off each attended lesson, first child
+    var lessons = Math.max(0, lessonsFull - offAmt - missedAmt - hostOff);
+    var pct = sibPct(o.index, o.host);
+    var lessonCents = Math.round(lessons * 100);
+    var sibCents = Math.round(lessonCents * pct / 100);
+    var itemsCents = (o.items || []).reduce(function (s, it) { return s + Math.round(Number(it.cents) || 0); }, 0);
+    var totalCents = lessonCents - sibCents + (nationals + states + lateFee) * 100 + itemsCents;
+    return { lessonsFull: lessonsFull, lessons: lessons, offAmt: offAmt, missedAmt: missedAmt, hostOff: hostOff, attended: attended,
+      nationals: nationals, states: states, lateFee: lateFee, sibPct: pct, sibCents: sibCents, itemsCents: itemsCents, totalCents: totalCents };
+  }
+
+  return { SUITE: SUITE, WINTER: WINTER, sibPct: sibPct, winterChild: winterChild };
+});
+}
     const blank = () => ({ first: '', last: '', grade: '', club: '', lichess: '', missed: [], skipN: false, skipS: false });
     const REGKIND = 'session';
     const fromSaved = (k) => { const nm = String(k.student || '').split(' '); return { first: nm.shift() || '', last: nm.join(' '), grade: k.grade || '', club: String(k.club || '').replace('Baldwin Park · Monday', 'Winter Park · Monday'), lichess: k.lichess || '', skipN: !!k.skipNationals, skipS: !!k.skipStates, missed: Array.isArray(k.missedDates) ? k.missedDates.slice() : [] }; };
@@ -528,13 +563,13 @@ class Component extends DCLogic {
         ...bindText(kid, 'first'), ...bindText(kid, 'last'), ...bindSel(kid, 'grade'), ...bindSel(kid, 'club') };
     });
     const lines = []; let total = 0;
-    K.forEach((kid, i) => { const nm = ((kid.first || '').trim() || (multi ? 'Child ' + (i + 1) : 'Winter 2026')); const off = offOf(kid); const attended = listOf(kid).length - off.length - kid.missed.length; const hostOff = host && i === 0 && kid.club ? attended * 27.5 : 0; const skipOff = ((kid.skipN ? 1 : 0) + (kid.skipS ? 1 : 0)) * 110; const pre = base - (kid.missed.length + off.length) * 55 - hostOff - skipOff; const sibPct = (!host && i > 0) ? (i === 1 ? 5 : 15) : 0; const sibOff = Math.round(pre * sibPct) / 100; const t = pre - sibOff; total += t;
+    K.forEach((kid, i) => { const nm = ((kid.first || '').trim() || (multi ? 'Child ' + (i + 1) : 'Winter 2026')); const off = offOf(kid); const P = window.BYCPricing.winterChild({ cfg: window.BYCPricing.WINTER, early, host, index: i, classes: listOf(kid).length, off: off.length, missed: kid.missed.length, skipN: !!kid.skipN, skipS: !!kid.skipS, items: [] }); const attended = P.attended, hostOff = P.hostOff, sibPct = P.sibPct, sibOff = P.sibCents / 100; total = Math.round(total * 100 + P.totalCents) / 100;
       lines.push({ k: multi ? nm + ' · ' + (kid.club || 'club not chosen') : (host ? 'Winter 2026 · late fee waived' : early ? 'Winter 2026 · early bird through Dec 10' : 'Winter 2026 session'), v: money(base) });
       if (off.length) lines.push({ k: (multi ? nm + ': ' : '') + 'No class ' + off.join(', ') + ' (Nationals)', v: '−' + money(off.length * 55) });
       if (kid.missed.length) lines.push({ k: (multi ? nm + ' misses ' : 'Missing ') + kid.missed.join(', '), v: '−' + money(kid.missed.length * 55) });
       if (kid.skipN) lines.push({ k: (multi ? nm + ': ' : '') + 'No Nationals Suite', v: '−$110' });
       if (kid.skipS) lines.push({ k: (multi ? nm + ': ' : '') + 'No States Suite', v: '−$110' });
-      if (sibOff) lines.push({ k: nm + ': sibling discount ' + sibPct + '%', v: '−' + money(sibOff) });
+      if (sibOff) lines.push({ k: nm + ': sibling discount ' + sibPct + '% on lessons', v: '−' + money(sibOff) });
       if (hostOff) lines.push({ k: (multi ? nm + ': ' : '') + 'Host family · 50% off ' + attended + (attended === 1 ? ' lesson' : ' lessons'), v: '−' + money(hostOff) }); });
     const collect = () => {
       const bad = [];

@@ -4,6 +4,7 @@ const CAT = require('./_catalog.json');
 const crypto = require('crypto');
 const { WAIVER_VERSION, waiverText } = require('./_waiver.js');
 const db = require('./_db');
+const PRICING = require('./_pricing.js');
 const FAM = require('./_family');
 // host-family link: sha256 of the private code. Hosts get 50% off each lesson they attend ($27.50 per attended lesson); Suites are not discounted.
 const HOST_HASHES = ['0324281b77b5d194de50f017a24a30a11b0804fc97464ac8a05715fcd5b24cd3'];
@@ -110,7 +111,6 @@ module.exports = async (req, res) => {
     if (parent.length < 2) fail('Please fill in every required field.');
     const early = Date.now() < Date.parse(s.early_until_utc);
     const host = hostOf(b.hostCode);
-    const base = (early || host) ? s.price_early : s.price; // hosts: late fee waived
     const names = [];
     const nk = (v) => clean(v, 80).toLowerCase().replace(/\s+/g, ' ');
     const w = b.waiver || {};
@@ -138,14 +138,11 @@ module.exports = async (req, res) => {
       if (missedDates.length > 3) fail('Each student can miss up to 3 classes.');
       const missed = missedDates.length;
       const offTxt = off.length ? ` · no class ${off.join(', ')} (Nationals, −$${off.length * s.per_missed})` : '';
-      const attended = classDates.length - missed;
-      const hostOff = host && n === 0 ? attended * s.per_missed / 2 : 0; // host discount: first child only
       const skips = [k.skipNationals === true ? 'Nationals' : '', k.skipStates === true ? 'States' : ''].filter(Boolean);
-      const skipOff = skips.length * 110;
-      const pre = base - (missed + off.length) * s.per_missed - hostOff - skipOff;
-      const sibPct = (!host && n > 0) ? (n === 1 ? 5 : 15) : 0; // siblings: 2nd child 5%, 3rd+ 15% (not on host link)
-      const cents = Math.round(pre * 100) - Math.round(pre * sibPct);
-      line(li++, s.name, `${student} · ${grade} · ${club}${missed ? ` · missing ${missedDates.join(', ')} (−$${missed * s.per_missed})` : ''}${offTxt}${skips.length ? ` · no ${skips.join(' or ')} Suite (−$${skipOff})` : ''}${sibPct ? ` · sibling discount ${sibPct}%` : ''}${hostOff ? ` · host family 50% off ${attended} lessons (−$${hostOff.toFixed(2).replace('.00', '')})` : ''}${host ? ' · late fee waived' : early ? ' · early bird' : ''}`, cents, 1);
+      // lessons, Suites, late fee and items are priced separately; only lessons can be discounted (see _pricing.js)
+      const P = PRICING.winterChild({ cfg: s, early, host, index: n, classes: classDates.length + off.length, off: off.length, missed, skipN: k.skipNationals === true, skipS: k.skipStates === true, items: [] });
+      const money = (c) => '$' + (c / 100).toFixed(2).replace('.00', '');
+      line(li++, s.name, `${student} · ${grade} · ${club}${missed ? ` · missing ${missedDates.join(', ')} (−$${P.missedAmt})` : ''}${offTxt}${skips.length ? ` · no ${skips.join(' or ')} Suite (−$${skips.length * PRICING.SUITE})` : ''}${P.sibPct ? ` · sibling discount ${P.sibPct}% on lessons (−${money(P.sibCents)})` : ''}${P.hostOff ? ` · host family 50% off ${P.attended} lessons (−$${P.hostOff.toFixed(2).replace('.00', '')})` : ''}${host ? ' · late fee waived' : early ? ' · early bird' : ` · late fee $${P.lateFee}`}`, P.totalCents, 1);
       meta(`student_${n + 1}`, `${student} | ${grade} | ${club} | missing: ${missedDates.join(', ') || 'none'} | suites skipped: ${skips.join(', ') || 'none'} | lichess: ${clean(k.lichess, 40) || '-'}`);
       names.push(student); famKids.push({ student, grade, club, lichess: clean(k.lichess, 40) });
     }
