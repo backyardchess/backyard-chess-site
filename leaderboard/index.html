@@ -677,7 +677,13 @@ class Component extends DCLogic {
       if (!me0) return null;
       try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
       // share = 4:5, which Messages shows whole (border included); download = 9:16 for stories
-      const SKN = wr.sk || SKINS[2]; const W = 1080, H = story ? 1920 : 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+      const SKN = wr.sk || SKINS[2]; const W = 1080, H = story ? 1920 : 1350, S = 2.5, cv = document.createElement('canvas'); cv.width = W * S; cv.height = H * S; const g = cv.getContext('2d'); g.scale(S, S); g.imageSmoothingQuality = 'high';
+      const loadImg = (src) => new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
+      let crow = null, logo = null;
+      try { const el = this.cardEl; const sv = el && [...el.querySelectorAll('svg')].find((x) => x.querySelector('linearGradient')); if (sv) { const c2 = sv.cloneNode(true); c2.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); c2.setAttribute('width', '512'); c2.setAttribute('height', String(Math.round(512 * (sv.getBoundingClientRect().height / Math.max(1, sv.getBoundingClientRect().width))))); c2.style.filter = ''; crow = await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(c2))); } } catch (e) {}
+      try { const li = this.cardEl && this.cardEl.querySelector('img'); if (li && li.src) logo = await loadImg(li.currentSrc || li.src); } catch (e) {}
+      const drawCrow = (x, y, h) => { if (!crow) return 0; const w = h * crow.width / crow.height; g.save(); g.shadowColor = 'rgba(' + SKN.rgb + ',0.8)'; g.shadowBlur = 18; g.drawImage(crow, x, y, w, h); g.restore(); return w + 18; };
+      const drawLogo = (x, y, h, fallbackFont) => { if (logo && logo.naturalWidth) { const w = h * logo.naturalWidth / logo.naturalHeight; g.drawImage(logo, x, y, w, h); } else { g.font = fallbackFont; g.fillStyle = '#FFFFFF'; g.textAlign = 'left'; g.fillText('BACKYARD CHESS CLUB', x, y + h * 0.7); } };
       g.fillStyle = '#0B0910'; g.fillRect(0, 0, W, H);
       let gr = g.createRadialGradient(W / 2, 0, 0, W / 2, 0, story ? 1300 : 1000); gr.addColorStop(0, 'rgba(' + SKN.rgb + ',0.42)'); gr.addColorStop(1, 'rgba(11,9,16,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
       gr = g.createRadialGradient(W, H, 0, W, H, 900); gr.addColorStop(0, 'rgba(' + SKN.rgb2 + ',0.25)'); gr.addColorStop(1, 'rgba(11,9,16,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
@@ -687,8 +693,8 @@ class Component extends DCLogic {
       const T = (t, x0, y0, font, color, align) => { g.font = font; g.fillStyle = color; g.textAlign = align || 'left'; g.fillText(t, x0, y0); };
       const fit = (t, font0, size, maxW) => { let s = size; g.font = font0.replace('SZ', String(s)); while (g.measureText(t).width > maxW && s > 20) { s -= 2; g.font = font0.replace('SZ', String(s)); } return font0.replace('SZ', String(s)); };
       if (story) {
-        T('BACKYARD CHESS CLUB', 80, 150, '800 34px Urbanist, sans-serif', '#FFFFFF'); T('BYC PLAYER CARD', W - 80, 150, '800 30px Urbanist, sans-serif', SKN.acc, 'right');
-        T('BYC Member Since ' + me.sinceShort, 80, 250, '600 40px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.7)');
+        drawLogo(80, 98, 78, '800 34px Urbanist, sans-serif'); T('BYC PLAYER CARD', W - 80, 150, '800 30px Urbanist, sans-serif', SKN.acc, 'right');
+        { const cw = drawCrow(80, 200, 66); T('BYC Member Since ' + me.sinceShort, 80 + cw, 250, '600 40px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.7)'); }
         g.font = fit(me.u, '800 SZpx Urbanist, sans-serif', 128, W - 160); g.fillStyle = gold(270, 390); g.textAlign = 'left'; g.fillText(me.u, 76, 380);
         g.font = '800 230px Urbanist, sans-serif'; g.fillStyle = gold(480, 700); g.fillText(wr.big, 70, 690);
         T(wr.bigL, 80, 770, '600 42px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.9)');
@@ -704,8 +710,8 @@ class Component extends DCLogic {
         T('Follow me on Lichess', 80, 1820, '700 40px "Plus Jakarta Sans", sans-serif', SKN.acc);
         T('lichess.org/@/' + me.u, 80, 1864, '500 34px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.6)');
       } else {
-        T('BACKYARD CHESS CLUB', 80, 112, '800 30px Urbanist, sans-serif', '#FFFFFF'); T('BYC PLAYER CARD', W - 80, 112, '800 28px Urbanist, sans-serif', SKN.acc, 'right');
-        T('BYC Member Since ' + me.sinceShort, 80, 184, '600 34px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.7)');
+        drawLogo(80, 66, 66, '800 30px Urbanist, sans-serif'); T('BYC PLAYER CARD', W - 80, 112, '800 28px Urbanist, sans-serif', SKN.acc, 'right');
+        { const cw = drawCrow(80, 140, 58); T('BYC Member Since ' + me.sinceShort, 80 + cw, 184, '600 34px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.7)'); }
         g.font = fit(me.u, '800 SZpx Urbanist, sans-serif', 96, W - 160); g.fillStyle = gold(210, 300); g.textAlign = 'left'; g.fillText(me.u, 80, 292);
         g.font = '800 196px Urbanist, sans-serif'; g.fillStyle = gold(340, 500); g.fillText(wr.big, 70, 492);
         T(wr.bigL, 80, 556, '600 38px "Plus Jakarta Sans", sans-serif', 'rgba(255,255,255,0.9)');
