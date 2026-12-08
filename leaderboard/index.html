@@ -7,7 +7,7 @@
 <title>Leaderboard &amp; Player Stats | Backyard Chess Club</title>
 <meta name="description" content="Type a Lichess username to see a BYC player card, club leaderboards, badges and achievements.">
 <meta name="theme-color" content="#07060A">
-<meta name="byc-build" content="6b17a186">
+<meta name="byc-build" content="6b17a1d8">
 <meta name="color-scheme" content="dark">
 
 <link rel="icon" href="/assets/favicon.svg?v=7" type="image/svg+xml">
@@ -880,8 +880,8 @@ class Component extends DCLogic {
       const cst = c0 && c0.st, stN = cst ? cst.w + cst.l + cst.d : 0, ac = (D.act && D.act.d && D.act.d[x.id]) || null;
       const own = isOwner(x.u);
       const RARE = [
-        [own, '⚜️', 'Owner', 'Founder and owner of Backyard Chess Club'],
-        [!!TTL[String(x.u || '').toLowerCase()], '✨', 'Master', ({ GM: 'Grandmaster', IM: 'International Master', FM: 'FIDE Master', NM: 'National Master', CM: 'Candidate Master', WGM: 'Woman Grandmaster', WIM: 'Woman International Master', WFM: 'Woman FIDE Master' })[TTL[String(x.u || '').toLowerCase()]] || 'Titled player'],
+        [own, '✨', 'Owner', 'Founder and owner of Backyard Chess Club'],
+        [!!TTL[String(x.u || '').toLowerCase()], '⚜️', 'Master', ({ GM: 'Grandmaster', IM: 'International Master', FM: 'FIDE Master', NM: 'National Master', CM: 'Candidate Master', WGM: 'Woman Grandmaster', WIM: 'Woman International Master', WFM: 'Woman FIDE Master' })[TTL[String(x.u || '').toLowerCase()]] || 'Titled player'],
         [x.coach, '🎓', 'Coach', 'Coach at Backyard Chess Club'],
         [x.tp >= 100, '💯', 'Centurion', 'Play 100 BYC tournaments'],
         [firm('bullet', 1500) && firm('blitz', 1500) && firm('rapid', 1500), '🎯', 'Triple Threat', 'Reach 1500 in bullet, blitz and rapid'],
