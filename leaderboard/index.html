@@ -884,7 +884,7 @@ class Component extends DCLogic {
       const own = isOwner(x.u);
       const RARE = [
         [own, '⚜️', 'Owner', 'Founder and owner of Backyard Chess Club'],
-        [!!TTL[String(x.u || '').toLowerCase()], '🎖️', 'Master', ({ GM: 'Grandmaster', IM: 'International Master', FM: 'FIDE Master', NM: 'National Master', CM: 'Candidate Master', WGM: 'Woman Grandmaster', WIM: 'Woman International Master', WFM: 'Woman FIDE Master' })[TTL[String(x.u || '').toLowerCase()]] || 'Titled player'],
+        [!!TTL[String(x.u || '').toLowerCase()], '✨', 'Master', ({ GM: 'Grandmaster', IM: 'International Master', FM: 'FIDE Master', NM: 'National Master', CM: 'Candidate Master', WGM: 'Woman Grandmaster', WIM: 'Woman International Master', WFM: 'Woman FIDE Master' })[TTL[String(x.u || '').toLowerCase()]] || 'Titled player'],
         [x.coach, '🎓', 'Coach', 'Coach at Backyard Chess Club'],
         [x.tp >= 100, '💯', 'Centurion', 'Play 100 BYC tournaments'],
         [firm('bullet', 1500) && firm('blitz', 1500) && firm('rapid', 1500), '🎯', 'Triple Threat', 'Reach 1500 in bullet, blitz and rapid'],
