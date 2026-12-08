@@ -195,7 +195,8 @@ select option[value=""]{color:rgba(255,255,255,0.55)}
 @keyframes raspin{to{--ra:360deg}}
 .r-vrare{background:conic-gradient(from var(--ra,0deg),#FFE9A8,#FFB800,#FFFFFF,#7FE7FF,#C79BFF,#FF8FDA,#FFD36B,#FFE9A8);box-shadow:0 0 24px -3px rgba(255,215,120,0.75),0 0 34px -8px rgba(127,231,255,0.6);animation:raspin 4.5s linear infinite}
 .r-vrare .achv-in{background:radial-gradient(circle at 35% 30%,#1D1824,#060508 70%)}
-@media (prefers-reduced-motion:reduce){.r-rare,.r-vrare{animation:none}}
+.r-top1{background:conic-gradient(from var(--ra,0deg),#FFC83D,#FFF1C2,#F2A900,#FFE08A,#FFC83D);box-shadow:0 0 22px -2px rgba(255,200,61,0.85);animation:raspin 3.5s linear infinite}
+@media (prefers-reduced-motion:reduce){.r-rare,.r-vrare,.r-top1{animation:none}}
 .daychip[aria-pressed="true"]{background:#FFC83D;color:#0A0806;border-color:#FFC83D}
 @media (min-width:761px) and (max-width:1199px){
 .top .wrap{display:grid!important;grid-template-columns:auto 1fr;align-items:center;row-gap:6px!important}
@@ -610,6 +611,9 @@ class Component extends DCLogic {
         .map((x, i) => ({ pos: i + 1, name: x.u, val: String(x.p[k][0]), url: prof(x.u), medal: medal(i) }))
     }));
 
+    // Current #1 in each leaderboard (same rules as the boards above); goes to whoever holds it on the latest refresh
+    const TOP1 = [['bullet', '💥', 'Bullet', 10], ['blitz', '⚡', 'Blitz', 10], ['rapid', '🐇', 'Rapid', 10], ['classical', '🐢', 'Classical', 10], ['puzzle', '🎯', 'Puzzle rating', 50], ['storm', '⛈️', 'Puzzle Storm', 1], ['racer', '🏎️', 'Puzzle Racer', 1], ['streak', '🔥', 'Puzzle Streak', 1]]
+      .map(([k, icon, label, min]) => { const t = K.filter((x) => x.p[k] && x.p[k][1] >= min && !x.p[k][2]).sort((a, b) => b.p[k][0] - a.p[k][0])[0]; return t ? { id: t.id, icon, label, val: t.p[k][0] } : null; }).filter(Boolean);
     const date = (t) => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     const halls = [
       { title: 'Most BYC wins', sub: 'Games won in Backyard Chess arenas', rows: [...K].sort((a, b) => b.w - a.w).slice(0, 10).map((x, i) => ({ pos: i + 1, name: x.u, val: fmt(x.w), note: fmt(x.g) + ' games played', url: prof(x.u), medal: medal(i) })) },
@@ -878,6 +882,8 @@ class Component extends DCLogic {
         : ({ icon, title: 'Rare · ' + title, sub, cls: 'r-rare', l1: title, l2: 'Rare',
         box: 'border-color:rgba(216,168,255,0.55);background:linear-gradient(160deg,rgba(180,107,255,0.16),rgba(255,110,199,0.05));box-shadow:0 0 28px -8px rgba(180,107,255,0.6)',
         tagStyle: 'position:absolute;top:12px;right:12px;font-size:9px;font-weight:800;letter-spacing:0.16em;padding:3px 8px;border-radius:999px;color:#FFFFFF;background:linear-gradient(90deg,#B46BFF,#FF6EC7)' }));
+      const NO1 = TOP1.filter((t) => t.id === x.id).map((t) => ({ icon: t.icon, title: 'Current #1 · ' + t.label, sub: 'Highest ' + t.label.toLowerCase() + ' at BYC right now (' + t.val + ')', cls: 'r-top1', l1: '#1 ' + t.label.replace('Puzzle ', ''), l2: 'Current' }));
+      RARE.unshift(...NO1);
       tr.unshift(...RARE); me.rareList = RARE;
       me.trophies = tr; me.hasTrophies = tr.length > 0; me.noTrophies = tr.length === 0;
       const earned = BADGES.map(([icon, name, fn, th, unit, raw]) => {
