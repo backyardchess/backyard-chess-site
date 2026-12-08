@@ -658,7 +658,7 @@ class Component extends DCLogic {
     const race = { year: String(CY), left: daysLeft + (daysLeft === 1 ? ' day left' : ' days left'), cats: MCATS.map(([k, idx, title]) => ({ title, rows: topFor(CY, idx).map((x, i) => ({ icon: ICON[i], name: x.u, val: fmt(x.y[CY][idx]), url: prof(x.u) })) })) };
     for (const b of boards) for (const r of b.rows) r.mdl = '';
     for (const b of halls) for (const r of b.rows) r.mdl = '';
-    for (const b of active) for (const r of b.rows) r.mdl = mdl(r.name.toLowerCase());
+    for (const b of active) for (const r of b.rows) r.mdl = '';
 
     // ---- badges ----
     const best = (x) => { let b = null; for (const [k, l] of MAIN) { const v = x.p[k]; if (v && !v[2] && v[1] >= 10 && (!b || v[0] > b[0])) b = [v[0], l]; } return b; };
