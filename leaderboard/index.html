@@ -451,10 +451,10 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
   </div></sc-for>
   <sc-if value="{{allNone}}"><p class="hl" style="margin:0;font-size:15px">No players match that name.</p></sc-if>
 </div></div></sc-if>
-<sc-if value="{{showGuide}}"><div onClick="{{closeGuide}}" class="kzov" style="position:fixed;inset:0;z-index:70;background:rgba(5,4,8,0.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow:auto"><div class="glow kzpanel no-car" style="max-width:1100px;width:100%;margin:auto;padding:30px;display:flex;flex-direction:column;gap:18px;animation:popA .5s cubic-bezier(.2,.8,.2,1)"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div style="display:flex;flex-direction:column;gap:6px"><span class="eb">Achievements</span><strong class="h" style="font-size:30px">How to level up</strong><span class="hl" style="font-size:14px;max-width:620px">Every achievement climbs Bronze, Silver, Gold, Diamond, then Zenith. Rating levels match how rare they are on Lichess: Silver is top half, Gold top 25%, Diamond top 8%, Zenith top 1.5%.</span></div><button type="button" onClick="{{closeGuide}}" aria-label="Close" class="kzx">✕</button></div><div class="kzguide" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px">
+<sc-if value="{{showGuide}}"><div onClick="{{closeGuide}}" class="kzov" style="position:fixed;inset:0;z-index:70;background:rgba(5,4,8,0.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow:auto"><div class="glow kzpanel no-car" style="max-width:1100px;width:100%;margin:auto;padding:30px;display:flex;flex-direction:column;gap:18px;animation:popA .5s cubic-bezier(.2,.8,.2,1)"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div style="display:flex;flex-direction:column;gap:6px"><span class="eb">Achievements</span><strong class="h" style="font-size:30px">How to level up</strong><span class="hl" style="font-size:14px;max-width:620px">Every achievement climbs Iron, Bronze, Silver, Gold, Diamond, then Zenith. Iron is for putting in the work. Rating levels match how rare they are on Lichess: Silver is top half, Gold top 25%, Diamond top 8%, Zenith top 1–3%.</span></div><button type="button" onClick="{{closeGuide}}" aria-label="Close" class="kzx">✕</button></div><div class="kzguide" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px">
       <sc-for list="{{guide}}" as="g" hint-placeholder-count="12"><div class="gc" style="padding:20px;display:flex;flex-direction:column;gap:12px">
         <div style="display:flex;align-items:center;gap:10px"><span style="font-size:26px;line-height:1">{{g.icon}}</span><div style="display:flex;flex-direction:column;gap:2px"><strong style="font-size:17px">{{g.name}}</strong><span class="hl" style="font-size:13px">{{g.unit}}</span></div></div>
-        <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px"><sc-for list="{{g.levels}}" as="l" hint-placeholder-count="5"><div style="{{l.box}}"><span style="font-size:9px;font-weight:800;letter-spacing:0.02em;text-transform:uppercase;white-space:nowrap;{{l.nameStyle}}">{{l.name}}</span><strong style="font-size:14px">{{l.v}}</strong></div></sc-for></div>
+        <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px"><sc-for list="{{g.levels}}" as="l" hint-placeholder-count="6"><div style="{{l.box}}"><span style="font-size:9px;font-weight:800;letter-spacing:0.02em;text-transform:uppercase;white-space:nowrap;{{l.nameStyle}}">{{l.name}}</span><strong style="font-size:14px">{{l.v}}</strong></div></sc-for></div>
         <span class="hl" style="font-size:13px;line-height:1.5">{{g.tip}}</span>
       </div></sc-for>
     </div></div></div></sc-if>
@@ -653,16 +653,16 @@ class Component extends DCLogic {
     const okK = (x, k) => !!(x.p && x.p[k] && !x.p[k][2]);
     const peakOf = (x, k) => okK(x, k) ? Math.max(x.pk && x.pk[k] ? x.pk[k][0] : 0, x.p[k][0]) : 0;
     const BADGES = [
-      ['💥', 'Bullet', (x) => peakOf(x, 'bullet'), [1100, 1500, 1800, 2000, 2400], 'peak rating', true],
-      ['⚡', 'Blitz', (x) => peakOf(x, 'blitz'), [1100, 1400, 1700, 2000, 2200], 'peak rating', true],
-      ['🐇', 'Rapid', (x) => peakOf(x, 'rapid'), [1000, 1300, 1600, 2000, 2100], 'peak rating', true],
-      ['🐢', 'Classical', (x) => peakOf(x, 'classical'), [1200, 1500, 1700, 2000, 2100], 'peak rating', true],
-      ['🎯', 'Puzzle rating', (x) => peakOf(x, 'puzzle'), [1500, 1800, 2000, 2200, 2500], 'peak puzzle rating', true],
-      ['⛈️', 'Puzzle Storm', (x) => x.p.storm ? x.p.storm[0] : 0, [15, 20, 30, 40, 50], 'high score', true],
-      ['🏎️', 'Puzzle Racer', (x) => x.p.racer ? x.p.racer[0] : 0, [25, 35, 45, 55, 65], 'high score', true],
-      ['🔥', 'Puzzle Streak', (x) => x.p.streak ? x.p.streak[0] : 0, [10, 15, 20, 30, 40], 'high score', true],
-      ['⏱️', 'Time on Lichess', (x) => x.pt || 0, [50, 100, 250, 500, 1000], 'hours played'],
-      ['♟️', 'Games played', (x) => Object.entries(x.p).filter(([k]) => !['puzzle', 'storm', 'racer', 'streak'].includes(k)).reduce((s2, [, v]) => s2 + v[1], 0), [100, 500, 2000, 5000, 10000], 'rated games'],
+      ['💥', 'Bullet', (x) => peakOf(x, 'bullet'), [700, 1100, 1500, 1800, 2000, 2400], 'peak rating', true],
+      ['⚡', 'Blitz', (x) => peakOf(x, 'blitz'), [800, 1100, 1400, 1700, 2000, 2200], 'peak rating', true],
+      ['🐇', 'Rapid', (x) => peakOf(x, 'rapid'), [700, 1000, 1300, 1600, 2000, 2100], 'peak rating', true],
+      ['🐢', 'Classical', (x) => peakOf(x, 'classical'), [900, 1200, 1500, 1700, 2000, 2100], 'peak rating', true],
+      ['🎯', 'Puzzle rating', (x) => peakOf(x, 'puzzle'), [1200, 1500, 1800, 2000, 2200, 2500], 'peak puzzle rating', true],
+      ['⛈️', 'Puzzle Storm', (x) => x.p.storm ? x.p.storm[0] : 0, [10, 15, 20, 30, 40, 50], 'high score', true],
+      ['🏎️', 'Puzzle Racer', (x) => x.p.racer ? x.p.racer[0] : 0, [15, 25, 35, 45, 55, 65], 'high score', true],
+      ['🔥', 'Puzzle Streak', (x) => x.p.streak ? x.p.streak[0] : 0, [5, 10, 15, 20, 30, 40], 'high score', true],
+      ['⏱️', 'Time on Lichess', (x) => x.pt || 0, [25, 50, 100, 250, 500, 1000], 'hours played'],
+      ['♟️', 'Games played', (x) => Object.entries(x.p).filter(([k]) => !['puzzle', 'storm', 'racer', 'streak'].includes(k)).reduce((s2, [, v]) => s2 + v[1], 0), [20, 100, 500, 2000, 5000, 10000], 'rated games'],
     ];
     const TTL = D.titles || {}; const TST = 'display:inline;white-space:nowrap;margin-right:0.25em;font-weight:800;letter-spacing:0.04em;background:linear-gradient(90deg,#B46BFF,#FF6EC7);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 6px rgba(255,110,199,0.55))';
     const OWN_ID = 'xxnarcissus'; const isOwner = (u) => String(u || '').toLowerCase() === OWN_ID;
@@ -692,12 +692,13 @@ class Component extends DCLogic {
     const CARBON = 'repeating-linear-gradient(45deg,rgba(255,255,255,0.022) 0 2px,transparent 2px 4px),repeating-linear-gradient(-45deg,rgba(0,0,0,0.28) 0 2px,transparent 2px 4px)';
     const OWNER_SKIN = { name: 'Owner', rgb: OT.g[0], rgb2: OT.g[1], acc: OT.c[0] === '#FFFFFF' ? OT.c[1] : OT.c[0], t1: OT.c[0], t2: OT.c[1], own: OT };
     const SKINS = [
+      { name: 'Iron', rgb: '84,124,172', rgb2: '52,78,112', acc: '#6F97C6', t1: '#C6DAF2', t2: '#4E78A8' },
       { name: 'Bronze', rgb: '201,139,78', rgb2: '170,100,50', acc: '#E3A56A', t1: '#F6CFA2', t2: '#B8743A' },
       { name: 'Silver', rgb: '217,217,224', rgb2: '160,165,185', acc: '#E8E8F0', t1: '#FFFFFF', t2: '#A6A9B8' },
       { name: 'Gold', rgb: '255,200,61', rgb2: '255,170,40', acc: '#FFC83D', t1: '#FFE08A', t2: '#FFB21F' },
       { name: 'Diamond', rgb: '143,227,255', rgb2: '80,170,255', acc: '#8FE3FF', t1: '#E2F8FF', t2: '#4FB8F0' },
       { name: 'Zenith', rgb: '180,107,255', rgb2: '255,110,199', acc: '#FF8FDA', t1: '#D9A8FF', t2: '#FF6EC7' }];
-    const LV = [['Bronze', '#C98B4E'], ['Silver', '#D9D9E0'], ['Gold', '#FFC83D'], ['Diamond', '#8FE3FF'], ['Zenith', '#E07BFF']];
+    const LV = [['Iron', '#6F97C6'], ['Bronze', '#C98B4E'], ['Silver', '#D9D9E0'], ['Gold', '#FFC83D'], ['Diamond', '#8FE3FF'], ['Zenith', '#E07BFF']];
     const CH = D.champs || [];
     const TC = (pl) => pl === 1 ? { pl: 1, c1: '#FFE7A0', c2: '#E0A21B', glow: 'rgba(255,200,61,0.7)' } : pl === 2 ? { pl: 2, c1: '#FFFFFF', c2: '#9EA3B0', glow: 'rgba(217,217,224,0.6)' } : { pl: 3, c1: '#F2C08A', c2: '#9A5A23', glow: 'rgba(201,139,78,0.6)' };
 
@@ -789,8 +790,8 @@ class Component extends DCLogic {
 
     const TIPS = { 'Bullet': 'Play rated 1+0 or 2+1 games. Pre-move less, check more.', 'Blitz': 'Play rated 3+2 or 5+0 games and review your losses.', 'Rapid': 'Play rated 10+0 or 15+10. Use your time on the critical moves.', 'Classical': 'Play rated 30+0 or longer or join a BYC classical arena.', 'Puzzle rating': 'Do rated puzzles every day. Take your time: accuracy beats speed.', 'Puzzles solved': '15 puzzles a day gets you to Gold in under a year.', 'Puzzle Storm': '3 minutes, as many puzzles as you can. Your best run counts.', 'Puzzle Racer': 'Race other players in real time. Your best score counts.', 'Puzzle Streak': 'Solve in a row without missing one. One mistake ends the run.', 'Time on Lichess': 'Every game and puzzle adds up. Total time from your Lichess profile.', 'Games played': 'All rated games across bullet, blitz, rapid, classical and variants.', 'Storm runs': 'How many Puzzle Storm runs you have played. Practice makes the high score.' };
     const guide = BADGES.map(([icon, name, fn, th, unit, raw]) => ({ icon, name, unit: unit.charAt(0).toUpperCase() + unit.slice(1), tip: TIPS[name] || '',
-      levels: th.map((t, i) => ({ name: LV[i][0], v: raw ? String(t) : (t >= 1000 ? (t / 1000) + 'K' : String(t)), nameStyle: i === 4 ? 'background:linear-gradient(90deg,#B46BFF,#FF6EC7);-webkit-background-clip:text;background-clip:text;color:transparent' : 'color:' + LV[i][1],
-        box: 'min-width:0;overflow:hidden;border-radius:10px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;background:rgba(255,255,255,0.03);border:1px solid ' + (i === 4 ? '#FF6EC7' : LV[i][1]) + '66' })) }));
+      levels: th.map((t, i) => ({ name: LV[i][0], v: raw ? String(t) : (t >= 1000 ? (t / 1000) + 'K' : String(t)), nameStyle: i === 5 ? 'background:linear-gradient(90deg,#B46BFF,#FF6EC7);-webkit-background-clip:text;background-clip:text;color:transparent' : 'color:' + LV[i][1],
+        box: 'min-width:0;overflow:hidden;border-radius:10px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;background:rgba(255,255,255,0.03);border:1px solid ' + (i === 5 ? '#FF6EC7' : LV[i][1]) + '66' })) }));
     const setInput = (el) => { if (!el || el.__b) return; el.__b = 1; this.inp = el; el.addEventListener('input', () => this.setState({ typed: el.value })); el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); el.blur(); run(el.value); } });
       el.addEventListener('focus', () => { if (window.innerWidth < 820) setTimeout(() => { const y = el.getBoundingClientRect().top + window.scrollY - 90; window.scrollTo({ top: y, behavior: 'smooth' }); }, 250); }); };
     const landFx = () => {
@@ -901,16 +902,16 @@ class Component extends DCLogic {
           level: lv >= 0 ? LV[lv][0] : 'Locked',
           now: v > 0 ? f(v) + ' ' + unit : (x.p[{ 'Puzzle rating': 'puzzle', Bullet: 'bullet', Blitz: 'blitz', Rapid: 'rapid', Classical: 'classical' }[name]] ? x.p[{ 'Puzzle rating': 'puzzle', Bullet: 'bullet', Blitz: 'blitz', Rapid: 'rapid', Classical: 'classical' }[name]][0] + '? · play more to lose the ?' : 'Not started'),
           next: nxt ? LV[lv + 1][0] + ' at ' + f(nxt) + (v > 0 ? ' · ' + f(nxt - v) + ' to go' : '') : 'Max level reached',
-          bar: 'height:100%;width:' + pct + '%;border-radius:99px;background:' + (lv === 4 ? 'linear-gradient(90deg,#B46BFF,#FF6EC7)' : col) + (lv >= 0 ? ';box-shadow:0 0 8px ' + col : ''),
-          pillStyle: 'font-size:10px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;padding:3px 8px;border-radius:99px;' + (lv === 4 ? 'color:#FFFFFF;background:linear-gradient(90deg,#B46BFF,#FF6EC7);box-shadow:0 0 12px rgba(255,110,199,0.8)' : lv >= 0 ? 'color:#0A0806;background:' + col : 'color:rgba(255,255,255,0.5);border:1px solid rgba(255,255,255,0.18)'),
-          style: 'border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px;' + (lv === 4 ? 'background:linear-gradient(160deg,rgba(180,107,255,0.22),rgba(255,110,199,0.12));border:1px solid #FF6EC7;animation:zenithGlow 2.4s ease-in-out infinite alternate' : lv >= 0 ? 'background:rgba(255,255,255,0.03);border:1px solid ' + col + ';box-shadow:0 0 16px -6px ' + col : 'background:rgba(255,255,255,0.02);border:1px dashed rgba(255,255,255,0.14)'),
+          bar: 'height:100%;width:' + pct + '%;border-radius:99px;background:' + (lv === 5 ? 'linear-gradient(90deg,#B46BFF,#FF6EC7)' : col) + (lv >= 0 ? ';box-shadow:0 0 8px ' + col : ''),
+          pillStyle: 'font-size:10px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;padding:3px 8px;border-radius:99px;' + (lv === 5 ? 'color:#FFFFFF;background:linear-gradient(90deg,#B46BFF,#FF6EC7);box-shadow:0 0 12px rgba(255,110,199,0.8)' : lv >= 0 ? 'color:#0A0806;background:' + col : 'color:rgba(255,255,255,0.5);border:1px solid rgba(255,255,255,0.18)'),
+          style: 'border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px;' + (lv === 5 ? 'background:linear-gradient(160deg,rgba(180,107,255,0.22),rgba(255,110,199,0.12));border:1px solid #FF6EC7;animation:zenithGlow 2.4s ease-in-out infinite alternate' : lv >= 0 ? 'background:rgba(255,255,255,0.03);border:1px solid ' + col + ';box-shadow:0 0 16px -6px ' + col : 'background:rgba(255,255,255,0.02);border:1px dashed rgba(255,255,255,0.14)'),
           iconStyle: lv >= 0 ? '' : 'filter:grayscale(1);opacity:0.5' };
       });
       me.badgeCount = earned.filter((b) => b.got).length + ' of ' + earned.length + ' unlocked';
       me.badges = earned.sort((a, b) => b.lvN - a.lvN);
-      const lvCount = [0, 0, 0, 0, 0]; earned.forEach((b) => { if (b.lvN >= 0) lvCount[b.lvN]++; });
+      const lvCount = [0, 0, 0, 0, 0, 0]; earned.forEach((b) => { if (b.lvN >= 0) lvCount[b.lvN]++; });
       let skinLv = -1, skinN = 0; lvCount.forEach((n, i) => { if (n > 0 && n >= skinN) { skinN = n; skinLv = i; } }); // most-held level, higher wins ties
-      me.skinLv = skinLv; me.skin = own ? OWNER_SKIN : SKINS[skinLv < 0 ? 2 : skinLv];
+      me.skinLv = skinLv; me.skin = own ? OWNER_SKIN : SKINS[skinLv < 0 ? 3 : skinLv];
       const allCh = CH.filter((c) => (c.u || '').toLowerCase() === x.id).sort((a, b) => b.year - a.year); const myCh = allCh.filter((c) => (c.place || 1) === 1);
       me.champ = allCh.map((c) => { const pl = c.place || 1; const col = pl === 1 ? '#FFC83D' : pl === 2 ? '#D9D9E0' : '#C98B4E'; const rgb = pl === 1 ? '255,200,61' : pl === 2 ? '217,217,224' : '201,139,78'; return { ...TC(pl), year: String(c.year), note: c.event + (c.section && c.section !== 'Overall' ? ' · ' + c.section : ''), icon: '🏆', title: pl === 1 ? 'BYC CLUB CHAMPION' : pl === 2 ? 'BYC CHAMPIONSHIP · 2ND PLACE' : 'BYC CHAMPIONSHIP · 3RD PLACE', col, box: 'border-radius:20px;padding:22px 24px;display:flex;align-items:center;gap:18px;background:linear-gradient(135deg,rgba(' + rgb + ',0.26),rgba(' + rgb + ',0.05));border:1px solid ' + col + ';box-shadow:0 0 40px -6px rgba(' + rgb + ',0.65)' }; }); me.isChamp = allCh.length > 0;
       const runs = [];
@@ -926,8 +927,8 @@ class Component extends DCLogic {
       const fav = MAIN.filter(([k]) => x.p[k]).sort((a, b) => x.p[b[0]][1] - x.p[a[0]][1])[0];
       if (fav) cells.push({ v: fav[1], l: 'favorite time control' });
       cells.push({ v: x.p.storm ? x.p.storm[0] : '—', l: 'Puzzle Storm best' });
-      const LVI = ['🥉', '🥈', '🥇', '💎', '🔮'];
-      const legend = earned.filter((b) => b.lvN >= 2).slice(0, 4).map((b) => ({ t: b.level + ' · ' + b.name, icon: LVI[b.lvN], style: 'display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;padding:5px 9px;border-radius:99px;' + (b.lvN === 4 ? 'background:linear-gradient(90deg,rgba(180,107,255,0.35),rgba(255,110,199,0.3));border:1px solid #FF6EC7' : 'background:rgba(255,255,255,0.06);border:1px solid ' + LV[b.lvN][1]) }));
+      const LVI = ['🔩', '🥉', '🥈', '🥇', '💎', '🔮'];
+      const legend = earned.filter((b) => b.lvN >= 3).slice(0, 4).map((b) => ({ t: b.level + ' · ' + b.name, icon: LVI[b.lvN], style: 'display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;padding:5px 9px;border-radius:99px;' + (b.lvN === 4 ? 'background:linear-gradient(90deg,rgba(180,107,255,0.35),rgba(255,110,199,0.3));border:1px solid #FF6EC7' : 'background:rgba(255,255,255,0.06);border:1px solid ' + LV[b.lvN][1]) }));
       const chIcons = allCh.map(() => '🏆').join('');
       const tc = chIcons + (me.rareList || []).map((r) => r.icon).join('') + mdl(x.id);
       const BLK = /Defen[cs]e|Countergambit|Declined|Accepted|Gambit Refused|Englund Gambit|Elephant Gambit|Latvian Gambit|Rat Defense/; const WHT = /^(Italian Game|Ruy Lopez|Scotch Game|Vienna Game|Bishop's Opening|London System|English Opening|Zukertort Opening|Réti Opening|King's Gambit|Ponziani Opening|Danish Gambit|Center Game|Queen's Gambit|Catalan Opening|Trompowsky Attack|Bird Opening|Colle System|Torre Attack|Evans Gambit|Nimzo-Larsen Attack|Van't Kruijs Opening|Grob Opening|Polish Opening)$/; const GEN = /^(King's Pawn Game|Queen's Pawn Game|King's Knight Opening|Queen's Knight|Indian Game|Horwitz Defense|Owen Defense|Mieses Opening|Kádas Opening)$/;
@@ -997,9 +998,9 @@ class Component extends DCLogic {
 
     const allQ = ((st.allQ || '') + '').trim().toLowerCase();
     const allPeak = (x) => { let b = 0; for (const k of ['ultraBullet', 'bullet', 'blitz', 'rapid', 'classical']) { const v = peakOf(x, k); if (v > b) b = v; } return b; };
-    const skinOf = (x) => { const c = [0, 0, 0, 0, 0]; BADGES.forEach(([, , fn, th]) => { let v = 0; try { v = fn(x) || 0; } catch (e) {} let lv = -1; th.forEach((t, i) => { if (v >= t) lv = i; }); if (lv >= 0) c[lv]++; }); let L = -1, n = 0; c.forEach((k, i) => { if (k > 0 && k >= n) { n = k; L = i; } }); return L; };
+    const skinOf = (x) => { const c = [0, 0, 0, 0, 0, 0]; BADGES.forEach(([, , fn, th]) => { let v = 0; try { v = fn(x) || 0; } catch (e) {} let lv = -1; th.forEach((t, i) => { if (v >= t) lv = i; }); if (lv >= 0) c[lv]++; }); let L = -1, n = 0; c.forEach((k, i) => { if (k > 0 && k >= n) { n = k; L = i; } }); return L; };
     const bubble = (x, isCoach) => { const L = skinOf({ p: {}, ...x }); const base = 'padding:12px 12px;display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;color:#FFFFFF;cursor:pointer;font-family:inherit;min-height:56px;'; if (L < 0) return { st: base, subSt: 'font-size:12px;color:rgba(255,255,255,0.6)' }; const S = SKINS[L];
-      const GL = [[10, -4, 0.3], [14, -3, 0.45], [18, -2, 0.6], [22, -1, 0.72], [26, 0, 0.85]][L];
+      const GL = [[8, -5, 0.22], [10, -4, 0.3], [14, -3, 0.45], [18, -2, 0.6], [22, -1, 0.72], [26, 0, 0.85]][L];
       return { st: base + 'background:linear-gradient(150deg,rgba(' + S.rgb + ',0.34),rgba(' + S.rgb2 + ',0.14));border:1.5px solid ' + S.acc + ';box-shadow:0 0 ' + GL[0] + 'px ' + GL[1] + 'px rgba(' + S.rgb + ',' + GL[2] + '),inset 0 1px 0 rgba(255,255,255,0.12)', subSt: 'font-size:12px;font-weight:700;color:' + S.t1 }; };
     const ownBubble = (x) => isOwner(x.u) ? { st: OV + ';padding:12px 12px;display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;color:#FFFFFF;cursor:pointer;font-family:inherit;min-height:56px;background:radial-gradient(120% 90% at 0% 0%,rgba(' + OT.g[0] + ',0.34),rgba(7,6,10,0) 60%),radial-gradient(90% 80% at 100% 100%,rgba(' + OT.g[1] + ',0.2),rgba(7,6,10,0) 70%),' + OT.base + ';border:1px solid transparent', subSt: 'font-size:12px;font-weight:700;' + HOLO } : {};
     const toBtn = (x, isCoach) => tagT({ ...bubble(x, isCoach), ...ownBubble(x), nSt: 'font-size:' + (TTL[x.u.toLowerCase()] ? 'clamp(12px,3.6vw,15px)' : '15px') + ';max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:' + (TTL[x.u.toLowerCase()] ? '-0.01em' : 'normal'), cls: 'gc', u: x.u, sub: allPeak(x) ? 'Peak ' + allPeak(x) : ((n) => n ? fmt(n) + ' games' : 'New player')(Object.entries(x.p || {}).filter(([k]) => !['puzzle', 'storm', 'racer', 'streak'].includes(k)).reduce((a, [, v]) => a + v[1], 0)), pick: () => { this.setState({ showAll: false }); run(x.u); } }, 'u');
