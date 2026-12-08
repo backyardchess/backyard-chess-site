@@ -43,7 +43,7 @@
 
   function render() {
     var d = D, m = d.money, f = d.families, w = d.web, t = d.team;
-    var live = document.getElementById('live'); live.hidden = !w; if (w) document.getElementById('liveTxt').textContent = w.live + ' on the site now';
+    var live = document.getElementById('live'); live.hidden = !w; if (w) document.getElementById('liveTxt').textContent = w.live + (window.innerWidth < 430 ? ' live' : ' on the site now');
     var br = document.getElementById('brief'); br.hidden = false; br.onclick = brief;
     var pct = Math.min(100, (d.students / d.goal) * 100);
     var h = '';
@@ -121,11 +121,11 @@
 
   function famRow(x) {
     var nm = x.name || x.email, quiet = famTab === 'quiet', top = famTab === 'top';
-    var line = $(x.lifetime) + ' lifetime · last paid ' + ago(x.days_since);
+    var line = $(x.lifetime) + ' · paid ' + ago(x.days_since);
     var acts = '';
     if (x.email) acts += '<a class="btn" target="_blank" rel="noopener" href="' + esc(gmail(x, quiet ? 'quiet' : top ? 'thanks' : 'winback')) + '">Email</a><button class="btn ghost" data-copy="' + esc(x.email) + '">Copy</button>';
     if (x.phone) acts += '<a class="btn ghost" href="sms:' + esc(x.phone.replace(/[^\d+]/g, '')) + '">Text</a>';
-    return '<div class="fam"><div class="who"><b>' + esc(nm) + '</b><small>' + esc(line) + (x.email ? ' · ' + esc(x.email) : '') + '</small></div><span class="acts">' + acts + '</span></div>';
+    return '<div class="fam"><div class="who"><b>' + esc(nm) + '</b><small>' + esc(line) + '</small>' + (x.email ? '<small>' + esc(x.email) + '</small>' : '') + '</div><span class="acts">' + acts + '</span></div>';
   }
 
   // personal email drafts, sent from your own Gmail (info@) so you can edit before sending
