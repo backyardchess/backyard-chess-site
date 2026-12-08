@@ -602,6 +602,7 @@ class Component extends DCLogic {
     const VAR = [['ultraBullet','UltraBullet'],['chess960','Chess960'],['crazyhouse','Crazyhouse'],['kingOfTheHill','King of the Hill'],['threeCheck','Three-check'],['antichess','Antichess'],['atomic','Atomic'],['horde','Horde'],['racingKings','Racing Kings'],['correspondence','Correspondence']];
     const fmt = (n) => Number(n).toLocaleString('en-US');
     const prof = (u) => 'https://lichess.org/@/' + u;
+    const card = (u) => '/leaderboard/?u=' + encodeURIComponent(u); // names on the page open the BYC player card
     const medal = (i) => 'flex:0 0 32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;' + (i === 0 ? 'background:#FFC83D;color:#0A0806;box-shadow:0 0 18px rgba(255,200,61,0.6)' : i === 1 ? 'background:#D9D9E0;color:#0A0806' : i === 2 ? 'background:#C98B4E;color:#0A0806' : 'background:rgba(255,255,255,0.08);color:#FFFFFF');
     const ord = (n) => { const s = ['th','st','nd','rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
     const rankIn = (key, min) => K.filter((k) => k.p[key] && k.p[key][1] >= min && !k.p[key][2]).sort((a, b) => b.p[key][0] - a.p[key][0]);
@@ -609,7 +610,7 @@ class Component extends DCLogic {
     const boards = [...MAIN.map(([k, l]) => [k, l, 'rating', 10, true]), ...PUZ.map(([k, l, kind, min]) => [k, l, kind, k === 'puzzle' ? 50 : 1, k === 'puzzle'])].map(([k, l, kind, min, np]) => ({
       label: l,
       rows: K.filter((x) => x.p[k] && x.p[k][1] >= min && !x.p[k][2]).sort((a, b) => b.p[k][0] - a.p[k][0]).slice(0, 3)
-        .map((x, i) => ({ pos: i + 1, name: x.u, val: String(x.p[k][0]), url: prof(x.u), medal: medal(i) }))
+        .map((x, i) => ({ pos: i + 1, name: x.u, val: String(x.p[k][0]), url: card(x.u), medal: medal(i) }))
     }));
 
     // Current #1 in each leaderboard (same rules as the boards above); goes to whoever holds it on the latest refresh
@@ -617,9 +618,9 @@ class Component extends DCLogic {
       .map(([k, icon, label, min]) => { const t = K.filter((x) => x.p[k] && x.p[k][1] >= min && !x.p[k][2]).sort((a, b) => b.p[k][0] - a.p[k][0])[0]; return t ? { id: t.id, icon, label, val: t.p[k][0] } : null; }).filter(Boolean);
     const date = (t) => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     const halls = [
-      { title: 'Most BYC wins', sub: 'Games won in Backyard Chess arenas', rows: [...K].sort((a, b) => b.w - a.w).slice(0, 10).map((x, i) => ({ pos: i + 1, name: x.u, val: fmt(x.w), note: fmt(x.g) + ' games played', url: prof(x.u), medal: medal(i) })) },
-      { title: 'Most BYC 1st places', sub: 'Backyard Chess arena titles', rows: [...K].filter((x) => x.t > 0).sort((a, b) => b.t - a.t || b.pod - a.pod).slice(0, 10).map((x, i) => ({ pos: i + 1, name: x.u, val: x.t, note: x.pod + ' top 3 finishes', url: prof(x.u), medal: medal(i) })) },
-      { title: 'Most BYC games played', sub: 'Games in Backyard Chess arenas', rows: [...K].sort((a, b) => b.g - a.g).slice(0, 10).map((x, i) => ({ pos: i + 1, name: x.u, val: fmt(x.g), note: x.tp + ' tournaments', url: prof(x.u), medal: medal(i) })) }
+      { title: 'Most BYC wins', sub: 'Games won in Backyard Chess arenas', rows: [...K].sort((a, b) => b.w - a.w).slice(0, 10).map((x, i) => ({ pos: i + 1, name: x.u, val: fmt(x.w), note: fmt(x.g) + ' games played', url: card(x.u), medal: medal(i) })) },
+      { title: 'Most BYC 1st places', sub: 'Backyard Chess arena titles', rows: [...K].filter((x) => x.t > 0).sort((a, b) => b.t - a.t || b.pod - a.pod).slice(0, 10).map((x, i) => ({ pos: i + 1, name: x.u, val: x.t, note: x.pod + ' top 3 finishes', url: card(x.u), medal: medal(i) })) },
+      { title: 'Most BYC games played', sub: 'Games in Backyard Chess arenas', rows: [...K].sort((a, b) => b.g - a.g).slice(0, 10).map((x, i) => ({ pos: i + 1, name: x.u, val: fmt(x.g), note: x.tp + ' tournaments', url: card(x.u), medal: medal(i) })) }
     ];
 
     const hm = (m) => m >= 60 ? Math.floor(m / 60) + 'h ' + String(m % 60).padStart(2, '0') + 'm' : m + 'm';
@@ -627,7 +628,7 @@ class Component extends DCLogic {
     const COACHSET = new Set((D.coaches || []).map((c) => String(c.u).toLowerCase()));
     const active = (A.months || []).map((mo, j) => ({ title: mo.title, sub: mo.sub,
       rows: Object.values(A.d || {}).filter((r) => r[1 + j * 2] > 0 && !COACHSET.has(String(r[0]).toLowerCase())).sort((a, b) => b[1 + j * 2] - a[1 + j * 2]).slice(0, 10)
-        .map((r, i) => ({ pos: i + 1, name: r[0], val: hm(r[1 + j * 2]), note: r[2 + j * 2] + (r[2 + j * 2] === 1 ? ' game' : ' games'), url: prof(r[0]), medal: medal(i) })) }));
+        .map((r, i) => ({ pos: i + 1, name: r[0], val: hm(r[1 + j * 2]), note: r[2 + j * 2] + (r[2 + j * 2] === 1 ? ' game' : ' games'), url: card(r[0]), medal: medal(i) })) }));
 
     // ---- yearly medals ----
     const NOW = new Date(); const CY = NOW.getFullYear();
@@ -639,10 +640,10 @@ class Component extends DCLogic {
     const topFor = (yr, idx) => K.filter((x) => x.y && x.y[yr] && x.y[yr][idx] > 0).sort((a, b) => b.y[yr][idx] - a.y[yr][idx]).slice(0, 3);
     const years = done.map((yr) => ({ year: String(yr), cats: MCATS.map(([k, idx, title]) => ({ title, rows: topFor(yr, idx).map((x, i) => {
       (medalsOf[x.id] = medalsOf[x.id] || []).push({ yr, title, place: i });
-      return { icon: ICON[i], name: x.u, val: fmt(x.y[yr][idx]), url: prof(x.u) }; }) })) }));
+      return { icon: ICON[i], name: x.u, val: fmt(x.y[yr][idx]), url: card(x.u) }; }) })) }));
     const mdl = (id) => (medalsOf[id] || []).slice().sort((a, b) => a.place - b.place).map((m) => ICON[m.place]).join('');
     const endY = new Date(CY, 11, 31, 23, 59, 59); const daysLeft = Math.max(0, Math.ceil((endY - NOW) / 86400000));
-    const race = { year: String(CY), left: daysLeft + (daysLeft === 1 ? ' day left' : ' days left'), cats: MCATS.map(([k, idx, title]) => ({ title, rows: topFor(CY, idx).map((x, i) => ({ icon: ICON[i], name: x.u, val: fmt(x.y[CY][idx]), url: prof(x.u) })) })) };
+    const race = { year: String(CY), left: daysLeft + (daysLeft === 1 ? ' day left' : ' days left'), cats: MCATS.map(([k, idx, title]) => ({ title, rows: topFor(CY, idx).map((x, i) => ({ icon: ICON[i], name: x.u, val: fmt(x.y[CY][idx]), url: card(x.u) })) })) };
     for (const b of boards) for (const r of b.rows) r.mdl = '';
     for (const b of halls) for (const r of b.rows) r.mdl = '';
     for (const b of active) for (const r of b.rows) r.mdl = '';
@@ -807,6 +808,8 @@ class Component extends DCLogic {
       try { if (location.pathname.indexOf('/leaderboard') === 0 && location.pathname.indexOf('/standings') < 0) history.replaceState(null, '', '/leaderboard' + (hit ? '?u=' + encodeURIComponent(hit.u) : '')); } catch (e) {}
       if (hit) { window.__bycScroll = 'pending'; setTimeout(landFx, 60); } };
     if (!st.deepU) { let du = '', ow0 = 0; try { const sp = new URLSearchParams(location.search); du = sp.get('u') || ''; ow0 = parseInt(sp.get('ow') || '0', 10) || 0; } catch (e) {} setTimeout(() => { this.setState(ow0 ? { deepU: 1, ow: ow0 } : { deepU: 1 }); if (du) setTimeout(() => run(du), 120); }, 0); }
+    window.__bycRun = run;
+    if (!window.__bycLk) { window.__bycLk = 1; document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a.lk'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; const m = (a.getAttribute('href') || '').match(/[?&]u=([^&]+)/); if (!m) return; e.preventDefault(); const u = decodeURIComponent(m[1]); try { history.pushState(null, '', '/leaderboard/?u=' + encodeURIComponent(u)); } catch (x) {} window.__bycRun(u); }); }
     const lookup = (e) => { if (e && e.preventDefault) e.preventDefault(); run(this.inp ? this.inp.value : st.typed); };
     const typed = (st.typed || '').trim().toLowerCase();
     const q = (st.q || '').trim();
@@ -1005,7 +1008,7 @@ class Component extends DCLogic {
     const walk = (v, d) => { if (d > 6 || !v || typeof v !== 'object') return; if (Array.isArray(v)) { v.forEach((x) => walk(x, d + 1)); return; } if (typeof v.name === 'string' && v.url) tagT(v, 'name'); Object.values(v).forEach((x) => walk(x, d + 1)); };
     walk([boards, halls, years, race, active], 0); sugg.forEach((x) => tagT(x, 'name'));
     if (me) { me.cls = (me.skinLv >= 0 && !isOwner(me.u)) ? 'tglow' : ''; tagT(me, 'u'); if (isOwner(me.u) && owIdx === 1) me.cls += ' zfxon'; }
-    return { asof: asofTxt, showAll: !!st.showAll, openAll, closeAll, filterAll, allGroups, allNone: allGroups.length === 0, allCount: K.length + ' students and ' + (D.coaches || []).length + ' coaches', guide, openGuide, closeGuide, showGuide: !!st.showGuide && !!me0, openTiers, closeTiers, showTiers: !!st.showTiers && !!me0, champYears: [...new Set(CH.map((c) => c.year))].sort((a, b) => b - a).map((yr) => { const rs = CH.filter((c) => c.year === yr).sort((a, b) => (a.place || 1) - (b.place || 1)); return { year: String(yr), event: rs[0].event, rows: rs.map((c) => ({ ...TC(c.place || 1), icon: '', name: c.name || c.u, label: (c.section && c.section !== 'Overall' ? c.section + ' · ' : '') + ((c.place || 1) === 1 ? '1st place' : c.place === 2 ? '2nd place' : '3rd place'), url: c.u ? prof(c.u) : '#' })) }; }), hasChamps: CH.length > 0, stats, setStats, boards, halls, active, hasActive: active.length > 0, years, race, wr, setCard, shareCard, downloadCard, shareMsg: st.shareMsg || '', hasShareMsg: !!st.shareMsg, setInput, lookup, sugg, hasSugg: sugg.length > 0, q, found: !!me0, notFound: !!q && !me0, me, coach, resStyle };
+    return { asof: asofTxt, showAll: !!st.showAll, openAll, closeAll, filterAll, allGroups, allNone: allGroups.length === 0, allCount: K.length + ' students and ' + (D.coaches || []).length + ' coaches', guide, openGuide, closeGuide, showGuide: !!st.showGuide && !!me0, openTiers, closeTiers, showTiers: !!st.showTiers && !!me0, champYears: [...new Set(CH.map((c) => c.year))].sort((a, b) => b - a).map((yr) => { const rs = CH.filter((c) => c.year === yr).sort((a, b) => (a.place || 1) - (b.place || 1)); return { year: String(yr), event: rs[0].event, rows: rs.map((c) => ({ ...TC(c.place || 1), icon: '', name: c.name || c.u, label: (c.section && c.section !== 'Overall' ? c.section + ' · ' : '') + ((c.place || 1) === 1 ? '1st place' : c.place === 2 ? '2nd place' : '3rd place'), url: c.u ? card(c.u) : '#' })) }; }), hasChamps: CH.length > 0, stats, setStats, boards, halls, active, hasActive: active.length > 0, years, race, wr, setCard, shareCard, downloadCard, shareMsg: st.shareMsg || '', hasShareMsg: !!st.shareMsg, setInput, lookup, sugg, hasSugg: sugg.length > 0, q, found: !!me0, notFound: !!q && !me0, me, coach, resStyle };
   }
   renderVals() {
     const o = this._rv() || {};
