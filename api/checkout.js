@@ -181,8 +181,31 @@ module.exports = async (req, res) => {
     meta('camp_parent', parent); meta('campers', String(kids.length)); meta('notes', b.notes);
   };
 
+  // Suites only (hidden /suites page): $110 per Suite, per child, full price. An event stops selling the day after it ends.
+  const SUITES = [['nationals', 'Nationals Suite', 'Dec 11 – 13, 2026', '2026-12-13'], ['states', 'States Suite', 'Jan 16 – 17, 2027', '2027-01-17']];
+  const addSuites = (b) => {
+    b = b || {}; const kids = Array.isArray(b.kids) ? b.kids.slice(0, 6) : [];
+    const parent = clean(b.parent, 80); if (!parent) fail('Please enter the parent name.');
+    if (!kids.length) fail('Please add your child.');
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+    const open = SUITES.filter((e) => today <= e[3]);
+    const names = [];
+    kids.forEach((k, n) => {
+      const student = clean(k.student, 80), grade = clean(k.grade, 10);
+      if (!student || !GRADES.includes(grade)) fail('Please fill in each child’s name and grade.');
+      const picked = open.filter((e) => k[e[0]] === true);
+      if (!picked.length) fail(`Please pick at least one Suite for ${student}.`);
+      picked.forEach((e) => line(li++, e[1], `${student} · ${grade} · ${e[2]}`, PRICING.SUITE * 100, 1));
+      meta(`suite_${n + 1}`, `${student} | ${grade} | ${picked.map((e) => e[1]).join(', ')}`);
+      names.push(student); famKids.push({ student, grade });
+    });
+    parentName = parent;
+    kinds.push('suites'); desc.push(`BYC Suites: ${names.join(', ')}`);
+  };
+
   try {
-    if (body.type === 'shop') { addShop(body.items); if (!li) fail('Your cart is empty.'); }
+    if (body.type === 'suites') addSuites(body);
+    else if (body.type === 'shop') { addShop(body.items); if (!li) fail('Your cart is empty.'); }
     else if (body.type === 'session') addSession(body);
     else if (body.type === 'camp') addCamp(body);
     else if (body.type === 'cart') { addSession(body.session); addCamp(body.camp); addShop(body.items); if (!li) fail('Your cart is empty.'); }

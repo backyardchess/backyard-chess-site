@@ -32,9 +32,9 @@ async function notifyOrder(s, md, email, phone) {
   const money = '$' + ((s.amount_total || 0) / 100).toFixed(2).replace('.00', '');
   const kind = String(md.kind || 'order');
   const who = md.parent || (s.customer_details && s.customer_details.name) || email;
-  const rows = Object.entries(md).filter(([k]) => /^(student_|camper_)/.test(k)).sort().map(([, v]) => {
+  const rows = Object.entries(md).filter(([k]) => /^(student_|camper_|suite_)/.test(k)).sort().map(([, v]) => {
     const p = String(v).split(' | '); return '<li><b>' + esc(p[0]) + '</b> · ' + esc(p.slice(1).join(' · ')) + '</li>'; }).join('');
-  const label = kind.indexOf('session') >= 0 ? 'Winter registration' : kind.indexOf('camp') >= 0 ? 'Camp registration' : 'Shop order';
+  const label = kind.indexOf('session') >= 0 ? 'Winter registration' : kind.indexOf('camp') >= 0 ? 'Camp registration' : kind.indexOf('suites') >= 0 ? 'Suites order' : 'Shop order';
   const pi = typeof s.payment_intent === 'string' ? s.payment_intent : '';
   // open the coach portal on the club this registration is for (Baldwin Park lands on Fischer, where new kids start)
   const firstClub = (Object.entries(md).filter(([k]) => /^student_\d+$/.test(k)).sort().map(([, v]) => (String(v).split(' | ')[2] || '').split(' · ')[0])[0]) || '';
@@ -130,7 +130,7 @@ A.confirm = async (b, req) => {
   const phone = clean(s.customer_details && s.customer_details.phone, 30);
   if (fid && phone) await q("update families set phone = $2 where id = $1 and phone = ''", [fid, phone]);
   if (fid && md.parent) await q("update families set name = $2 where id = $1 and name = ''", [fid, clean(md.parent, 80)]);
-  const summary = Object.entries(md).filter(([k]) => /^(student_|camper_|order)/.test(k)).map(([, v]) => v).join(' ; ');
+  const summary = Object.entries(md).filter(([k]) => /^(student_|camper_|suite_|order)/.test(k)).map(([, v]) => v).join(' ; ');
   const ins = await q('insert into family_orders (session_id, family_id, email, kind, amount_cents, summary) values ($1, $2, $3, $4, $5, $6) on conflict (session_id) do nothing returning session_id',
     [sid, fid, email, clean(md.kind, 40), s.amount_total || 0, clean(summary, 2000)]);
   if (ins[0]) { try { await notifyOrder(s, md, email, phone); } catch (e) { console.error('order email failed', e && e.message); } }
