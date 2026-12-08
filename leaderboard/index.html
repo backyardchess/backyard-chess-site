@@ -429,24 +429,6 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
         <sc-if value="{{me.hasBest}}"><p class="hl" style="margin:0 0 30px;font-size:16px;line-height:1.6">First BYC tournament: <strong style="color:#FFFFFF">{{me.first}}</strong>.</p></sc-if>
 
         </sc-if>
-        <sc-if value="{{me.notCoach}}"><div class="glow" style="padding:36px;display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start">
-          <div style="flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:10px">
-            <img decoding="async" src="/assets/b3faa791c382.jpg?v=be7189" alt="Coach Kiani" style="width:104px;height:104px;border-radius:50%;object-fit:cover;border:2px solid #FFC83D;box-shadow:0 0 40px -4px rgba(255,200,61,0.6)">
-            <span style="font-size:12px;font-weight:700;letter-spacing:0.12em;color:#FFC83D">COACH KIANI AI</span>
-          </div>
-          <div style="flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:14px">
-            <strong class="h" style="font-size:28px">{{coach.hi}}</strong>
-            <sc-for list="{{coach.paras}}" as="p" hint-placeholder-count="3"><p class="hl" style="margin:0;font-size:17px;line-height:1.7;color:rgba(255,255,255,0.88)">{{p.t}}</p></sc-for>
-            <sc-if value="{{coach.hasHw}}">
-              <span class="eb" style="margin-top:6px">This week’s homework</span>
-              <ol style="margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px">
-                <sc-for list="{{coach.hw}}" as="h" hint-placeholder-count="3"><li class="hl" style="font-size:16px;line-height:1.6;color:rgba(255,255,255,0.88)">{{h.t}}</li></sc-for>
-              </ol>
-            </sc-if>
-            <span style="font-size:12px;color:rgba(255,255,255,0.45);line-height:1.5">{{coach.note}}</span>
-          </div>
-        </div>
-        </sc-if>
       </div>
     </sc-if>
   </div>
@@ -567,7 +549,7 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
 </section><footer style="position:relative;border-top:1px solid rgba(255,255,255,0.08);padding:60px 0 36px">
   <div class="wrap" style="display:flex;flex-wrap:wrap;gap:40px;justify-content:space-between">
     <div style="flex:1 1 260px;display:flex;flex-direction:column;gap:14px">
-      <img decoding="async" loading="lazy" src="/assets/fbed770f423c.png?v=15cab6" alt="Backyard Chess Club" style="height:42px;width:auto;align-self:flex-start">
+      <img decoding="async" src="/assets/fbed770f423c.png?v=15cab6" alt="Backyard Chess Club" style="height:42px;width:auto;align-self:flex-start">
       <p class="hl" style="margin:0;font-size:15px;line-height:1.6;max-width:300px">Kids’ chess clubs and camps in&nbsp;Orlando.</p>
     </div>
     <div style="display:flex;flex-direction:column;gap:12px;font-size:15px"><span class="eb">Play</span><a class="flink" href="/clubs">Find a club</a><a class="flink" href="/register">Register</a><a class="flink" href="/clubs#camp">Summer camp</a><a class="flink" href="/clubs#schedule">Schedule</a><a class="flink" href="/faq">FAQ</a></div>
