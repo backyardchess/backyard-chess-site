@@ -7,7 +7,7 @@
 <title>Men’s Precision Polo | Backyard Chess Club Shop</title>
 <meta name="description" content="Smooth draped jersey, moisture-wicking. Free pickup at your club.">
 <meta name="theme-color" content="#07060A">
-<meta name="byc-build" content="6b17a140">
+<meta name="byc-build" content="6b17a186">
 <meta name="color-scheme" content="dark">
 
 <link rel="icon" href="/assets/favicon.svg?v=7" type="image/svg+xml">
@@ -199,6 +199,9 @@ select option[value=""]{color:rgba(255,255,255,0.55)}
 .r-top1{background:conic-gradient(from var(--ra,0deg),#FFE9A8,#FFB800,#FFFFFF,#7FE7FF,#C79BFF,#FF8FDA,#FFD36B,#FFE9A8);box-shadow:0 0 24px -3px rgba(255,215,120,0.75),0 0 34px -8px rgba(127,231,255,0.6);animation:raspin 4.5s linear infinite}
 .r-top1 .achv-in{background:radial-gradient(circle at 35% 30%,#1D1824,#060508 70%)}
 @media (prefers-reduced-motion:reduce){.r-rare,.r-vrare,.r-top1{animation:none}}
+.floatall{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:60;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border-radius:999px;border:1px solid rgba(255,200,61,0.6);background:rgba(12,10,8,0.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#FFC83D;font:700 15px 'Plus Jakarta Sans',sans-serif;cursor:pointer;box-shadow:0 10px 30px -10px rgba(0,0,0,0.8),0 0 22px -8px rgba(255,200,61,0.7);animation:faIn .35s ease-out}
+.floatall:hover{background:rgba(255,200,61,0.14)}
+@keyframes faIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .daychip[aria-pressed="true"]{background:#FFC83D;color:#0A0806;border-color:#FFC83D}
 @media (min-width:761px) and (max-width:1199px){
 .top .wrap{display:grid!important;grid-template-columns:auto 1fr;align-items:center;row-gap:6px!important}
