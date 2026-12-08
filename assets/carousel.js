@@ -248,3 +248,25 @@ document.addEventListener('click', function (e) {
     return of.apply(this, arguments.length > 1 ? [u, o] : arguments);
   };
 })();
+
+// Self-update: if the site was redeployed since this page loaded, reload it fresh (once per new build)
+(function () {
+  try {
+    var u = new URL(location.href);
+    if (u.searchParams.has('_b')) { u.searchParams.delete('_b'); history.replaceState(history.state, '', u.pathname + (u.search || '') + u.hash); }
+    var m = document.querySelector('meta[name="byc-build"]'); if (!m || !window.fetch) return;
+    var cur = m.getAttribute('content'), busy = false;
+    var chk = function () {
+      if (busy) return; busy = true;
+      fetch('/assets/build.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+        busy = false;
+        if (!j || !j.id || j.id === cur) return;
+        var k = 'byc_build_' + j.id; try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (e) {}
+        var n = new URL(location.href); n.searchParams.set('_b', j.id); location.replace(n.toString());
+      }).catch(function () { busy = false; });
+    };
+    chk();
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') chk(); });
+    window.addEventListener('pageshow', function (e) { if (e.persisted) chk(); });
+  } catch (e) {}
+})();
