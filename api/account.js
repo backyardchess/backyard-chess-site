@@ -53,9 +53,12 @@ async function notifyOrder(s, md, email, phone) {
 const A = {};
 A.status = async () => ({ enabled: true });
 
-A.login = async (b) => {
+A.login = async (b, req) => {
   const email = clean(b.email, 120).toLowerCase();
   if (!emailOk(email)) throw bad('Please enter a valid email.');
+  // one code per minute per email; a fresh code resets tries, so this also caps guessing
+  const [prev] = await q("select 1 from family_codes where email = $1 and expires > now() + interval '14 minutes'", [email]);
+  if (prev) throw bad('We just sent a code. Check your email, or wait a minute to get a new one.', 429);
   const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
   await q("insert into family_codes (email, code_hash, expires, tries) values ($1, $2, now() + interval '15 minutes', 0) on conflict (email) do update set code_hash = $2, expires = now() + interval '15 minutes', tries = 0", [email, sha(email + ':' + code)]);
   await require('./_stats').logEvent(req, { type: 'signin', path: '/account' });

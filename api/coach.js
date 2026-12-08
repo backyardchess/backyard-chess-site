@@ -96,6 +96,9 @@ async function pairRound(coach, b) {
 const A = {};
 
 async function sendLink(c, welcome) {
+    // at most one link per minute per coach (stops inbox flooding)
+    const [recent] = await q("select 1 from logins where coach_id = $1 and expires > now() + interval '19 minutes' limit 1", [c.id]);
+    if (recent) return;
     const t = token();
     await q("insert into logins (token_hash, coach_id, expires) values ($1, $2, now() + interval '20 minutes')", [sha(t), c.id]);
     const link = SITE + '/coach#t=' + t;
@@ -132,8 +135,9 @@ A.join = async (b) => {
   let [c] = await q('select * from coaches where lower(email) = $1', [email]);
   if (c && !c.active) throw bad('This email can’t join right now. Ask Coach Kiani.', 403);
   const fresh = !c;
-  if (c) [c] = await q('update coaches set name = $1, phone = $2, venmo = $3, shirt = $4, hoodie = $5, clubs = $6, club_roles = $7 where id = $8 returning *', [name, phone, venmo, shirt, hoodie, pk.clubs, pk.roles, c.id]);
-  else [c] = await q("insert into coaches (email, name, role, phone, venmo, shirt, hoodie, clubs, club_roles) values ($1,$2,'coach',$3,$4,$5,$6,$7,$8) returning *", [email, name, phone, venmo, shirt, hoodie, pk.clubs, pk.roles]);
+  // An existing coach's details (Venmo especially) are never changed through the public invite form: just send their sign-in link.
+  if (c) { await sendLink(c, false); return { ok: true }; }
+  [c] = await q("insert into coaches (email, name, role, phone, venmo, shirt, hoodie, clubs, club_roles) values ($1,$2,'coach',$3,$4,$5,$6,$7,$8) returning *", [email, name, phone, venmo, shirt, hoodie, pk.clubs, pk.roles]);
   await sendLink(c, true);
   if (fresh) mail('info@backyardchessclub.com', 'New coach joined the portal: ' + name, `<p><b>${esc(name)}</b> joined the coaches portal.</p><p>${esc(email)} · ${esc(phone)}<br>Venmo: @${esc(venmo)}<br>T-shirt: ${esc(shirt)} · Hoodie: ${esc(hoodie)}<br>Clubs: ${esc(Object.entries(JSON.parse(pk.roles)).map(([k, v]) => (LADDER_NAME[k] || k) + ' (' + (v === 'head' ? 'Head' : 'Assistant') + ')').join(', '))}</p>`).catch(() => {});
   return { ok: true };
