@@ -74,6 +74,7 @@ function onRoster(first, last, event) {
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') { res.statusCode = 405; return res.end(); }
+  if (!(await require('./_limit').allow(req, 'suite', 60, 3600))) return require('./_limit').tooMany(res, true);
   let b = req.body;
   if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
   b = b || {};

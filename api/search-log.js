@@ -5,6 +5,7 @@ const clean = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g,
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') { res.statusCode = 405; return res.end(); }
+  if (!(await require('./_limit').allow(req, 'search', 60, 3600))) { res.statusCode = 204; return res.end(); }
   let b = req.body;
   if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
   b = b || {};

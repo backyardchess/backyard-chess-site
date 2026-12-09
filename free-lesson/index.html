@@ -7,7 +7,7 @@
 <title>Book a Free Lesson | Backyard Chess Club</title>
 <meta name="description" content="Tell us about your child and we’ll find the right club day. Your first club day is completely free.">
 <meta name="theme-color" content="#07060A">
-<meta name="byc-build" content="6b191323">
+<meta name="byc-build" content="6b198cf4">
 <meta name="color-scheme" content="dark">
 
 <link rel="icon" href="/assets/favicon.svg?v=7" type="image/svg+xml">
@@ -377,7 +377,7 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
           </div>
         </div>
         <label class="lab" style="grid-column:1 / -1">Anything we should know? (optional)<textarea class="fld" name="notes" rows="3" placeholder="e.g. I’d like Backyard Chess in my neighborhood!" style="padding:14px 16px;min-height:110px;resize:vertical"></textarea></label>
-        <sc-if value="{{flErr}}"><span style="grid-column:1 / -1;color:#FF8A8A;font-size:14px">{{flErr}}</span></sc-if><sc-if value="{{flSent}}"><div style="grid-column:1 / -1;padding:18px 20px;border-radius:16px;border:1px solid rgba(255,200,61,0.55);background:rgba(255,200,61,0.08);font-size:16px;line-height:1.6"><strong style="color:#FFC83D">Request received!</strong><br>We’ll call or text you shortly to set up your free club day.</div></sc-if><button class="btn" type="button" onClick="{{flSubmit}}" style="grid-column:1 / -1">{{flBtn}}</button>
+        <sc-if value="{{flErr}}"><span style="grid-column:1 / -1;color:#FF8A8A;font-size:14px">{{flErr}}</span></sc-if><sc-if value="{{flSent}}"><div style="grid-column:1 / -1;padding:18px 20px;border-radius:16px;border:1px solid rgba(255,200,61,0.55);background:rgba(255,200,61,0.08);font-size:16px;line-height:1.6"><strong style="color:#FFC83D">Request received!</strong><br>We’ll call or text you shortly to set up your free club day.</div></sc-if><span class="hl" style="grid-column:1 / -1;font-size:12px;line-height:1.5;margin-bottom:-6px">By sharing your phone number, you agree to get calls and texts from Backyard Chess Club about classes and events.<br>Reply STOP anytime to opt out.</span><button class="btn" type="button" onClick="{{flSubmit}}" style="grid-column:1 / -1">{{flBtn}}</button>
       </form>
     </div>
     <div style="flex:1 1 300px;display:flex;flex-direction:column;gap:12px">
@@ -407,11 +407,11 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
 </div>
 </template>
 <div id="dc-root"></div>
-<script src="/assets/dc-lite.js?v=4187ad03"></script>
-<script src="/assets/carousel.js?v=4187ad03" defer></script>
-<script src="/assets/cart.js?v=4187ad03" defer></script>
-<script src="/assets/search.js?v=4187ad03" defer></script>
-<script src="/assets/account.js?v=4187ad03" defer></script>
+<script src="/assets/dc-lite.js?v=8714e625"></script>
+<script src="/assets/carousel.js?v=8714e625" defer></script>
+<script src="/assets/cart.js?v=8714e625" defer></script>
+<script src="/assets/search.js?v=8714e625" defer></script>
+<script src="/assets/account.js?v=8714e625" defer></script>
 <script>
 
 class Component extends DCLogic {

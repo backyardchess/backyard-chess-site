@@ -36,6 +36,7 @@ function bad(res, msg, code = 400) { res.status(code).json({ error: msg }); }
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return bad(res, 'Method not allowed', 405);
+  if (!(await require('./_limit').allow(req, 'checkout', 25, 3600))) return bad(res, 'Too many tries. Please wait a few minutes or call or text (407) 223-4466.', 429);
   const key = process.env.STRIPE_SECRET_KEY;
   if (!key) return bad(res, 'Online checkout is being set up. Please call or text (407) 223-4466 to pay.', 503);
 
@@ -49,9 +50,10 @@ module.exports = async (req, res) => {
     mode: 'payment',
     allow_promotion_codes: 'true',
     phone_number_collection: { enabled: 'true' },
+    custom_text: { submit: { message: 'By sharing your phone number, you agree to get calls and texts from Backyard Chess Club about classes and events. Reply STOP anytime to opt out.' } },
     success_url: `${origin}/thank-you?session_id={CHECKOUT_SESSION_ID}`,
     line_items: {},
-    metadata: {},
+    metadata: { sms_consent: 'v1 checkout' },
     payment_intent_data: { metadata: {} },
   };
   const meta = (k, v) => { const s = clean(v, 480); if (s) { params.metadata[k] = s; params.payment_intent_data.metadata[k] = s; } };

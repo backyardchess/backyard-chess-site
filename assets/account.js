@@ -129,6 +129,7 @@
       var b = modal('<h3>' + (first ? 'Set up your family' : 'Edit your family') + '</h3><p>' + (first ? 'Add each child once.<br>Registration and the shop fill in from here.' : 'Changes save to your account.') + '</p>' +
         '<label class="bacct-lab">Parent name<input class="bacct-f" data-k="name" autocomplete="name" placeholder="Your full name" value="' + esc(fam.name || '') + '"></label>' +
         '<label class="bacct-lab">Phone<input class="bacct-f" data-k="phone" type="tel" autocomplete="tel" placeholder="(407) 555-0123" value="' + esc(fam.phone || '') + '"></label>' +
+        '<span style="display:block;font-size:11px;line-height:1.45;color:rgba(255,255,255,0.5);margin:-4px 0 2px">By sharing your phone number, you agree to get calls and texts from Backyard Chess Club about classes and events.<br>Reply STOP anytime to opt out.</span>' +
         kids.map(function (k, i) { return '<div class="bacct-kid" data-i="' + i + '"><div class="hd"><span>CHILD ' + (i + 1) + '</span>' + (kids.length > 1 ? '<button class="bacct-lnk" data-rm="' + i + '" style="padding:0;letter-spacing:0">Remove</button>' : '') + '</div>' +
           '<div class="bacct-2"><input class="bacct-f" data-f="first" placeholder="First name" autocapitalize="words" value="' + esc(k.first) + '"><input class="bacct-f" data-f="last" placeholder="Last name" autocapitalize="words" value="' + esc(k.last) + '"></div>' +
           '<div class="bacct-2"><select class="bacct-sel" data-f="grade">' + opts(GRADES, k.grade, 'Grade') + '</select><select class="bacct-sel" data-f="club">' + opts(CLUBS, k.club, 'Club day') + '</select></div>' +
@@ -175,4 +176,31 @@
     if (!enabled) { window.BYCFamily = null; return; }
     return api({ action: 'me' }).then(function (d) { set(d && d.family ? d : null); });
   }).catch(function () {});
+})();
+
+// Keyboard access: Escape closes the open pop-up, and a "Skip to content" link appears for keyboard users.
+(function () {
+  if (typeof document === 'undefined') return;
+  var shown = function (el) { return el && el.offsetParent !== null || (el && getComputedStyle(el).position === 'fixed' && getComputedStyle(el).display !== 'none'); };
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var list = Array.prototype.slice.call(document.querySelectorAll('.ovl, .kzov, [aria-modal="true"] [aria-label="Close"], [style*="position:fixed;inset:0"][onclick]'));
+    for (var i = list.length - 1; i >= 0; i--) { if (shown(list[i])) { list[i].click(); e.preventDefault(); return; } }
+  });
+  var add = function () {
+    if (document.getElementById('bycskip')) return;
+    var st = document.createElement('style');
+    st.textContent = '#bycskip{position:fixed;left:12px;top:-60px;z-index:9999;padding:10px 16px;border-radius:12px;background:#FFC83D;color:#0A0806;font:800 15px "Plus Jakarta Sans",sans-serif;text-decoration:none;transition:top .15s}#bycskip:focus{top:12px}';
+    document.head.appendChild(st);
+    var a = document.createElement('a'); a.id = 'bycskip'; a.href = '#main'; a.textContent = 'Skip to content';
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      var h = document.querySelector('header'); var t = h && h.nextElementSibling;
+      while (t && (t.tagName === 'STYLE' || t.tagName === 'SCRIPT')) t = t.nextElementSibling;
+      t = t || document.querySelector('main, section');
+      if (t) { t.setAttribute('tabindex', '-1'); t.focus(); t.scrollIntoView(); }
+    });
+    document.body.insertBefore(a, document.body.firstChild);
+  };
+  if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
 })();
