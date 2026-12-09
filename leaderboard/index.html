@@ -7,7 +7,7 @@
 <title>Leaderboard &amp; Player Stats | Backyard Chess Club</title>
 <meta name="description" content="Type a Lichess username to see a BYC player card, club leaderboards, badges and achievements.">
 <meta name="theme-color" content="#07060A">
-<meta name="byc-build" content="6b18fe28">
+<meta name="byc-build" content="6b18ff03">
 <meta name="color-scheme" content="dark">
 
 <link rel="icon" href="/assets/favicon.svg?v=7" type="image/svg+xml">
@@ -494,7 +494,7 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
         <sc-if value="{{ts.playing}}">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span class="pill" style="font-size:15px;font-weight:800">⏱ {{ts.left}}</span><span style="font-size:15px;color:rgba(255,255,255,0.7)">{{ts.who}}</span><span style="font:800 20px Urbanist,sans-serif;color:#FFC83D">{{ts.live}} WPM</span></div>
           <div aria-live="off" style="display:flex;flex-wrap:wrap;gap:6px 8px;font:600 22px/1.5 'Plus Jakarta Sans',sans-serif;height:141px;overflow:hidden;align-content:flex-start;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08)"><sc-for list="{{ts.view}}" as="w" hint-placeholder-count="20"><span style="{{w.st}}"><span style="color:#7CE3A1">{{w.a}}</span><span style="background:rgba(255,77,77,0.55);color:#FFFFFF;border-radius:3px">{{w.b}}</span><span>{{w.c}}</span></span></sc-for></div>
-          <input class="fld2" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" ref="{{ts.refType}}" aria-label="Type here" placeholder="{{ts.hint}}" style="min-height:56px;font-size:20px;{{ts.inpSt}}">
+          <div style="border-radius:16px;transition:box-shadow .15s,background .15s;{{ts.boxSt}}"><input class="fld2" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" ref="{{ts.refType}}" aria-label="Type here" placeholder="{{ts.hint}}" style="min-height:56px;font-size:20px;width:100%;background:transparent;"></div>
         </sc-if>
         <sc-if value="{{ts.done}}">
           <div style="display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center"><span style="font-size:13px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#FFC83D">{{ts.who}}</span><strong class="h" style="font-size:72px;line-height:1">{{ts.res.wpm}}</strong><span style="font-size:15px;font-weight:700;color:rgba(255,255,255,0.7)">words per minute</span></div>
@@ -1110,9 +1110,12 @@ class Component extends DCLogic {
       gradeOpts: TSG.map((g) => ({ v: g, t: g === 'K' ? 'Kindergarten' : g === 'Coach' ? 'I’m a coach' : g + ' grade' })),
       refUser: (el) => { if (!el || el.__ts) return; el.__ts = 1; this._tsU = el; el.value = saved.u || (me0 ? me0.u : '') || ''; el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); tsStart(); } }); },
       refGrade: (el) => { if (!el || el.__ts) return; el.__ts = 1; this._tsG = el; if (saved.grade) el.value = saved.grade; },
-      refType: (el) => { if (!el || el.__ts) return; el.__ts = 1; el.addEventListener('input', () => tsKey(el)); el.addEventListener('paste', (e) => e.preventDefault()); setTimeout(() => { try { el.focus({ preventScroll: true }); } catch (e) {} }, 50); },
+      refType: (el) => { if (!el || el.__ts) return; el.__ts = 1; el.addEventListener('input', () => tsKey(el)); el.addEventListener('paste', (e) => e.preventDefault());
+        // safety net: if a browser ever swallows Backspace, delete the last letter ourselves
+        el.addEventListener('keydown', (e) => { if (e.key !== 'Backspace') return; const before = el.value; setTimeout(() => { if (el.value === before && before) { el.value = before.slice(0, -1); tsKey(el); } }, 0); }); setTimeout(() => { try { el.focus({ preventScroll: true }); } catch (e) {} }, 50); },
       start: tsStart, again: () => { T.phase = 'idle'; T.err = ''; T.res = null; tsSet({}); },
-      inpSt: tsBad ? 'background:rgba(255,77,77,0.18);border-color:#FF6B6B;box-shadow:0 0 0 3px rgba(255,77,77,0.25)' : '', left: '0:' + String(T.phase === 'play' || T.phase === 'sending' ? T.left : 60).padStart(2, '0').replace('60', '60').replace(/^0:60$/, '1:00'), live: liveWpm || '—', who: T.who || '', view: tsView,
+      left: '0:' + String(T.phase === 'play' || T.phase === 'sending' ? T.left : 60).padStart(2, '0').replace('60', '60').replace(/^0:60$/, '1:00'), live: liveWpm || '—', who: T.who || '', view: tsView,
+      boxSt: tsBad ? 'background:rgba(255,77,77,0.2);box-shadow:0 0 0 2px #FF6B6B,0 0 18px rgba(255,77,77,0.35)' : '',
       hint: T.phase === 'ready' ? 'Start typing to begin. Space after each word.' : T.phase === 'sending' ? 'Time! Counting your words…' : '',
       res: { wpm: R.wpm || 0, acc: R.acc || 0, rankTxt: R.rank ? '#' + R.rank : '—', best: R.best ? R.best + ' WPM' : '—',
         note: !R.wpm && R.wpm !== 0 ? '' : !R.counted ? 'Scores count on the board at ' + (R.minAcc || 80) + '% accuracy or higher. Slow down a little and try again!' : R.best > R.wpm ? 'Your best is ' + R.best + ' WPM. Keep going!' : 'New personal best! 🎉' },
