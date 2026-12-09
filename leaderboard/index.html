@@ -7,7 +7,7 @@
 <title>Leaderboard &amp; Player Stats | Backyard Chess Club</title>
 <meta name="description" content="Type a Lichess username to see a BYC player card, club leaderboards, badges and achievements.">
 <meta name="theme-color" content="#07060A">
-<meta name="byc-build" content="6b190bf9">
+<meta name="byc-build" content="6b190d9b">
 <meta name="color-scheme" content="dark">
 
 <link rel="icon" href="/assets/favicon.svg?v=7" type="image/svg+xml">
@@ -703,7 +703,7 @@ class Component extends DCLogic {
       ['⏱️', 'Time on Lichess', (x) => x.pt || 0, [25, 50, 100, 250, 500, 1000], 'hours played'],
       ['♟️', 'Games played', (x) => Object.entries(x.p).filter(([k]) => !['puzzle', 'storm', 'racer', 'streak'].includes(k)).reduce((s2, [, v]) => s2 + v[1], 0), [20, 100, 500, 2000, 5000, 10000], 'rated games'],
     ];
-    const TTL = D.titles || {}; const TST = 'display:inline;white-space:nowrap;margin-right:0.25em;font-weight:800;letter-spacing:0.04em;background:linear-gradient(90deg,#C8143F,#FF4D6D);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 6px rgba(255,77,109,0.55))';
+    const TTL = D.titles || {}; const TST = 'display:inline;white-space:nowrap;margin-right:0.25em;font-weight:800;letter-spacing:0.04em;background:linear-gradient(90deg,#FF3D63,#FF7A5C,#FFD36B);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 6px rgba(255,77,109,0.55))';
     const OWN_ID = 'xxnarcissus'; const isOwner = (u) => String(u || '').toLowerCase() === OWN_ID;
     const OWN_THEMES = [
       { n: 'Prism Gold', c: ['#FFE9A8', '#FFB800', '#FFFFFF', '#7FE7FF', '#C79BFF', '#FF8FDA', '#FFD36B'], g: ['255,215,120', '127,231,255', '199,155,255'], base: '#141018' },
@@ -713,7 +713,7 @@ class Component extends DCLogic {
       { n: 'Royal Amethyst', c: ['#C79BFF', '#6A00FF', '#FFD36B', '#E9D5FF', '#8A2BE2'], g: ['150,60,255', '255,200,80', '90,0,200'], base: '#0E0618' },
       { n: 'Emerald Dragon', c: ['#00FF9C', '#0B6E4F', '#D4FFEA', '#FFD36B', '#00C27A'], g: ['0,230,140', '255,211,107', '0,120,80'], base: '#04120C' },
       { n: 'Solar Flare', c: ['#FFE066', '#FF7A00', '#FF2E00', '#FFF4C2', '#FFB000'], g: ['255,120,0', '255,40,0', '255,220,100'], base: '#160803' },
-      { n: 'Aurora', c: ['#5CFFB0', '#00C2FF', '#C8143F', '#FF4D6D', '#7CFFCB'], g: ['0,230,170', '120,90,255', '0,190,255'], base: '#06101A' },
+      { n: 'Aurora', c: ['#5CFFB0', '#00C2FF', '#B46BFF', '#FF6EC7', '#7CFFCB'], g: ['0,230,170', '120,90,255', '0,190,255'], base: '#06101A' },
       { n: 'Frost Emperor', c: ['#FFFFFF', '#BEE9FF', '#7FD4FF', '#E6F7FF', '#A0B8FF'], g: ['180,230,255', '255,255,255', '120,170,255'], base: '#08101A' },
       { n: 'Void Lightning', c: ['#FF2BD6', '#3A0CA3', '#00F0FF', '#FFFFFF', '#7209B7'], g: ['255,43,214', '0,240,255', '120,30,220'], base: '#0A0414', bolt: ['#C04BFF', '#FFFFFF'] }
     ];
@@ -736,8 +736,8 @@ class Component extends DCLogic {
       { name: 'Gold', rgb: '255,200,61', rgb2: '255,170,40', acc: '#FFC83D', t1: '#FFE08A', t2: '#FFB21F' },
       { name: 'Platinum', rgb: '63,201,216', rgb2: '17,113,127', acc: '#5FD8E4', t1: '#D8FBFF', t2: '#2AA9B8' },
       { name: 'Diamond', rgb: '201,139,240', rgb2: '123,63,196', acc: '#D7A6F7', t1: '#F6E2FF', t2: '#9D5BE0' },
-      { name: 'Zenith', rgb: '200,20,63', rgb2: '255,77,109', acc: '#FF4D6D', t1: '#FFB3C1', t2: '#E0294A' }];
-    const LV = [['Bronze', '#C98B4E'], ['Silver', '#D9D9E0'], ['Gold', '#FFC83D'], ['Platinum', '#5FD8E4'], ['Diamond', '#D7A6F7'], ['Zenith', '#E0294A']];
+      { name: 'Zenith', rgb: '255,56,92', rgb2: '255,200,61', acc: '#FF5C7A', t1: '#FFE9A8', t2: '#FF3D63' }];
+    const LV = [['Bronze', '#C98B4E'], ['Silver', '#D9D9E0'], ['Gold', '#FFC83D'], ['Platinum', '#5FD8E4'], ['Diamond', '#D7A6F7'], ['Zenith', '#FF3D63']];
     const CH = D.champs || [];
     const TC = (pl) => pl === 1 ? { pl: 1, c1: '#FFE7A0', c2: '#E0A21B', glow: 'rgba(255,200,61,0.7)' } : pl === 2 ? { pl: 2, c1: '#FFFFFF', c2: '#9EA3B0', glow: 'rgba(217,217,224,0.6)' } : { pl: 3, c1: '#F2C08A', c2: '#9A5A23', glow: 'rgba(201,139,78,0.6)' };
 
@@ -829,7 +829,7 @@ class Component extends DCLogic {
 
     const TIPS = { 'Bullet': 'Play rated 1+0 or 2+1 games. Pre-move less, check more.', 'Blitz': 'Play rated 3+2 or 5+0 games and review your losses.', 'Rapid': 'Play rated 10+0 or 15+10. Use your time on the critical moves.', 'Classical': 'Play rated 30+0 or longer or join a BYC classical arena.', 'Puzzle rating': 'Do rated puzzles every day. Take your time: accuracy beats speed.', 'Puzzles solved': '15 puzzles a day gets you to Gold in under a year.', 'Puzzle Storm': '3 minutes, as many puzzles as you can. Your best run counts.', 'Puzzle Racer': 'Race other players in real time. Your best score counts.', 'Puzzle Streak': 'Solve in a row without missing one. One mistake ends the run.', 'Time on Lichess': 'Every game and puzzle adds up. Total time from your Lichess profile.', 'Games played': 'All rated games across bullet, blitz, rapid, classical and variants.', 'Storm runs': 'How many Puzzle Storm runs you have played. Practice makes the high score.' };
     const guide = BADGES.map(([icon, name, fn, th, unit, raw]) => ({ icon, name, unit: unit.charAt(0).toUpperCase() + unit.slice(1), tip: TIPS[name] || '',
-      levels: th.map((t, i) => ({ name: LV[i][0], v: raw ? String(t) : (t >= 1000 ? (t / 1000) + 'K' : String(t)), nameStyle: i === 5 ? 'background:linear-gradient(90deg,#C8143F,#FF4D6D);-webkit-background-clip:text;background-clip:text;color:transparent' : 'color:' + LV[i][1],
+      levels: th.map((t, i) => ({ name: LV[i][0], v: raw ? String(t) : (t >= 1000 ? (t / 1000) + 'K' : String(t)), nameStyle: i === 5 ? 'background:linear-gradient(90deg,#FF3D63,#FF7A5C,#FFD36B);-webkit-background-clip:text;background-clip:text;color:transparent' : 'color:' + LV[i][1],
         box: 'min-width:0;overflow:hidden;border-radius:10px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;background:rgba(255,255,255,0.03);border:1px solid ' + (i === 5 ? '#FF4D6D' : LV[i][1]) + '66' })) }));
     const setInput = (el) => { if (!el || el.__b) return; el.__b = 1; this.inp = el; el.addEventListener('input', () => this.setState({ typed: el.value })); el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); el.blur(); run(el.value); } });
       el.addEventListener('focus', () => { if (window.innerWidth < 820) setTimeout(() => { const y = el.getBoundingClientRect().top + window.scrollY - 90; window.scrollTo({ top: y, behavior: 'smooth' }); }, 250); }); };
@@ -926,7 +926,7 @@ class Component extends DCLogic {
         : title === 'Master' ? ({ icon, title: 'Very rare · Master', sub, cls: 'r-vrare', l1: title, l2: 'Very rare' })
         : ({ icon, title: 'Rare · ' + title, sub, cls: 'r-rare', l1: title, l2: 'Rare',
         box: 'border-color:rgba(255,179,193,0.55);background:linear-gradient(160deg,rgba(200,20,63,0.16),rgba(255,77,109,0.05));box-shadow:0 0 28px -8px rgba(200,20,63,0.6)',
-        tagStyle: 'position:absolute;top:12px;right:12px;font-size:9px;font-weight:800;letter-spacing:0.16em;padding:3px 8px;border-radius:999px;color:#FFFFFF;background:linear-gradient(90deg,#C8143F,#FF4D6D)' }));
+        tagStyle: 'position:absolute;top:12px;right:12px;font-size:9px;font-weight:800;letter-spacing:0.16em;padding:3px 8px;border-radius:999px;color:#FFFFFF;background:linear-gradient(90deg,#FF3D63,#FF7A5C,#FFD36B)' }));
       const NO1 = TOP1.filter((t) => t.id === x.id).map((t) => ({ icon: t.icon, title: 'Current #1 · ' + t.label, sub: 'Highest ' + t.label.toLowerCase() + ' at BYC right now (' + t.val + ')', cls: 'r-top1', l1: '#1 ' + t.label.replace('Puzzle ', ''), l2: 'Current' }));
       RARE.unshift(...NO1);
       tr.unshift(...RARE); me.rareList = RARE;
@@ -941,9 +941,9 @@ class Component extends DCLogic {
           level: lv >= 0 ? LV[lv][0] : 'Locked',
           now: v > 0 ? f(v) + ' ' + unit : (x.p[{ 'Puzzle rating': 'puzzle', Bullet: 'bullet', Blitz: 'blitz', Rapid: 'rapid', Classical: 'classical' }[name]] ? x.p[{ 'Puzzle rating': 'puzzle', Bullet: 'bullet', Blitz: 'blitz', Rapid: 'rapid', Classical: 'classical' }[name]][0] + '? · play more to lose the ?' : 'Not started'),
           next: nxt ? LV[lv + 1][0] + ' at ' + f(nxt) + (v > 0 ? ' · ' + f(nxt - v) + ' to go' : '') : 'Max level reached',
-          bar: 'height:100%;width:' + pct + '%;border-radius:99px;background:' + (lv === 5 ? 'linear-gradient(90deg,#C8143F,#FF4D6D)' : col) + (lv >= 0 ? ';box-shadow:0 0 8px ' + col : ''),
-          pillStyle: 'font-size:10px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;padding:3px 8px;border-radius:99px;' + (lv === 5 ? 'color:#FFFFFF;background:linear-gradient(90deg,#C8143F,#FF4D6D);box-shadow:0 0 12px rgba(255,77,109,0.8)' : lv >= 0 ? 'color:#0A0806;background:' + col : 'color:rgba(255,255,255,0.5);border:1px solid rgba(255,255,255,0.18)'),
-          style: 'border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px;' + (lv === 5 ? 'background:linear-gradient(160deg,rgba(200,20,63,0.22),rgba(255,77,109,0.12));border:1px solid #FF4D6D;animation:zenithGlow 2.4s ease-in-out infinite alternate' : lv >= 0 ? 'background:rgba(255,255,255,0.03);border:1px solid ' + col + ';box-shadow:0 0 16px -6px ' + col : 'background:rgba(255,255,255,0.02);border:1px dashed rgba(255,255,255,0.14)'),
+          bar: 'height:100%;width:' + pct + '%;border-radius:99px;background:' + (lv === 5 ? 'linear-gradient(90deg,#FF3D63,#FF7A5C,#FFD36B)' : col) + (lv >= 0 ? ';box-shadow:0 0 8px ' + col : ''),
+          pillStyle: 'font-size:10px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;padding:3px 8px;border-radius:99px;' + (lv === 5 ? 'color:#FFFFFF;background:linear-gradient(90deg,#FF3D63,#FF7A5C,#FFD36B);box-shadow:0 0 12px rgba(255,77,109,0.8)' : lv >= 0 ? 'color:#0A0806;background:' + col : 'color:rgba(255,255,255,0.5);border:1px solid rgba(255,255,255,0.18)'),
+          style: 'border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px;' + (lv === 5 ? 'background:linear-gradient(160deg,rgba(255,56,92,0.24),rgba(255,200,61,0.1));border:1px solid #FF4D6D;animation:zenithGlow 2.4s ease-in-out infinite alternate' : lv >= 0 ? 'background:rgba(255,255,255,0.03);border:1px solid ' + col + ';box-shadow:0 0 16px -6px ' + col : 'background:rgba(255,255,255,0.02);border:1px dashed rgba(255,255,255,0.14)'),
           iconStyle: lv >= 0 ? '' : 'filter:grayscale(1);opacity:0.5' };
       });
       me.badgeCount = earned.filter((b) => b.got).length + ' of ' + earned.length + ' unlocked';
@@ -967,7 +967,7 @@ class Component extends DCLogic {
       if (fav) cells.push({ v: fav[1], l: 'favorite time control' });
       cells.push({ v: x.p.storm ? x.p.storm[0] : '—', l: 'Puzzle Storm best' });
       const LVI = ['🥉', '🥈', '🥇', '💠', '💎', '👑'];
-      const legend = earned.filter((b) => b.lvN >= 2).slice(0, 4).map((b) => ({ t: b.level + ' · ' + b.name, icon: LVI[b.lvN], style: 'display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;padding:5px 9px;border-radius:99px;' + (b.lvN === 5 ? 'background:linear-gradient(90deg,rgba(200,20,63,0.4),rgba(255,77,109,0.3));border:1px solid #FF4D6D;box-shadow:0 0 12px -2px rgba(255,77,109,0.6)' : b.lvN >= 3 ? 'background:rgba(' + SKINS[b.lvN].rgb + ',0.18);border:1px solid ' + LV[b.lvN][1] + ';box-shadow:0 0 ' + (b.lvN === 4 ? 10 : 6) + 'px -2px rgba(' + SKINS[b.lvN].rgb + ',0.5)' : 'background:rgba(255,255,255,0.06);border:1px solid ' + LV[b.lvN][1]) }));
+      const legend = earned.filter((b) => b.lvN >= 2).slice(0, 4).map((b) => ({ t: b.level + ' · ' + b.name, icon: LVI[b.lvN], style: 'display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;padding:5px 9px;border-radius:99px;' + (b.lvN === 5 ? 'background:linear-gradient(90deg,rgba(255,56,92,0.38),rgba(255,200,61,0.22));border:1px solid #FF5C7A;box-shadow:0 0 14px -2px rgba(255,56,92,0.75)' : b.lvN >= 3 ? 'background:rgba(' + SKINS[b.lvN].rgb + ',0.18);border:1px solid ' + LV[b.lvN][1] + ';box-shadow:0 0 ' + (b.lvN === 4 ? 10 : 6) + 'px -2px rgba(' + SKINS[b.lvN].rgb + ',0.5)' : 'background:rgba(255,255,255,0.06);border:1px solid ' + LV[b.lvN][1]) }));
       const chIcons = allCh.map(() => '🏆').join('');
       const tc = chIcons + (me.rareList || []).map((r) => r.icon).join('') + mdl(x.id);
       const BLK = /Defen[cs]e|Countergambit|Declined|Accepted|Gambit Refused|Englund Gambit|Elephant Gambit|Latvian Gambit|Rat Defense/; const WHT = /^(Italian Game|Ruy Lopez|Scotch Game|Vienna Game|Bishop's Opening|London System|English Opening|Zukertort Opening|Réti Opening|King's Gambit|Ponziani Opening|Danish Gambit|Center Game|Queen's Gambit|Catalan Opening|Trompowsky Attack|Bird Opening|Colle System|Torre Attack|Evans Gambit|Nimzo-Larsen Attack|Van't Kruijs Opening|Grob Opening|Polish Opening)$/; const GEN = /^(King's Pawn Game|Queen's Pawn Game|King's Knight Opening|Queen's Knight|Indian Game|Horwitz Defense|Owen Defense|Mieses Opening|Kádas Opening)$/;
