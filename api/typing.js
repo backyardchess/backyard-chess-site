@@ -1,0 +1,77 @@
+// TypePhoon: a 60-second typing test for BYC kids and coaches, ranked by words per minute.
+// POST {action:'start', u, grade}  -> {run, words}      the server picks the words and starts the clock
+// POST {action:'finish', run, typed:[...]} -> {wpm, acc, best, rank, of, gradeRank, gradeOf}
+// GET                                -> {top:[...10]}   best score per player (kids and coaches), runs at 80%+ accuracy
+// Only Lichess usernames on the BYC team (assets/lichess-live.json) can post. WPM is worked out on the server
+// from the words it handed out and the time it measured, so a page can't just send a number.
+const crypto = require('crypto');
+const { q, migrate, connected } = require('./_db');
+const { GRADES, words } = require('./_typing_words');
+
+const MIN_ACC = 80;
+let kidsCache = { at: 0, map: null };
+async function kids(req) {
+  if (kidsCache.map && Date.now() - kidsCache.at < 10 * 60 * 1000) return kidsCache.map;
+  const host = req.headers['x-forwarded-host'] || req.headers.host;
+  const r = await fetch(`https://${host}/assets/lichess-live.json`, { cache: 'no-store' });
+  const j = await r.json();
+  const map = new Map([...(j.kids || []), ...(j.coaches || [])].map((k) => [String(k.u || k.id).toLowerCase(), k.u || k.id]));
+  kidsCache = { at: Date.now(), map };
+  return map;
+}
+const bad = (m, status = 400) => Object.assign(new Error(m), { status });
+
+async function board() {
+  const best = await q(`select distinct on (u) u, wpm, acc, grade from typing_scores where acc >= $1 order by u, wpm desc, acc desc, created`, [MIN_ACC]);
+  const latestGrade = new Map((await q('select distinct on (u) u, grade from typing_scores order by u, created desc')).map((r) => [r.u, r.grade]));
+  const rows = best.map((r) => ({ u: r.u, wpm: r.wpm, acc: r.acc, grade: latestGrade.get(r.u) || r.grade })).sort((a, b) => b.wpm - a.wpm || b.acc - a.acc);
+  return { rows, top: rows.slice(0, 10) };
+}
+
+module.exports = async (req, res) => {
+  res.setHeader('Content-Type', 'application/json');
+  const send = (status, obj) => { res.statusCode = status; res.setHeader('Cache-Control', 'no-store'); res.end(JSON.stringify(obj)); };
+  if (!connected()) return send(503, { error: 'TypePhoon is warming up. Try again in a minute.' });
+  try {
+    await migrate();
+    if (req.method === 'GET') { const b = await board(); return send(200, { top: b.top, players: b.rows.length }); }
+    if (req.method !== 'POST') return send(405, { error: 'POST only' });
+    const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+
+    if (b.action === 'start') {
+      const u = (await kids(req)).get(String(b.u || '').trim().toLowerCase());
+      if (!u) throw bad('That Lichess username isn’t on the BYC team yet. Check the spelling, or ask your coach to add you.');
+      const grade = GRADES.includes(b.grade) ? b.grade : '';
+      if (!grade) throw bad('Pick your grade first.');
+      const [busy] = await q("select 1 from typing_runs where u = $1 and started > now() - interval '5 seconds'", [u]);
+      if (busy) throw bad('One round at a time. Try again in a few seconds.', 429);
+      await q("delete from typing_runs where started < now() - interval '1 day'");
+      const run = crypto.randomBytes(12).toString('hex'); const w = words(grade);
+      await q('insert into typing_runs (id, u, grade, words) values ($1,$2,$3,$4)', [run, u, grade, w.join(' ')]);
+      return send(200, { run, u, words: w });
+    }
+
+    if (b.action === 'finish') {
+      const [r] = await q("select id, u, grade, words, extract(epoch from now() - started) as secs, done from typing_runs where id = $1", [String(b.run || '')]);
+      if (!r || r.done) throw bad('That round already ended. Start a new one.');
+      const secs = Number(r.secs);
+      if (secs < 59) throw bad('The round isn’t over yet.');
+      if (secs > 15 * 60) throw bad('That round timed out. Start a new one.');
+      await q('update typing_runs set done = true where id = $1', [r.id]);
+      const want = r.words.split(' '); const typed = Array.isArray(b.typed) ? b.typed.slice(0, want.length).map((x) => String(x).slice(0, 40)) : [];
+      // WPM: every correctly typed word counts its letters plus the space, 5 characters = 1 word, over 60 seconds
+      let chars = 0, right = 0;
+      typed.forEach((t, i) => { if (t === want[i]) { chars += want[i].length + 1; right += 1; } });
+      const wpm = Math.min(250, Math.round(chars / 5));
+      const acc = typed.length ? Math.round((right / typed.length) * 100) : 0;
+      if (typed.length) await q('insert into typing_scores (u, grade, wpm, acc) values ($1,$2,$3,$4)', [r.u, r.grade, wpm, acc]);
+      const bd = await board();
+      const me = bd.rows.findIndex((x) => x.u === r.u);
+      return send(200, { u: r.u, grade: r.grade, wpm, acc, counted: acc >= MIN_ACC, minAcc: MIN_ACC, best: me >= 0 ? bd.rows[me].wpm : 0,
+        rank: me >= 0 ? me + 1 : 0, of: bd.rows.length });
+    }
+    throw bad('Unknown action');
+  } catch (e) {
+    return send(e.status || 500, { error: e.status ? e.message : 'Something went wrong. Try again.' });
+  }
+};
