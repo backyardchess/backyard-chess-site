@@ -57,13 +57,10 @@ const BANDS = {
 };
 const GRADES = ['K', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th', '11th', '12th', 'Coach'];
 const band = (g) => { const i = GRADES.indexOf(g); return i <= 2 ? 'k2' : i <= 5 ? 'g35' : i <= 8 ? 'g68' : 'g912'; };
-// enough words for a very fast 60 seconds, sentences in a random order
+// one fixed passage: a few sentences picked at random for the player's grade band
 function words(g) {
-  const pool = BANDS[band(g)].slice(); const out = [];
-  while (out.length < 260) {
-    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-    for (const s of pool) out.push(...s.split(' '));
-  }
-  return out.slice(0, 260);
+  const b = band(g); const pool = BANDS[b].slice(); const n = b === 'k2' ? 3 : b === 'g912' ? 2 : 3;
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  return pool.slice(0, n).join(' ').split(' ');
 }
 module.exports = { GRADES, words };

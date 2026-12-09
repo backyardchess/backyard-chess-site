@@ -7,7 +7,7 @@
 <title>Leaderboard &amp; Player Stats | Backyard Chess Club</title>
 <meta name="description" content="Type a Lichess username to see a BYC player card, club leaderboards, badges and achievements.">
 <meta name="theme-color" content="#07060A">
-<meta name="byc-build" content="6b18ff03">
+<meta name="byc-build" content="6b1902bd">
 <meta name="color-scheme" content="dark">
 
 <link rel="icon" href="/assets/favicon.svg?v=7" type="image/svg+xml">
@@ -481,7 +481,7 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
 
 <section id="typephoon" style="position:relative;padding:40px 0">
   <div class="wrap">
-    <div class="rv" style="display:flex;flex-direction:column;gap:12px;margin-bottom:28px"><span class="eb">Typing · kids and coaches</span><h2 class="h" style="font-size:clamp(40px,5vw,64px)">🌪️ Type<span class="g">Phoon.</span></h2><p class="hl" style="margin:0;font-size:16px;line-height:1.6">Type as many words as you can in 60&nbsp;seconds.<br>Fast fingers climb the&nbsp;board.</p></div>
+    <div class="rv" style="display:flex;flex-direction:column;gap:12px;margin-bottom:28px"><span class="eb">Typing · kids and coaches</span><h2 class="h" style="font-size:clamp(40px,5vw,64px)">🌪️ Type<span class="g">Phoon.</span></h2><p class="hl" style="margin:0;font-size:16px;line-height:1.6">Type the passage as fast as you can.<br>Fast fingers climb the&nbsp;board.</p></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px;align-items:start">
       <div class="gc" style="padding:26px;display:flex;flex-direction:column;gap:16px;min-width:0" data-tsplay>
         <sc-if value="{{ts.idle}}">
@@ -491,16 +491,17 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
           <sc-if value="{{ts.err}}"><span style="font-size:14px;color:#FF8A8A">{{ts.err}}</span></sc-if>
           <button class="btn" type="button" onClick="{{ts.start}}" disabled="{{ts.busy}}" style="justify-content:center;min-height:56px;font-size:17px">{{ts.startLabel}}</button>
         </sc-if>
-        <sc-if value="{{ts.playing}}">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span class="pill" style="font-size:15px;font-weight:800">⏱ {{ts.left}}</span><span style="font-size:15px;color:rgba(255,255,255,0.7)">{{ts.who}}</span><span style="font:800 20px Urbanist,sans-serif;color:#FFC83D">{{ts.live}} WPM</span></div>
-          <div aria-live="off" style="display:flex;flex-wrap:wrap;gap:6px 8px;font:600 22px/1.5 'Plus Jakarta Sans',sans-serif;height:141px;overflow:hidden;align-content:flex-start;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08)"><sc-for list="{{ts.view}}" as="w" hint-placeholder-count="20"><span style="{{w.st}}"><span style="color:#7CE3A1">{{w.a}}</span><span style="background:rgba(255,77,77,0.55);color:#FFFFFF;border-radius:3px">{{w.b}}</span><span>{{w.c}}</span></span></sc-for></div>
-          <div style="border-radius:16px;transition:box-shadow .15s,background .15s;{{ts.boxSt}}"><input class="fld2" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" ref="{{ts.refType}}" aria-label="Type here" placeholder="{{ts.hint}}" style="min-height:56px;font-size:20px;width:100%;background:transparent;"></div>
-        </sc-if>
-        <sc-if value="{{ts.done}}">
-          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center"><span style="font-size:13px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#FFC83D">{{ts.who}}</span><strong class="h" style="font-size:72px;line-height:1">{{ts.res.wpm}}</strong><span style="font-size:15px;font-weight:700;color:rgba(255,255,255,0.7)">words per minute</span></div>
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center"><div class="gc" style="padding:14px 8px"><strong style="font-size:22px">{{ts.res.acc}}%</strong><div style="font-size:12px;color:rgba(255,255,255,0.6)">Accuracy</div></div><div class="gc" style="padding:14px 8px"><strong style="font-size:22px">{{ts.res.rankTxt}}</strong><div style="font-size:12px;color:rgba(255,255,255,0.6)">In the club</div></div><div class="gc" style="padding:14px 8px"><strong style="font-size:22px">{{ts.res.best}}</strong><div style="font-size:12px;color:rgba(255,255,255,0.6)">Your best</div></div></div>
-          <span style="font-size:14px;color:rgba(255,255,255,0.7);text-align:center">{{ts.res.note}}</span>
-          <button class="btn" type="button" onClick="{{ts.again}}" style="justify-content:center;min-height:56px;font-size:17px">Play again</button>
+        <sc-if value="{{ts.racing}}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span class="pill" style="font-size:15px;font-weight:800">⏱ {{ts.clock}}</span><span style="font-size:15px;color:rgba(255,255,255,0.7);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ts.who}}</span><span style="font:800 20px Urbanist,sans-serif;color:#FFC83D;white-space:nowrap">{{ts.live}} WPM</span></div>
+          <div aria-hidden="true" style="position:relative;height:40px;border-radius:999px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08)"><div style="position:absolute;left:0;top:0;bottom:0;width:{{ts.pct}};border-radius:999px;background:linear-gradient(90deg,rgba(255,200,61,0.08),rgba(255,200,61,0.35));transition:width .2s"></div><span style="position:absolute;top:50%;transform:translateY(-50%);font-size:26px;line-height:1;transition:left .2s;{{ts.track}}">🌪️</span><span style="position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:20px;line-height:1">🏁</span></div>
+          <p style="margin:0;font:600 clamp(18px,4.6vw,22px)/1.75 'Plus Jakarta Sans',sans-serif;color:rgba(255,255,255,0.55);padding:16px 18px;border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);overflow-wrap:break-word"><sc-for list="{{ts.words}}" as="w" hint-placeholder-count="40"><span style="color:#7CE3A1">{{w.a}}</span><span style="{{w.st}}"><span style="color:#7CE3A1">{{w.a2}}</span><span style="background:rgba(255,77,77,0.55);color:#FFFFFF;border-radius:3px">{{w.b}}</span><span style="color:#FFFFFF">{{w.c}}</span></span><span>{{w.d}}</span></sc-for></p>
+          <sc-if value="{{ts.notDone}}"><div style="border-radius:16px;transition:box-shadow .15s,background .15s;{{ts.boxSt}}"><input class="fld2" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" ref="{{ts.refType}}" aria-label="Type here" placeholder="{{ts.hint}}" style="min-height:56px;font-size:20px;width:100%;background:transparent"></div></sc-if>
+          <sc-if value="{{ts.hasRes}}">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;text-align:center"><div class="gc" style="padding:14px 8px"><strong style="font:800 30px Urbanist,sans-serif;color:#FFC83D">{{ts.res.wpm}}</strong><div style="font-size:12px;color:rgba(255,255,255,0.6)">WPM</div></div><div class="gc" style="padding:14px 8px"><strong style="font-size:22px">{{ts.res.acc}}%</strong><div style="font-size:12px;color:rgba(255,255,255,0.6)">Accuracy</div></div><div class="gc" style="padding:14px 8px"><strong style="font-size:22px">{{ts.res.time}}</strong><div style="font-size:12px;color:rgba(255,255,255,0.6)">Time</div></div><div class="gc" style="padding:14px 8px"><strong style="font-size:22px">{{ts.res.rankTxt}}</strong><div style="font-size:12px;color:rgba(255,255,255,0.6)">In the club</div></div></div>
+            <span style="font-size:14px;color:rgba(255,255,255,0.7);text-align:center">{{ts.res.note}} Your best: {{ts.res.best}}.</span>
+          </sc-if>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" type="button" onClick="{{ts.next}}" disabled="{{ts.busy}}" style="justify-content:center;min-height:52px;font-size:16px;flex:1">New passage 🔄</button><button type="button" onClick="{{ts.change}}" style="all:unset;cursor:pointer;font-size:14px;color:rgba(255,255,255,0.6);padding:8px 4px">Change name or grade</button></div>
+          <sc-if value="{{ts.err}}"><span style="font-size:14px;color:#FF8A8A">{{ts.err}}</span></sc-if>
         </sc-if>
       </div>
       <div class="gc" style="padding:24px;display:flex;flex-direction:column;gap:12px">
@@ -1048,80 +1049,84 @@ class Component extends DCLogic {
     const walk = (v, d) => { if (d > 6 || !v || typeof v !== 'object') return; if (Array.isArray(v)) { v.forEach((x) => walk(x, d + 1)); return; } if (typeof v.name === 'string' && v.url) tagT(v, 'name'); Object.values(v).forEach((x) => walk(x, d + 1)); };
     walk([boards, halls, years, race, active], 0); sugg.forEach((x) => tagT(x, 'name'));
     if (me) { me.cls = (me.skinLv >= 0 && !isOwner(me.u)) ? 'tglow' : ''; tagT(me, 'u'); if (isOwner(me.u) && owIdx === 1) me.cls += ' zfxon'; }
-    // ---- TypePhoon (60-second typing test; the server times it and works out WPM) ----
+    // ---- TypePhoon: TypeRacer-style. One fixed passage, the clock counts up from the first key, done when the passage is typed. ----
     const TSG = ['K', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th', '11th', '12th', 'Coach'];
     if (!this._tsReq) { this._tsReq = 1; this._tsLoad = () => { try { fetch('/api/typing', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null).then((j) => { if (j) this.setState({ tsBoard: j }); }).catch(() => {}); } catch (e) {} }; this._tsLoad(); }
-    const T = this._ts || (this._ts = { phase: 'idle', words: [], typed: [], cur: '', left: 60, t0: 0 });
+    const T = this._ts || (this._ts = { phase: 'idle', words: [], typed: [], cur: '', t0: 0, ms: 0, errors: 0 });
     const tsSet = (o) => { Object.assign(T, o); this.setState({ tsTick: (st.tsTick || 0) + 1 }); };
     const tsFinish = async () => {
-      if (T.phase !== 'play') return; clearInterval(T.iv); T.phase = 'sending'; tsSet({});
-      const typed = T.typed.slice();
-      const send = async (tries) => {
-        const r = await fetch('/api/typing', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'finish', run: T.run, typed, errors: T.errors || 0 }) });
+      if (T.phase !== 'play') return; clearInterval(T.iv); T.ms = Date.now() - T.t0; T.phase = 'sending'; tsSet({});
+      try {
+        const r = await fetch('/api/typing', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'finish', run: T.run, typed: T.typed, errors: T.errors || 0, ms: T.ms }) });
         const d = await r.json().catch(() => ({}));
-        if (r.status === 400 && /isn.t over/.test(d.error || '') && tries < 4) { await new Promise((ok) => setTimeout(ok, 1200)); return send(tries + 1); }
-        return { ok: r.ok, d };
-      };
-      try { const { ok, d } = await send(0); if (!ok) throw new Error(d.error || ''); tsSet({ phase: 'done', res: d }); if (this._tsLoad) this._tsLoad(); }
-      catch (e) { tsSet({ phase: 'idle', err: e.message || 'Couldn’t save that round. Try again.' }); }
+        if (!r.ok) throw new Error(d.error || '');
+        tsSet({ phase: 'done', res: d }); if (this._tsLoad) this._tsLoad();
+      } catch (e) { tsSet({ phase: 'done', res: null, err: e.message || 'Couldn’t save that one. Try again.' }); }
     };
     const tsStart = async () => {
-      const u = ((this._tsU && this._tsU.value) || '').trim(); const grade = (this._tsG && this._tsG.value) || '';
+      const u = ((this._tsU && this._tsU.value) || T.who || '').trim(); const grade = (this._tsG && this._tsG.value) || T.grade || '';
       if (!u) { tsSet({ err: 'Type your Lichess username.' }); return; }
       if (!grade) { tsSet({ err: 'Pick your grade.' }); return; }
       try { localStorage.setItem('byc_ts', JSON.stringify({ u, grade })); } catch (e) {}
-      tsSet({ busy: true, err: '' });
+      clearInterval(T.iv); tsSet({ busy: true, err: '' });
       try {
         const r = await fetch('/api/typing', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'start', u, grade }) });
         const d = await r.json().catch(() => ({}));
-        if (!r.ok) { tsSet({ busy: false, err: d.error || 'Couldn’t start. Try again.' }); return; }
-        tsSet({ busy: false, phase: 'ready', run: d.run, who: d.u, grade, words: d.words, typed: [], cur: '', left: 60, t0: 0 });
-      } catch (e) { tsSet({ busy: false, err: 'Couldn’t start. Check your connection.' }); }
+        if (!r.ok) { tsSet({ busy: false, err: d.error || 'Couldn’t get a passage. Try again.' }); return; }
+        tsSet({ busy: false, err: '', phase: 'ready', run: d.run, who: d.u, grade, words: d.words, typed: [], cur: '', t0: 0, ms: 0, errors: 0, res: null });
+        setTimeout(() => { try { this._tsI && this._tsI.focus({ preventScroll: true }); } catch (e) {} }, 60);
+      } catch (e) { tsSet({ busy: false, err: 'Couldn’t get a passage. Check your connection.' }); }
     };
     const tsKey = (el) => {
       if (T.phase !== 'ready' && T.phase !== 'play') return;
       let v = el.value;
-      if (T.phase === 'ready' && v) { T.phase = 'play'; T.t0 = Date.now(); T.errors = 0; T.iv = setInterval(() => { const left = Math.max(0, 60 - Math.floor((Date.now() - T.t0) / 1000)); if (left !== T.left) tsSet({ left }); if (left <= 0) tsFinish(); }, 200); }
-      // TypeRacer style: a word only moves on once it is typed exactly, followed by a space.
-      // Every key that makes the box wrong counts as an error for accuracy.
-      const want = T.words[T.typed.length] || '';
-      const target = want + ' ';
+      if (T.phase === 'ready' && v) { T.phase = 'play'; T.t0 = Date.now(); T.errors = 0; T.iv = setInterval(() => tsSet({}), 500); }
+      // a word only moves on once it is typed exactly (plus a space, or nothing after the last word)
+      const last = T.typed.length === T.words.length - 1;
+      const want = T.words[T.typed.length] || ''; const target = last ? want : want + ' ';
       if (v.length > (T.cur || '').length && !target.startsWith(v)) T.errors = (T.errors || 0) + (v.length - (T.cur || '').length);
-      if (v === target || (v.startsWith(target) && target.trim())) { T.typed.push(want); v = v.slice(target.length); el.value = v; }
-      tsSet({ cur: v });
+      if (v.startsWith(target) && target) { T.typed.push(want); v = last ? '' : v.slice(target.length); el.value = v; }
+      T.cur = v;
+      if (T.typed.length === T.words.length) { tsFinish(); return; }
+      tsSet({});
     };
-    const correct = T.typed.filter((w, i) => w === T.words[i]);
-    const elapsed = T.phase === 'play' ? Math.max(1, (Date.now() - T.t0) / 1000) : 60;
-    const liveWpm = T.phase === 'play' && elapsed >= 5 ? Math.round(correct.reduce((s, w) => s + w.length + 1, 0) / 5 * 60 / elapsed) : 0;
-    const idx = T.typed.length; const from = Math.max(0, idx - (idx % 8));
-    const tsBad = !!T.cur && !((T.words[idx] || '') + ' ').startsWith(T.cur);
-    const tsView = T.words.slice(from, from + 26).map((w, k) => { const i = from + k;
-      if (i < idx) return { a: w, b: '', c: '', st: '' };
-      if (i > idx) return { a: '', b: '', c: w, st: 'color:rgba(255,255,255,0.5)' };
-      let ok = 0; const cur = T.cur || ''; while (ok < cur.length && ok < w.length && cur[ok] === w[ok]) ok++;
-      const e = Math.min(w.length, cur.length); const wrong = cur.length > ok;
-      return { a: w.slice(0, ok), b: wrong ? (w.slice(ok, e) || ' ') : '', c: w.slice(wrong ? Math.max(ok, e) : ok), st: 'color:#FFFFFF;text-decoration:underline;text-decoration-color:#FFC83D;text-underline-offset:6px;text-decoration-thickness:2px' }; });
-    const TB = st.tsBoard || { top: [], grades: [] };
+    const idx = T.typed.length; const curTxt = T.cur || '';
+    const tsBad = !!curTxt && !((T.words[idx] || '') + (idx === T.words.length - 1 ? '' : ' ')).startsWith(curTxt);
+    const tsWords = T.words.map((w, i) => {
+      const sp = i < T.words.length - 1 ? ' ' : '';
+      if (i < idx) return { a: w + sp, a2: '', b: '', c: '', d: '', st: '' };
+      if (i > idx) return { a: '', a2: '', b: '', c: '', d: w + sp, st: '' };
+      let ok = 0; while (ok < curTxt.length && ok < w.length && curTxt[ok] === w[ok]) ok++;
+      const wrong = curTxt.length > ok; const e = Math.min(w.length, curTxt.length);
+      return { a: '', a2: w.slice(0, ok), b: wrong ? (w.slice(ok, e) || ' ') : '', c: w.slice(wrong ? Math.max(ok, e) : ok), d: sp, st: 'text-decoration:underline;text-decoration-color:#FFC83D;text-underline-offset:6px;text-decoration-thickness:2px' };
+    });
+    const doneChars = T.typed.reduce((s, w) => s + w.length + 1, 0);
+    const totalChars = T.words.reduce((s, w) => s + w.length + 1, 0) - 1;
+    const secs = T.phase === 'play' ? (Date.now() - T.t0) / 1000 : T.phase === 'sending' || T.phase === 'done' ? T.ms / 1000 : 0;
+    const liveWpm = T.phase === 'play' && secs >= 2 ? Math.round(doneChars / 5 / (secs / 60)) : 0;
+    const pct = totalChars > 0 ? Math.min(100, Math.round(Math.min(doneChars, totalChars) / totalChars * 100)) : 0;
+    const clock = Math.floor(secs / 60) + ':' + String(Math.floor(secs % 60)).padStart(2, '0');
+    const TB = st.tsBoard || { top: [] };
     let saved = {}; try { saved = JSON.parse(localStorage.getItem('byc_ts') || '{}'); } catch (e) {}
     const R = T.res || {};
     const ts = {
-      idle: T.phase === 'idle', playing: T.phase === 'ready' || T.phase === 'play' || T.phase === 'sending', done: T.phase === 'done',
-      err: T.err || '', busy: !!T.busy, startLabel: T.busy ? 'Getting the words ready…' : 'Start 🌪️',
+      hasRes: T.phase === 'done' && !!T.res, idle: T.phase === 'idle', racing: T.phase !== 'idle', done: T.phase === 'done', notDone: T.phase !== 'done',
+      err: T.err || '', busy: !!T.busy, startLabel: T.busy ? 'Getting a passage…' : 'Start 🌪️',
       gradeOpts: TSG.map((g) => ({ v: g, t: g === 'K' ? 'Kindergarten' : g === 'Coach' ? 'I’m a coach' : g + ' grade' })),
       refUser: (el) => { if (!el || el.__ts) return; el.__ts = 1; this._tsU = el; el.value = saved.u || (me0 ? me0.u : '') || ''; el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); tsStart(); } }); },
       refGrade: (el) => { if (!el || el.__ts) return; el.__ts = 1; this._tsG = el; if (saved.grade) el.value = saved.grade; },
-      refType: (el) => { if (!el || el.__ts) return; el.__ts = 1; el.addEventListener('input', () => tsKey(el)); el.addEventListener('paste', (e) => e.preventDefault());
-        // safety net: if a browser ever swallows Backspace, delete the last letter ourselves
-        el.addEventListener('keydown', (e) => { if (e.key !== 'Backspace') return; const before = el.value; setTimeout(() => { if (el.value === before && before) { el.value = before.slice(0, -1); tsKey(el); } }, 0); }); setTimeout(() => { try { el.focus({ preventScroll: true }); } catch (e) {} }, 50); },
-      start: tsStart, again: () => { T.phase = 'idle'; T.err = ''; T.res = null; tsSet({}); },
-      left: '0:' + String(T.phase === 'play' || T.phase === 'sending' ? T.left : 60).padStart(2, '0').replace('60', '60').replace(/^0:60$/, '1:00'), live: liveWpm || '—', who: T.who || '', view: tsView,
+      refType: (el) => { if (!el || el.__ts) return; el.__ts = 1; this._tsI = el; el.addEventListener('input', () => tsKey(el)); el.addEventListener('paste', (e) => e.preventDefault());
+        el.addEventListener('keydown', (e) => { if (e.key !== 'Backspace') return; const before = el.value; setTimeout(() => { if (el.value === before && before) { el.value = before.slice(0, -1); tsKey(el); } }, 0); });
+        setTimeout(() => { try { el.focus({ preventScroll: true }); } catch (e) {} }, 60); },
+      start: tsStart, next: () => { if (this._tsI) this._tsI.value = ''; tsStart(); }, change: () => { clearInterval(T.iv); T.phase = 'idle'; T.err = ''; tsSet({}); },
+      words: tsWords, pct: pct + '%', track: 'left:min(calc(' + pct + '% - ' + Math.round(pct * 0.34) + 'px), calc(100% - 72px))', clock, live: T.phase === 'done' && T.res ? T.res.wpm : liveWpm || '—', who: T.who || '',
       boxSt: tsBad ? 'background:rgba(255,77,77,0.2);box-shadow:0 0 0 2px #FF6B6B,0 0 18px rgba(255,77,77,0.35)' : '',
-      hint: T.phase === 'ready' ? 'Start typing to begin. Space after each word.' : T.phase === 'sending' ? 'Time! Counting your words…' : '',
-      res: { wpm: R.wpm || 0, acc: R.acc || 0, rankTxt: R.rank ? '#' + R.rank : '—', best: R.best ? R.best + ' WPM' : '—',
-        note: !R.wpm && R.wpm !== 0 ? '' : !R.counted ? 'Scores count on the board at ' + (R.minAcc || 80) + '% accuracy or higher. Slow down a little and try again!' : R.best > R.wpm ? 'Your best is ' + R.best + ' WPM. Keep going!' : 'New personal best! 🎉' },
-      top: (TB.top || []).map((r, i) => ({ pos: i + 1, name: r.u, grade: r.grade === 'K' ? 'K' : r.grade, wpm: r.wpm, url: card(r.u), medal: medal(i) })),
+      hint: T.phase === 'ready' ? 'Start typing when you’re ready. The clock starts on your first key.' : T.phase === 'sending' ? 'Finished! Saving your score…' : '',
+      res: { wpm: R.wpm || 0, acc: R.acc || 0, time: clock, rankTxt: R.rank ? '#' + R.rank : '—', best: R.best ? R.best + ' WPM' : '—',
+        note: !R.counted ? 'Scores count on the board at ' + (R.minAcc || 80) + '% accuracy or higher.' : R.best > R.wpm ? 'Your best is ' + R.best + ' WPM. Keep going!' : 'New personal best! 🎉' },
+      top: (TB.top || []).map((r, i) => ({ pos: i + 1, name: r.u, grade: r.grade, wpm: r.wpm, url: card(r.u), medal: medal(i) })),
       noTop: !(TB.top || []).length,
-          };
+    };
     return { ts, asof: asofTxt, showAll: !!st.showAll, openAll, closeAll, filterAll, allGroups, allNone: allGroups.length === 0, allCount: K.length + ' students and ' + (D.coaches || []).length + ' coaches', guide, openGuide, closeGuide, showGuide: !!st.showGuide && !!me0, openTiers, closeTiers, showTiers: !!st.showTiers && !!me0, champYears: [...new Set(CH.map((c) => c.year))].sort((a, b) => b - a).map((yr) => { const rs = CH.filter((c) => c.year === yr).sort((a, b) => (a.place || 1) - (b.place || 1)); return { year: String(yr), event: rs[0].event, rows: rs.map((c) => ({ ...TC(c.place || 1), icon: '', name: c.name || c.u, label: (c.section && c.section !== 'Overall' ? c.section + ' · ' : '') + ((c.place || 1) === 1 ? '1st place' : c.place === 2 ? '2nd place' : '3rd place'), url: c.u ? card(c.u) : '#' })) }; }), hasChamps: CH.length > 0, stats, setStats, boards, halls, active, hasActive: active.length > 0, years, race, wr, setCard, shareCard, downloadCard, shareMsg: st.shareMsg || '', hasShareMsg: !!st.shareMsg, setInput, lookup, sugg, hasSugg: sugg.length > 0, q, found: !!me0, notFound: !!q && !me0, me, coach, resStyle };
   }
   renderVals() {

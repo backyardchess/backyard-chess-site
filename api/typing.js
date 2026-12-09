@@ -1,6 +1,6 @@
-// TypePhoon: a 60-second typing test for BYC kids and coaches, ranked by words per minute.
-// POST {action:'start', u, grade}  -> {run, words}      the server picks the words and starts the clock
-// POST {action:'finish', run, typed:[...]} -> {wpm, acc, best, rank, of, gradeRank, gradeOf}
+// TypePhoon: a TypeRacer-style typing race for BYC kids and coaches, ranked by words per minute.
+// POST {action:'start', u, grade}  -> {run, words}      the server picks a fixed passage and starts its clock
+// POST {action:'finish', run, typed:[...], errors, ms} -> {wpm, acc, best, rank, of}   typed must be the whole passage
 // GET                                -> {top:[...10]}   best score per player (kids and coaches), runs at 80%+ accuracy
 // Only Lichess usernames on the BYC team (assets/lichess-live.json) can post. WPM is worked out on the server
 // from the words it handed out and the time it measured, so a page can't just send a number.
@@ -43,7 +43,7 @@ module.exports = async (req, res) => {
       if (!u) throw bad('That Lichess username isn’t on the BYC team yet. Check the spelling, or ask your coach to add you.');
       const grade = GRADES.includes(b.grade) ? b.grade : '';
       if (!grade) throw bad('Pick your grade first.');
-      const [busy] = await q("select 1 from typing_runs where u = $1 and started > now() - interval '5 seconds'", [u]);
+      const [busy] = await q("select 1 from typing_runs where u = $1 and started > now() - interval '2 seconds'", [u]);
       if (busy) throw bad('One round at a time. Try again in a few seconds.', 429);
       await q("delete from typing_runs where started < now() - interval '1 day'");
       const run = crypto.randomBytes(12).toString('hex'); const w = words(grade);
@@ -55,17 +55,17 @@ module.exports = async (req, res) => {
       const [r] = await q("select id, u, grade, words, extract(epoch from now() - started) as secs, done from typing_runs where id = $1", [String(b.run || '')]);
       if (!r || r.done) throw bad('That round already ended. Start a new one.');
       const secs = Number(r.secs);
-      if (secs < 59) throw bad('The round isn’t over yet.');
-      if (secs > 15 * 60) throw bad('That round timed out. Start a new one.');
+      if (secs > 30 * 60) throw bad('That passage timed out. Get a new one.');
+      const want = r.words.split(' '); const typed = Array.isArray(b.typed) ? b.typed.map((x) => String(x)) : [];
+      if (typed.length !== want.length || typed.some((t, i) => t !== want[i])) throw bad('Finish the whole passage first.');
+      // time: the page's clock from the first key, never longer than the server's own clock allows
+      const ms = Math.min(Math.max(1000, parseInt(b.ms, 10) || secs * 1000), secs * 1000 + 1500);
+      const chars = want.join(' ').length;
+      const wpm = Math.round(chars / 5 / (ms / 60000));
+      if (wpm > 250) throw bad('That was too fast to count. Try again!');
       await q('update typing_runs set done = true where id = $1', [r.id]);
-      const want = r.words.split(' '); const typed = Array.isArray(b.typed) ? b.typed.slice(0, want.length).map((x) => String(x).slice(0, 40)) : [];
-      // WPM: every correctly typed word counts its letters plus the space, 5 characters = 1 word, over 60 seconds
-      let chars = 0, right = 0;
-      typed.forEach((t, i) => { if (t === want[i]) { chars += want[i].length + 1; right += 1; } });
-      const wpm = Math.min(250, Math.round(chars / 5));
-      // accuracy: correct characters vs. wrong keys pressed along the way (the page only moves on from exact words)
       const errors = Math.max(0, Math.min(5000, parseInt(b.errors, 10) || 0));
-      const acc = chars ? Math.round((chars / (chars + errors)) * 100) : 0;
+      const acc = Math.round((chars / (chars + errors)) * 100);
       if (chars) await q('insert into typing_scores (u, grade, wpm, acc) values ($1,$2,$3,$4)', [r.u, r.grade, wpm, acc]);
       const bd = await board();
       const me = bd.rows.findIndex((x) => x.u === r.u);
