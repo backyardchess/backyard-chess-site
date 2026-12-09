@@ -7,7 +7,7 @@
 <title>Leaderboard &amp; Player Stats | Backyard Chess Club</title>
 <meta name="description" content="Type a Lichess username to see a BYC player card, club leaderboards, badges and achievements.">
 <meta name="theme-color" content="#07060A">
-<meta name="byc-build" content="6b1912da">
+<meta name="byc-build" content="6b191323">
 <meta name="color-scheme" content="dark">
 
 <link rel="icon" href="/assets/favicon.svg?v=7" type="image/svg+xml">
@@ -891,7 +891,7 @@ class Component extends DCLogic {
         hasBest: !!x.b, best: x.b ? x.b[0] + ' wins in ' + x.b[1].replace(/\s+/g, ' ') + ' (' + date(x.b[2]) + ')' : '', first: x.fe ? x.fe[0].replace(/\s+/g, ' ') + ' (' + date(x.fe[1]) + ')' : '' };
 
       const months = Math.floor((Date.now() - x.since) / 2629800000);
-      const TIERS = [[60, '5 years', '#FF6EC7', '#B46BFF'], [48, '4 years', '#5CC4FF'], [36, '3 years', '#5EEBB0'], [24, '2 years', '#FFC83D'], [12, '1 year', '#D9D9E0'], [9, '9 months', '#C98B4E'], [6, '6 months', '#7A7466'], [3, '3 months', '#5E636B'], [1, '1 month', '#8B6B4A'], [0, 'New', '#FFFFFF']];
+      const TIERS = [[60, '5 years', '#FF6EC7', '#B46BFF'], [48, '4 years', '#5CC4FF'], [36, '3 years', '#5EEBB0'], [24, '2 years', '#FFC83D'], [12, '1 year', '#D9D9E0'], [9, '9 months', '#C98B4E'], [6, '6 months', '#7E5A86'], [3, '3 months', '#4C6C94'], [1, '1 month', '#6E7D45'], [0, 'New', '#767676']];
       const tier = TIERS.find((t) => months >= t[0]);
       const lighten = (hex) => { const n = parseInt(hex.slice(1), 16); const m = (v) => Math.round(v + (255 - v) * 0.45); return 'rgb(' + m(n >> 16) + ',' + m((n >> 8) & 255) + ',' + m(n & 255) + ')'; };
       const top = tier[0] >= 60;
