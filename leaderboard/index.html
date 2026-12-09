@@ -7,7 +7,7 @@
 <title>Leaderboard &amp; Player Stats | Backyard Chess Club</title>
 <meta name="description" content="Type a Lichess username to see a BYC player card, club leaderboards, badges and achievements.">
 <meta name="theme-color" content="#07060A">
-<meta name="byc-build" content="6b19076e">
+<meta name="byc-build" content="6b19079b">
 <meta name="color-scheme" content="dark">
 
 <link rel="icon" href="/assets/favicon.svg?v=7" type="image/svg+xml">
@@ -385,7 +385,7 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
               <sc-if value="{{wr.hasOpB}}"><span style="font-size:12px;color:rgba(255,255,255,0.75);line-height:1.4;margin-top:-8px">Favorite Defense (Black): <strong style="color:#FFFFFF">{{wr.opB}}</strong></span></sc-if>
               <div style="margin-top:auto;display:flex;flex-direction:column;gap:4px;border-top:1px solid {{wr.line}};padding-top:12px"><strong style="font-size:14px">Think you can beat me?</strong><a href="{{me.url}}" target="_blank" rel="noopener" style="font-size:12px;{{wr.accSt}};font-weight:700;text-decoration:none;align-self:flex-start">Follow me on Lichess →</a><a href="{{me.url}}" target="_blank" rel="noopener" style="font-size:11px;color:rgba(255,255,255,0.55);text-decoration:none;align-self:flex-start">lichess.org/@/{{me.u}}</a></div>
             </div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="btn" type="button" onClick="{{shareCard}}" style="min-height:48px;padding:0 22px;font-size:15px">Share my card</button><button class="btn2" type="button" onClick="{{downloadCard}}" style="min-height:48px;padding:0 20px;font-size:15px">Download</button></div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="btn" type="button" onClick="{{shareCard}}" style="min-height:48px;padding:0 22px;font-size:15px">Share this card</button><button class="btn2" type="button" onClick="{{downloadCard}}" style="min-height:48px;padding:0 20px;font-size:15px">Download</button></div>
             <sc-if value="{{hasShareMsg}}"><span class="hl" style="font-size:13px">{{shareMsg}}</span></sc-if>
             <sc-if value="{{wr.hasPick}}"><div style="display:flex;flex-direction:column;gap:8px;align-items:center;max-width:340px"><span style="font-size:11px;font-weight:800;letter-spacing:0.18em;color:rgba(255,255,255,0.55)">OWNER STYLE PREVIEW</span><div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center"><sc-for list="{{wr.owPick}}" as="o" hint-placeholder-count="10"><button type="button" onClick="{{o.pick}}" style="{{o.st}}">{{o.n}}</button></sc-for></div></div></sc-if>
           </div>
@@ -813,10 +813,10 @@ class Component extends DCLogic {
     const shareCard = async () => {
       if (!me0) return;
       const url = 'https://www.backyardchessclub.com/leaderboard?u=' + encodeURIComponent(me.u);
-      const text = 'Check out my BYC Player Card!';
+      const text = 'Check out @' + me.u + '’s BYC Player Card!';
       const mobile = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
       if (mobile && navigator.share) { try { await navigator.share({ title: me.u + ' · BYC Player Card', text, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
-      try { await navigator.clipboard.writeText(url); this.setState({ shareMsg: 'Link copied. Paste it anywhere to show off your card.' }); return; } catch (e) {}
+      try { await navigator.clipboard.writeText(text + ' ' + url); this.setState({ shareMsg: 'Copied. Paste it anywhere to share this card.' }); return; } catch (e) {}
       this.setState({ shareMsg: 'Share this link: ' + url });
     };
     const openAll = () => this.setState({ showAll: true, allQ: '' });
