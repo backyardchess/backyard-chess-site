@@ -63,8 +63,10 @@ module.exports = async (req, res) => {
       let chars = 0, right = 0;
       typed.forEach((t, i) => { if (t === want[i]) { chars += want[i].length + 1; right += 1; } });
       const wpm = Math.min(250, Math.round(chars / 5));
-      const acc = typed.length ? Math.round((right / typed.length) * 100) : 0;
-      if (typed.length) await q('insert into typing_scores (u, grade, wpm, acc) values ($1,$2,$3,$4)', [r.u, r.grade, wpm, acc]);
+      // accuracy: correct characters vs. wrong keys pressed along the way (the page only moves on from exact words)
+      const errors = Math.max(0, Math.min(5000, parseInt(b.errors, 10) || 0));
+      const acc = chars ? Math.round((chars / (chars + errors)) * 100) : 0;
+      if (chars) await q('insert into typing_scores (u, grade, wpm, acc) values ($1,$2,$3,$4)', [r.u, r.grade, wpm, acc]);
       const bd = await board();
       const me = bd.rows.findIndex((x) => x.u === r.u);
       return send(200, { u: r.u, grade: r.grade, wpm, acc, counted: acc >= MIN_ACC, minAcc: MIN_ACC, best: me >= 0 ? bd.rows[me].wpm : 0,

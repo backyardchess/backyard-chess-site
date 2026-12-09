@@ -7,7 +7,7 @@
 <title>Leaderboard &amp; Player Stats | Backyard Chess Club</title>
 <meta name="description" content="Type a Lichess username to see a BYC player card, club leaderboards, badges and achievements.">
 <meta name="theme-color" content="#07060A">
-<meta name="byc-build" content="6b18c4c8">
+<meta name="byc-build" content="6b18fe28">
 <meta name="color-scheme" content="dark">
 
 <link rel="icon" href="/assets/favicon.svg?v=7" type="image/svg+xml">
@@ -493,8 +493,8 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
         </sc-if>
         <sc-if value="{{ts.playing}}">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span class="pill" style="font-size:15px;font-weight:800">⏱ {{ts.left}}</span><span style="font-size:15px;color:rgba(255,255,255,0.7)">{{ts.who}}</span><span style="font:800 20px Urbanist,sans-serif;color:#FFC83D">{{ts.live}} WPM</span></div>
-          <div aria-live="off" style="display:flex;flex-wrap:wrap;gap:6px 10px;font:600 22px/1.5 'Plus Jakarta Sans',sans-serif;height:120px;overflow:hidden;align-content:flex-start;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08)"><sc-for list="{{ts.view}}" as="w" hint-placeholder-count="20"><span style="{{w.st}}">{{w.t}}</span></sc-for></div>
-          <input class="fld2" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" ref="{{ts.refType}}" aria-label="Type here" placeholder="{{ts.hint}}" style="min-height:56px;font-size:20px">
+          <div aria-live="off" style="display:flex;flex-wrap:wrap;gap:6px 8px;font:600 22px/1.5 'Plus Jakarta Sans',sans-serif;height:141px;overflow:hidden;align-content:flex-start;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08)"><sc-for list="{{ts.view}}" as="w" hint-placeholder-count="20"><span style="{{w.st}}"><span style="color:#7CE3A1">{{w.a}}</span><span style="background:rgba(255,77,77,0.55);color:#FFFFFF;border-radius:3px">{{w.b}}</span><span>{{w.c}}</span></span></sc-for></div>
+          <input class="fld2" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" ref="{{ts.refType}}" aria-label="Type here" placeholder="{{ts.hint}}" style="min-height:56px;font-size:20px;{{ts.inpSt}}">
         </sc-if>
         <sc-if value="{{ts.done}}">
           <div style="display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center"><span style="font-size:13px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#FFC83D">{{ts.who}}</span><strong class="h" style="font-size:72px;line-height:1">{{ts.res.wpm}}</strong><span style="font-size:15px;font-weight:700;color:rgba(255,255,255,0.7)">words per minute</span></div>
@@ -1055,9 +1055,9 @@ class Component extends DCLogic {
     const tsSet = (o) => { Object.assign(T, o); this.setState({ tsTick: (st.tsTick || 0) + 1 }); };
     const tsFinish = async () => {
       if (T.phase !== 'play') return; clearInterval(T.iv); T.phase = 'sending'; tsSet({});
-      const typed = T.typed.slice(); if (T.cur.trim()) typed.push(T.cur.trim());
+      const typed = T.typed.slice();
       const send = async (tries) => {
-        const r = await fetch('/api/typing', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'finish', run: T.run, typed }) });
+        const r = await fetch('/api/typing', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'finish', run: T.run, typed, errors: T.errors || 0 }) });
         const d = await r.json().catch(() => ({}));
         if (r.status === 400 && /isn.t over/.test(d.error || '') && tries < 4) { await new Promise((ok) => setTimeout(ok, 1200)); return send(tries + 1); }
         return { ok: r.ok, d };
@@ -1081,17 +1081,26 @@ class Component extends DCLogic {
     const tsKey = (el) => {
       if (T.phase !== 'ready' && T.phase !== 'play') return;
       let v = el.value;
-      if (T.phase === 'ready' && v) { T.phase = 'play'; T.t0 = Date.now(); T.iv = setInterval(() => { const left = Math.max(0, 60 - Math.floor((Date.now() - T.t0) / 1000)); if (left !== T.left) tsSet({ left }); if (left <= 0) tsFinish(); }, 200); }
-      if (/\s/.test(v)) { const parts = v.split(/\s+/); const last = parts.pop(); parts.filter((p) => p).forEach((p) => T.typed.push(p)); el.value = last; v = last; }
+      if (T.phase === 'ready' && v) { T.phase = 'play'; T.t0 = Date.now(); T.errors = 0; T.iv = setInterval(() => { const left = Math.max(0, 60 - Math.floor((Date.now() - T.t0) / 1000)); if (left !== T.left) tsSet({ left }); if (left <= 0) tsFinish(); }, 200); }
+      // TypeRacer style: a word only moves on once it is typed exactly, followed by a space.
+      // Every key that makes the box wrong counts as an error for accuracy.
+      const want = T.words[T.typed.length] || '';
+      const target = want + ' ';
+      if (v.length > (T.cur || '').length && !target.startsWith(v)) T.errors = (T.errors || 0) + (v.length - (T.cur || '').length);
+      if (v === target || (v.startsWith(target) && target.trim())) { T.typed.push(want); v = v.slice(target.length); el.value = v; }
       tsSet({ cur: v });
     };
     const correct = T.typed.filter((w, i) => w === T.words[i]);
     const elapsed = T.phase === 'play' ? Math.max(1, (Date.now() - T.t0) / 1000) : 60;
     const liveWpm = T.phase === 'play' && elapsed >= 5 ? Math.round(correct.reduce((s, w) => s + w.length + 1, 0) / 5 * 60 / elapsed) : 0;
     const idx = T.typed.length; const from = Math.max(0, idx - (idx % 8));
+    const tsBad = !!T.cur && !((T.words[idx] || '') + ' ').startsWith(T.cur);
     const tsView = T.words.slice(from, from + 26).map((w, k) => { const i = from + k;
-      const s = i < idx ? (T.typed[i] === w ? 'color:#7CE3A1' : 'color:#FF8A8A;text-decoration:line-through') : i === idx ? ('color:#FFFFFF;border-bottom:3px solid ' + (w.startsWith(T.cur) ? '#FFC83D' : '#FF8A8A')) : 'color:rgba(255,255,255,0.45)';
-      return { t: w, st: s }; });
+      if (i < idx) return { a: w, b: '', c: '', st: '' };
+      if (i > idx) return { a: '', b: '', c: w, st: 'color:rgba(255,255,255,0.5)' };
+      let ok = 0; const cur = T.cur || ''; while (ok < cur.length && ok < w.length && cur[ok] === w[ok]) ok++;
+      const e = Math.min(w.length, cur.length); const wrong = cur.length > ok;
+      return { a: w.slice(0, ok), b: wrong ? (w.slice(ok, e) || ' ') : '', c: w.slice(wrong ? Math.max(ok, e) : ok), st: 'color:#FFFFFF;text-decoration:underline;text-decoration-color:#FFC83D;text-underline-offset:6px;text-decoration-thickness:2px' }; });
     const TB = st.tsBoard || { top: [], grades: [] };
     let saved = {}; try { saved = JSON.parse(localStorage.getItem('byc_ts') || '{}'); } catch (e) {}
     const R = T.res || {};
@@ -1103,7 +1112,7 @@ class Component extends DCLogic {
       refGrade: (el) => { if (!el || el.__ts) return; el.__ts = 1; this._tsG = el; if (saved.grade) el.value = saved.grade; },
       refType: (el) => { if (!el || el.__ts) return; el.__ts = 1; el.addEventListener('input', () => tsKey(el)); el.addEventListener('paste', (e) => e.preventDefault()); setTimeout(() => { try { el.focus({ preventScroll: true }); } catch (e) {} }, 50); },
       start: tsStart, again: () => { T.phase = 'idle'; T.err = ''; T.res = null; tsSet({}); },
-      left: '0:' + String(T.phase === 'play' || T.phase === 'sending' ? T.left : 60).padStart(2, '0').replace('60', '60').replace(/^0:60$/, '1:00'), live: liveWpm || '—', who: T.who || '', view: tsView,
+      inpSt: tsBad ? 'background:rgba(255,77,77,0.18);border-color:#FF6B6B;box-shadow:0 0 0 3px rgba(255,77,77,0.25)' : '', left: '0:' + String(T.phase === 'play' || T.phase === 'sending' ? T.left : 60).padStart(2, '0').replace('60', '60').replace(/^0:60$/, '1:00'), live: liveWpm || '—', who: T.who || '', view: tsView,
       hint: T.phase === 'ready' ? 'Start typing to begin. Space after each word.' : T.phase === 'sending' ? 'Time! Counting your words…' : '',
       res: { wpm: R.wpm || 0, acc: R.acc || 0, rankTxt: R.rank ? '#' + R.rank : '—', best: R.best ? R.best + ' WPM' : '—',
         note: !R.wpm && R.wpm !== 0 ? '' : !R.counted ? 'Scores count on the board at ' + (R.minAcc || 80) + '% accuracy or higher. Slow down a little and try again!' : R.best > R.wpm ? 'Your best is ' + R.best + ' WPM. Keep going!' : 'New personal best! 🎉' },
