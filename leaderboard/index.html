@@ -7,7 +7,7 @@
 <title>Leaderboard &amp; Player Stats | Backyard Chess Club</title>
 <meta name="description" content="Type a Lichess username to see a BYC player card, club leaderboards, badges and achievements.">
 <meta name="theme-color" content="#07060A">
-<meta name="byc-build" content="6b1904f9">
+<meta name="byc-build" content="6b190553">
 <meta name="color-scheme" content="dark">
 
 <link rel="icon" href="/assets/favicon.svg?v=7" type="image/svg+xml">
@@ -1065,6 +1065,8 @@ class Component extends DCLogic {
     };
     const tsStart = async () => {
       const u = ((this._tsU && this._tsU.value) || T.who || '').trim(); const grade = (this._tsG && this._tsG.value) || T.grade || '';
+      let banUntil = 0; try { banUntil = +localStorage.getItem('byc_ts_ban') || 0; } catch (e) {}
+      if (banUntil > Date.now()) { const m = Math.ceil((banUntil - Date.now()) / 60000); tsSet({ err: 'TypePhoon is locked for ' + m + ' more minute' + (m === 1 ? '' : 's') + '.' }); return; }
       if (!u) { tsSet({ err: 'Type your Lichess username.' }); return; }
       if (!grade) { tsSet({ err: 'Pick your grade.' }); return; }
       try { localStorage.setItem('byc_ts', JSON.stringify({ u, grade })); } catch (e) {}
@@ -1072,6 +1074,7 @@ class Component extends DCLogic {
       try {
         const r = await fetch('/api/typing', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'start', u, grade }) });
         const d = await r.json().catch(() => ({}));
+        if (d.banned) { try { localStorage.setItem('byc_ts_ban', String(Date.now() + (d.left || 600) * 1000)); } catch (e) {} if (this._tsU) this._tsU.value = ''; try { localStorage.removeItem('byc_ts'); } catch (e) {} }
         if (!r.ok) { tsSet({ busy: false, err: d.error || 'Couldn’t get a passage. Try again.' }); return; }
         tsSet({ busy: false, err: '', phase: 'ready', run: d.run, who: d.u, grade, words: d.words, typed: [], cur: '', t0: 0, ms: 0, errors: 0, res: null });
         setTimeout(() => { try { this._tsI && this._tsI.focus({ preventScroll: true }); } catch (e) {} }, 60);

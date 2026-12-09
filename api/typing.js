@@ -7,6 +7,7 @@
 const crypto = require('crypto');
 const { q, migrate, connected } = require('./_db');
 const { GRADES, words } = require('./_typing_words');
+const { isBad } = require('./_clean');
 
 const MIN_ACC = 80;
 let kidsCache = { at: 0, map: null };
@@ -39,7 +40,16 @@ module.exports = async (req, res) => {
     const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
 
     if (b.action === 'start') {
-      const u = (await kids(req)).get(String(b.u || '').trim().toLowerCase());
+      // anyone who types a curse word, slur or mean word as a name is locked out of TypePhoon for 10 minutes
+      const who = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
+      const [ban] = await q('select extract(epoch from until - now()) as left from typing_bans where k = $1 and until > now()', [who]);
+      if (ban) return send(403, { banned: true, left: Math.ceil(Number(ban.left)), error: 'TypePhoon is locked on this device for a few minutes.' });
+      const raw = String(b.u || '').trim().slice(0, 60);
+      const u = (await kids(req)).get(raw.toLowerCase());
+      if (!u && isBad(raw)) {
+        await q("insert into typing_bans (k, until) values ($1, now() + interval '10 minutes') on conflict (k) do update set until = excluded.until", [who]);
+        return send(403, { banned: true, left: 600, error: 'That name isn’t allowed at Backyard Chess. TypePhoon is locked for 10 minutes.' });
+      }
       if (!u) throw bad('That Lichess username isn’t on the BYC team yet. Check the spelling, or ask your coach to add you.');
       const grade = GRADES.includes(b.grade) ? b.grade : '';
       if (!grade) throw bad('Pick your grade first.');
