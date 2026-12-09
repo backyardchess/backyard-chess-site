@@ -56,9 +56,9 @@ module.exports = async (req, res) => {
       const [busy] = await q("select 1 from typing_runs where u = $1 and started > now() - interval '2 seconds'", [u]);
       if (busy) throw bad('One round at a time. Try again in a few seconds.', 429);
       await q("delete from typing_runs where started < now() - interval '1 day'");
-      const run = crypto.randomBytes(12).toString('hex'); const w = words(grade);
+      const run = crypto.randomBytes(12).toString('hex'); const pick = words(grade, b.seen); const w = pick.w;
       await q('insert into typing_runs (id, u, grade, words) values ($1,$2,$3,$4)', [run, u, grade, w.join(' ')]);
-      return send(200, { run, u, words: w });
+      return send(200, { run, u, words: w, pid: pick.id });
     }
 
     if (b.action === 'finish') {

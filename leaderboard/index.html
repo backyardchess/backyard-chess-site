@@ -7,7 +7,7 @@
 <title>Leaderboard &amp; Player Stats | Backyard Chess Club</title>
 <meta name="description" content="Type a Lichess username to see a BYC player card, club leaderboards, badges and achievements.">
 <meta name="theme-color" content="#07060A">
-<meta name="byc-build" content="6b198cf4">
+<meta name="byc-build" content="6b19e666">
 <meta name="color-scheme" content="dark">
 
 <link rel="icon" href="/assets/favicon.svg?v=7" type="image/svg+xml">
@@ -346,7 +346,7 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
     <span class="eb">Leaderboard</span>
     <h1 class="h" style="font-size:clamp(48px,6.4vw,88px);max-width:900px">Your stats. Your <span class="g">legend.</span></h1>
     <p class="hl" style="margin:0;font-size:19px;line-height:1.6;max-width:620px">Type in your username to see your club rank and Lichess statistics.</p>
-    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><a class="btn" href="/leaderboard/standings">Tournament games →</a><a class="btn2" href="https://lichess.org/team/backyard-club">Join the team on Lichess</a><span style="font-size:13px;color:rgba(255,255,255,0.5)">Stats updated {{asof}}</span></div>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><a class="btn" href="/leaderboard/standings">Tournament games →</a><a class="btn2" href="/leaderboard/typephoon">Try TypePhoon 🌪️</a><a class="btn2" href="https://lichess.org/team/backyard-club">Join the team on Lichess</a><span style="font-size:13px;color:rgba(255,255,255,0.5)">Stats updated {{asof}}</span></div>
   </div>
 </section>
 <section id="me" style="position:relative;padding:20px 0 60px">
@@ -479,39 +479,7 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
   </div>
 </section>
 
-<section id="typephoon" style="position:relative;padding:40px 0">
-  <div class="wrap">
-    <div class="rv" style="display:flex;flex-direction:column;gap:12px;margin-bottom:28px"><span class="eb">Typing · kids and coaches</span><h2 class="h" style="font-size:clamp(40px,5vw,64px)">🌪️ Type<span class="g">Phoon.</span></h2><p class="hl" style="margin:0;font-size:16px;line-height:1.6">Type the passage as fast as you can.<br>Fast fingers climb the&nbsp;board.</p></div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px;align-items:start">
-      <div class="gc" style="padding:26px;display:flex;flex-direction:column;gap:16px;min-width:0" data-tsplay>
-        <sc-if value="{{ts.idle}}">
-          <strong class="h" style="font-size:24px">🌪️ Start a TypePhoon</strong>
-          <label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:600">Lichess username<input class="fld2" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" ref="{{ts.refUser}}" placeholder="Your Lichess username" style="min-height:52px"></label>
-          <label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:600">Grade<select class="fld2" ref="{{ts.refGrade}}" style="min-height:52px"><option value="">Select grade</option><sc-for list="{{ts.gradeOpts}}" as="g" hint-placeholder-count="13"><option value="{{g.v}}">{{g.t}}</option></sc-for></select></label>
-          <sc-if value="{{ts.err}}"><span style="font-size:14px;color:#FF8A8A">{{ts.err}}</span></sc-if>
-          <button class="btn" type="button" onClick="{{ts.start}}" disabled="{{ts.busy}}" style="justify-content:center;min-height:56px;font-size:17px">{{ts.startLabel}}</button>
-        </sc-if>
-        <sc-if value="{{ts.racing}}">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span class="pill" style="font-size:15px;font-weight:800">⏱ {{ts.clock}}</span><span style="font-size:15px;color:rgba(255,255,255,0.7);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ts.who}}</span><span style="font:800 20px Urbanist,sans-serif;color:#FFC83D;white-space:nowrap">{{ts.live}} WPM</span></div>
-          <div aria-hidden="true" style="position:relative;height:40px;border-radius:999px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08)"><div style="position:absolute;left:0;top:0;bottom:0;width:{{ts.pct}};border-radius:999px;background:linear-gradient(90deg,rgba(255,200,61,0.08),rgba(255,200,61,0.35));transition:width .2s"></div><span style="position:absolute;top:50%;transform:translateY(-50%);font-size:26px;line-height:1;transition:left .2s;{{ts.track}}">🌪️</span><span style="position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:20px;line-height:1">🏁</span></div>
-          <p style="margin:0;font:600 clamp(18px,4.6vw,22px)/1.75 'Plus Jakarta Sans',sans-serif;color:rgba(255,255,255,0.55);padding:16px 18px;border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);overflow-wrap:break-word"><sc-for list="{{ts.words}}" as="w" hint-placeholder-count="40"><span style="color:#7CE3A1">{{w.a}}</span><span style="{{w.st}}"><span style="color:#7CE3A1">{{w.a2}}</span><span style="background:rgba(255,77,77,0.55);color:#FFFFFF;border-radius:3px">{{w.b}}</span><span style="color:#FFFFFF">{{w.c}}</span></span><span>{{w.d}}</span></sc-for></p>
-          <sc-if value="{{ts.notDone}}"><div style="border-radius:16px;transition:box-shadow .15s,background .15s;{{ts.boxSt}}"><input class="fld2" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" ref="{{ts.refType}}" aria-label="Type here" placeholder="{{ts.hint}}" style="min-height:56px;font-size:20px;width:100%;background:transparent"></div></sc-if>
-          <sc-if value="{{ts.hasRes}}">
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;text-align:center"><div class="gc" style="padding:14px 8px"><strong style="font:800 30px Urbanist,sans-serif;color:#FFC83D">{{ts.res.wpm}}</strong><div style="font-size:12px;color:rgba(255,255,255,0.6)">WPM</div></div><div class="gc" style="padding:14px 8px"><strong style="font-size:22px">{{ts.res.acc}}%</strong><div style="font-size:12px;color:rgba(255,255,255,0.6)">Accuracy</div></div><div class="gc" style="padding:14px 8px"><strong style="font-size:22px">{{ts.res.time}}</strong><div style="font-size:12px;color:rgba(255,255,255,0.6)">Time</div></div><div class="gc" style="padding:14px 8px"><strong style="font-size:22px">{{ts.res.rankTxt}}</strong><div style="font-size:12px;color:rgba(255,255,255,0.6)">In the club</div></div></div>
-            <span style="font-size:14px;color:rgba(255,255,255,0.7);text-align:center">{{ts.res.note}} Your best: {{ts.res.best}}.</span>
-          </sc-if>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" type="button" onClick="{{ts.next}}" disabled="{{ts.busy}}" style="justify-content:center;min-height:52px;font-size:16px;flex:1">New passage 🔄</button><button type="button" onClick="{{ts.change}}" style="all:unset;cursor:pointer;font-size:14px;color:rgba(255,255,255,0.6);padding:8px 4px">Change name or grade</button></div>
-          <sc-if value="{{ts.err}}"><span style="font-size:14px;color:#FF8A8A">{{ts.err}}</span></sc-if>
-        </sc-if>
-      </div>
-      <div class="gc" style="padding:24px;display:flex;flex-direction:column;gap:12px">
-        <span style="font-size:13px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#FFC83D">Top 10 in the club · WPM</span>
-        <sc-if value="{{ts.noTop}}"><span class="hl" style="font-size:15px">No scores yet.<br>Be the first on the board.</span></sc-if>
-        <sc-for list="{{ts.top}}" as="r" hint-placeholder-count="10"><a class="lk" href="{{r.url}}" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:#FFFFFF;padding:4px 0;border-top:1px solid rgba(255,255,255,0.06)"><span style="{{r.medal}}">{{r.pos}}</span><span class="nm" style="flex:1;min-width:0;font-weight:600;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{r.name}}<span style="font-size:12px;color:rgba(255,255,255,0.5);margin-left:8px">{{r.grade}}</span></span><strong style="font:800 18px Urbanist,sans-serif;color:#FFC83D;white-space:nowrap">{{r.wpm}}</strong></a></sc-for>
-      </div>
-    </div>
-  </div>
-</section>
+
 
 <sc-if value="{{hasChamps}}"><section id="champions" style="position:relative;padding:40px 0">
   <div class="wrap">
@@ -1073,17 +1041,18 @@ class Component extends DCLogic {
       try { localStorage.setItem('byc_ts', JSON.stringify({ u, grade })); } catch (e) {}
       clearInterval(T.iv); tsSet({ busy: true, err: '' });
       try {
-        const r = await fetch('/api/typing', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'start', u, grade }) });
+        const r = await fetch('/api/typing', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'start', u, grade, seen: (() => { try { return JSON.parse(localStorage.getItem('byc_ts_seen') || '[]'); } catch (e) { return []; } })() }) });
         const d = await r.json().catch(() => ({}));
         if (d.banned) { try { localStorage.setItem('byc_ts_ban', String(Date.now() + (d.left || 600) * 1000)); } catch (e) {} if (this._tsU) this._tsU.value = ''; try { localStorage.removeItem('byc_ts'); } catch (e) {} }
         if (!r.ok) { tsSet({ busy: false, err: d.error || 'Couldn’t get a passage. Try again.' }); return; }
+        try { if (d.pid && d.pid !== 'mix') { const sn = JSON.parse(localStorage.getItem('byc_ts_seen') || '[]').filter((x) => x !== d.pid); sn.push(d.pid); localStorage.setItem('byc_ts_seen', JSON.stringify(sn.slice(-60))); } } catch (e) {}
         tsSet({ busy: false, err: '', phase: 'ready', run: d.run, who: d.u, grade, words: d.words, typed: [], cur: '', t0: 0, ms: 0, errors: 0, res: null });
         setTimeout(() => { try { this._tsI && this._tsI.focus({ preventScroll: true }); } catch (e) {} }, 60);
       } catch (e) { tsSet({ busy: false, err: 'Couldn’t get a passage. Check your connection.' }); }
     };
     const tsKey = (el) => {
       if (T.phase !== 'ready' && T.phase !== 'play') return;
-      let v = el.value;
+      let v = el.value.replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
       if (T.phase === 'ready' && v) { T.phase = 'play'; T.t0 = Date.now(); T.errors = 0; T.iv = setInterval(() => tsSet({}), 500); }
       // a word only moves on once it is typed exactly (plus a space, or nothing after the last word)
       const last = T.typed.length === T.words.length - 1;

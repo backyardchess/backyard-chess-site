@@ -57,10 +57,16 @@ const BANDS = {
 };
 const GRADES = ['K', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th', '11th', '12th', 'Coach'];
 const band = (g) => { const i = GRADES.indexOf(g); return i <= 2 ? 'k2' : i <= 5 ? 'g35' : i <= 8 ? 'g68' : 'g912'; };
-// one fixed passage: a few sentences picked at random for the player's grade band
-function words(g) {
-  const b = band(g); const pool = BANDS[b].slice(); const n = b === 'k2' ? 3 : b === 'g912' ? 2 : 3;
-  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-  return pool.slice(0, n).join(' ').split(' ');
+// one fixed passage for the player's grade band: usually a full written passage, sometimes a mix of short sentences.
+// `seen` lists the passages this device typed recently so kids don't get the same one again.
+const PASSAGES = require('./_typing_passages');
+function words(g, seen) {
+  const b = band(g); const avoid = new Set(Array.isArray(seen) ? seen.slice(-60).map(String) : []);
+  const all = PASSAGES[b].map((t, i) => ({ id: b + i, t }));
+  let pool = all.filter((p) => !avoid.has(p.id)); if (!pool.length) pool = all;
+  if (Math.random() < 0.85) { const p = pool[Math.floor(Math.random() * pool.length)]; return { id: p.id, w: p.t.split(' ') }; }
+  const sp = BANDS[b].slice(); const n = b === 'g912' ? 2 : 3;
+  for (let i = sp.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [sp[i], sp[j]] = [sp[j], sp[i]]; }
+  return { id: 'mix', w: sp.slice(0, n).join(' ').split(' ') };
 }
 module.exports = { GRADES, words };

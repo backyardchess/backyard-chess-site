@@ -96,6 +96,11 @@
       "source": "/kids-zone",
       "destination": "/leaderboard",
       "permanent": true
+    },
+    {
+      "source": "/typephoon",
+      "destination": "/leaderboard/typephoon",
+      "permanent": true
     }
   ],
   "rewrites": [],
