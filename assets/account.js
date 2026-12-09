@@ -52,9 +52,9 @@
   css.textContent = '' +
     '.bacct-chip{white-space:nowrap;position:fixed;left:20px;bottom:20px;z-index:60;display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 20px;border-radius:999px;border:1px solid rgba(255,200,61,0.55);background:rgba(12,10,16,0.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font:700 15px "Plus Jakarta Sans",sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,0.45),0 0 24px -8px rgba(255,200,61,0.6)}' +
     '.bacct-chip b{color:#FFC83D;font-weight:700}' +
-    '.bacct-chip.zen{border:1px solid transparent;background:linear-gradient(#120E18,#120E18) padding-box,linear-gradient(120deg,#C8143F,#FF4D6D) border-box;animation:bacctGlow 2.2s ease-in-out infinite alternate}' +
-    '.bacct-chip.zen b{background:linear-gradient(90deg,#FFB3C1,#FF4D6D);-webkit-background-clip:text;background-clip:text;color:transparent}' +
-    '@keyframes bacctGlow{from{box-shadow:0 10px 30px rgba(0,0,0,0.45),0 0 14px -4px rgba(200,20,63,0.7)}to{box-shadow:0 10px 30px rgba(0,0,0,0.45),0 0 28px 2px rgba(255,77,109,0.75)}}' +
+    '.bacct-chip.zen{border:1px solid transparent;background:linear-gradient(#120E18,#120E18) padding-box,linear-gradient(120deg,#B46BFF,#FF6EC7) border-box;animation:bacctGlow 2.2s ease-in-out infinite alternate}' +
+    '.bacct-chip.zen b{background:linear-gradient(90deg,#D8A8FF,#FF6EC7);-webkit-background-clip:text;background-clip:text;color:transparent}' +
+    '@keyframes bacctGlow{from{box-shadow:0 10px 30px rgba(0,0,0,0.45),0 0 14px -4px rgba(180,107,255,0.7)}to{box-shadow:0 10px 30px rgba(0,0,0,0.45),0 0 28px 2px rgba(255,110,199,0.75)}}' +
     '@media (prefers-reduced-motion:reduce){.bacct-chip.zen{animation:none}}' +
     '.bacct-ov{position:fixed;inset:0;z-index:95;background:rgba(5,4,8,0.8);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow:auto}' +
     '.bacct-box{width:100%;max-width:440px;margin:auto;border-radius:24px;border:1px solid rgba(255,200,61,0.35);background:linear-gradient(170deg,#17131c,#0b0910);padding:28px;color:#fff;font-family:"Plus Jakarta Sans",sans-serif;display:flex;flex-direction:column;gap:14px;box-shadow:0 0 60px -10px rgba(255,200,61,0.35)}' +
