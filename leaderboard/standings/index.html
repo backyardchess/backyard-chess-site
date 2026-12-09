@@ -7,7 +7,7 @@
 <title>Tournament Games | Backyard Chess Club</title>
 <meta name="description" content="Live standings and pairings for every club’s weekly in-person tournament games, plus past seasons.">
 <meta name="theme-color" content="#07060A">
-<meta name="byc-build" content="6b185678">
+<meta name="byc-build" content="6b18af5d">
 <meta name="color-scheme" content="dark">
 
 <link rel="icon" href="/assets/favicon.svg?v=7" type="image/svg+xml">
@@ -382,7 +382,7 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
     <div style="display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px"><sc-for list="{{sessTabs}}" as="t" hint-placeholder-count="6"><button type="button" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="flex:0 0 auto;min-height:42px;padding:0 18px;border-radius:999px;font:600 14px 'Plus Jakarta Sans',sans-serif;cursor:pointer;{{t.style}}">{{t.label}}</button></sc-for></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><sc-for list="{{secTabs}}" as="t" hint-placeholder-count="6"><button type="button" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="min-height:36px;padding:0 14px;border-radius:999px;font:600 13px 'Plus Jakarta Sans',sans-serif;cursor:pointer;{{t.style}}">{{t.label}}</button></sc-for></div>
     <div class="gc" style="padding:22px;display:flex;flex-direction:column;gap:14px">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:6px"><span class="eb" style="font-size:11px">{{arc.session}}</span><strong class="h" style="font-size:30px">{{arc.name}}</strong></div><span style="font-size:15px;font-weight:800">🏆 <span style="background:linear-gradient(90deg,#D9A8FF,#FF6EC7);-webkit-background-clip:text;background-clip:text;color:transparent">{{arc.champ}}</span></span></div>
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:6px"><span class="eb" style="font-size:11px">{{arc.session}}</span><div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px"><strong class="h" style="font-size:30px">{{arc.name}}</strong><sc-if value="{{arc.note}}"><span style="font-size:14px;color:rgba(255,255,255,0.6);text-wrap:balance">{{arc.note}}</span></sc-if></div></div><span style="font-size:15px;font-weight:800">🏆 <span style="background:linear-gradient(90deg,#D9A8FF,#FF6EC7);-webkit-background-clip:text;background-clip:text;color:transparent">{{arc.champ}}</span></span></div>
       <div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
         <div role="table" style="min-width:{{arc.minw}}px;font-size:14.5px">
           <div role="row" style="display:grid;grid-template-columns:{{arc.cols}};align-items:center;color:rgba(255,255,255,0.55);font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;border-bottom:1px solid rgba(255,255,255,0.12)"><span style="padding:8px 6px">#</span><span style="padding:8px 6px">Player</span><span style="padding:8px 6px;text-align:center">Pts</span><sc-for list="{{arc.heads}}" as="h" hint-placeholder-count="6"><span style="padding:8px 2px;text-align:center">{{h}}</span></sc-for></div>
@@ -449,7 +449,7 @@ class Component extends DCLogic {
     const liveTabs = (LIVE || []).map((s, i) => ({ label: s.name + (s.club ? ' · ' + s.club : ''), on: i === li ? 'true' : 'false', style: tab(i === li), pick: () => this.setState({ li: i }) }));
     const si = Math.min(st.si || 0, ARC.length - 1), sess = ARC[si];
     const ci = Math.min(st.ci || 0, sess.sections.length - 1), sec = sess.sections[ci];
-    const arc = { session: sess.session, name: sec.name, champ: sec.rows.filter((r) => r.ch).map((r) => r.name).join(' & '),
+    const arc = { session: sess.session, name: sec.name, note: sec.name === 'Rivals' ? 'Fischer + Magnus combined for tournament games' : '', champ: sec.rows.filter((r) => r.ch).map((r) => r.name).join(' & '),
       heads: Array.from({ length: sec.nr }, (_, i) => 'R' + (i + 1)), minw: 230 + sec.nr * 52, cols: '34px minmax(120px,1fr) 64px' + ' 52px'.repeat(sec.nr),
       rows: sec.rows.map((r) => ({ rank: r.rank, name: r.name, grp: r.grp ? r.grp + ' 1st' : '', hasGrp: !!r.grp, pts: fmt(r.score), cells: Array.from({ length: sec.nr }, (_, k) => zc(cell(r.rounds[k] || ''), !!r.ch)), ...rowSt(!!r.ch) })) };
     return {
