@@ -386,15 +386,6 @@ details.gc[open] summary::after{content:'−'}
 .nr-step{display:flex;flex-direction:column;gap:10px}
 .nr-lbl{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,0.55);white-space:nowrap}
 .nr-lbl b{color:#FFC83D}
-.nr-names{display:flex;flex-wrap:wrap;gap:8px;max-height:300px;overflow-y:auto;padding:2px}
-.nr-chip{all:unset;cursor:pointer;position:relative;padding:10px 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.16);font-weight:600;font-size:15px;white-space:nowrap;color:#fff;transition:border-color .2s ease,color .2s ease}
-.nr-chip:hover{border-color:#FFC83D;color:#FFC83D}
-.nr-chip.miss::after{content:'';position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:#FF9F43}
-.nr-chip.done{border-color:rgba(139,226,155,0.45)}
-.nr-me{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:14px;border:1px solid #FFC83D;background:rgba(255,200,61,0.08)}
-.nr-me[hidden]{display:none}
-.nr-me strong{font-size:18px;white-space:nowrap}
-.nr-me span{font-size:14px;color:rgba(255,255,255,0.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nr-link{all:unset;cursor:pointer;color:#FFC83D;font-weight:700;font-size:14px;white-space:nowrap}
 .nr-rounds{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .nr-rd{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 0;border-radius:12px;border:1px solid rgba(255,255,255,0.16);font-weight:800;font-size:17px;color:#fff}
@@ -412,7 +403,12 @@ details.gc[open] summary::after{content:'−'}
 .nr-miss{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:14px;border:1px solid rgba(255,159,67,0.45);background:rgba(255,159,67,0.06)}
 .nr-miss[hidden]{display:none}
 .nr-miss.all{border-color:rgba(139,226,155,0.45);background:rgba(139,226,155,0.06)}
-.nr-miss .nr-names{max-height:170px}
+.nr-miss summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.nr-miss summary::-webkit-details-marker{display:none}
+.nr-miss summary::after{content:'Show';color:#FFC83D;font-size:13px;font-weight:700}
+.nr-miss[open] summary::after{content:'Hide'}
+.nr-mlist{font-size:15px;line-height:1.9;color:rgba(255,255,255,0.8)}
+.nr-mn{all:unset;cursor:pointer;white-space:nowrap}.nr-mn:hover{color:#FFC83D}
 .nr-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 .nr-tab{all:unset;cursor:pointer;padding:10px 18px;border-radius:999px;font-weight:700;font-size:15px;white-space:nowrap;color:#fff}
 .nr-tab[aria-selected="true"]{background:#FFC83D;color:#0A0806}
@@ -423,7 +419,6 @@ details.gc[open] summary::after{content:'−'}
 .nr-tbl tr.gr td{font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#FFC83D;padding-top:22px}
 .nr-tbl .pl{display:block;white-space:nowrap;font-weight:400}
 .nr-dim{color:rgba(255,255,255,0.4)}
-#nr-pick[hidden]{display:none}
 @media (max-width:960px){.nt-g4{grid-template-columns:repeat(2,minmax(0,1fr))}.nt-g3{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){.nt-stat{padding:18px}.nt-stat .num{font-size:24px}.nt-g2{grid-template-columns:minmax(0,1fr)}.nt-sec{padding-bottom:72px}}
 </style>
@@ -468,11 +463,8 @@ details.gc[open] summary::after{content:'−'}
       <div class="gc" id="nr-form" style="padding:26px;display:flex;flex-direction:column;gap:22px;min-width:0;scroll-margin-top:24px">
         <div class="nr-step">
           <span class="nr-lbl"><b>1</b> · Your name</span>
-          <div id="nr-pick">
-            <input class="fld2" id="nr-find" placeholder="Find a name" autocomplete="off" style="margin-bottom:10px">
-            <div class="nr-names" id="nr-names"><span class="nr-dim">Loading…</span></div>
-          </div>
-          <div class="nr-me" id="nr-me" hidden></div>
+          <select class="fld2" id="nr-who" aria-label="Your name"><option value="">Choose your name</option></select>
+          <span class="hl" id="nr-who-sub" style="font-size:14px;min-height:1.4em"></span>
         </div>
         <div class="nr-step">
           <span class="nr-lbl"><b>2</b> · Round</span>
@@ -490,7 +482,7 @@ details.gc[open] summary::after{content:'−'}
         <div class="nr-msg" id="nr-msg" aria-live="polite"></div>
       </div>
       <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
-        <div class="nr-miss" id="nr-miss" hidden></div>
+        <details class="nr-miss" id="nr-miss" hidden></details>
         <div class="gc" style="padding:26px;display:flex;flex-direction:column;gap:16px;min-width:0">
           <div class="nr-bar">
             <div class="nt-tabs" role="tablist" aria-label="Standings">
@@ -923,29 +915,21 @@ document.addEventListener('click', function (e) {
   // the earliest round this kid hasn't reported yet
   var nextRound = function (k) { for (var i = 0; i < data.rounds; i++) if (!k.rounds[i]) return i + 1; return data.rounds; };
 
-  function chip(k, extra) {
-    var miss = data.missing.indexOf(k.id) >= 0;
-    return '<button type="button" class="nr-chip' + (miss ? ' miss' : ' done') + (extra || '') + '" data-kid="' + k.id + '">' + esc(k.name) + '</button>';
-  }
-
   function renderForm() {
-    if (!data || !$('nr-names')) return;
+    if (!data || !$('nr-who')) return;
     var k = me && kid(me);
-    if (!k) { me = null; }
-    $('nr-pick').hidden = !!k; $('nr-me').hidden = !k;
-    if (!k) {
-      var f = ($('nr-find').value || '').toLowerCase().trim();
-      var list = data.kids.filter(function (x) { return !f || x.name.toLowerCase().indexOf(f) >= 0; });
-      $('nr-names').innerHTML = list.length ? list.map(function (x) { return chip(x); }).join('') : '<span class="nr-dim">No one by that name.<br>Ask a coach in Wekiwa 8.</span>';
-    } else {
-      $('nr-me').innerHTML = '<div style="display:flex;flex-direction:column;gap:2px;min-width:0"><strong>' + esc(k.name) + '</strong><span>' + gshort(k.grade) + ' grade · ' + esc(k.school) + '</span></div><button type="button" class="nr-link" data-act="change">Not you?</button>';
-    }
+    if (!k) me = null;
+    var sel = $('nr-who');
+    var ids = data.kids.map(function (x) { return x.id; }).join(',');
+    if (sel.dataset.ids !== ids) { sel.dataset.ids = ids; sel.innerHTML = '<option value="">Choose your name</option>' + data.kids.map(function (x) { return '<option value="' + x.id + '">' + esc(x.name) + '</option>'; }).join(''); }
+    if (sel.value !== (me || '')) sel.value = me || '';
+    $('nr-who-sub').textContent = k ? gshort(k.grade) + ' grade · ' + k.school : '';
     if (k && !round) round = nextRound(k);
     var h = '';
     for (var i = 1; i <= data.rounds; i++) {
       var r = k ? k.rounds[i - 1] : '';
       var late = k && !r && i < data.current;
-      h += '<button type="button" class="nr-rd' + (r ? ' has' : '') + (late ? ' late' : '') + '" data-rd="' + i + '" aria-pressed="' + (k && round === i) + '"' + (k ? '' : ' disabled') + '>' + i + '<small>' + (r ? CODE[r] : late ? '?' : '') + '</small></button>';
+      h += '<button type="button" class="nr-rd' + (r ? ' has' : '') + (late ? ' late' : '') + '" data-rd="' + i + '" aria-pressed="' + (!!k && round === i) + '"' + (k ? '' : ' disabled') + '>' + i + '<small>' + (r ? CODE[r] : late ? '?' : '') + '</small></button>';
     }
     $('nr-rounds').innerHTML = h;
     var cur = k && round ? k.rounds[round - 1] : '';
@@ -955,11 +939,13 @@ document.addEventListener('click', function (e) {
   function renderMissing() {
     var box = $('nr-miss'); if (!box || !data) return;
     var M = data.kids.filter(function (k) { return data.missing.indexOf(k.id) >= 0; });
+    var open = box.open;
     box.hidden = false;
     box.className = 'nr-miss' + (M.length ? '' : ' all');
     box.innerHTML = M.length
-      ? '<span class="nr-lbl" style="color:#FF9F43">Missing round ' + data.current + ' · ' + M.length + '</span><div class="nr-names">' + M.map(function (k) { return chip(k); }).join('') + '</div><span class="hl" style="font-size:13px">Tap a name to fill it in.</span>'
-      : '<span class="nr-lbl" style="color:#8BE29B">Everyone is in for round ' + data.current + ' ✓</span>';
+      ? '<summary><span class="nr-lbl" style="color:#FF9F43">Missing round ' + data.current + ' · ' + M.length + '</span></summary><div class="nr-mlist">' + M.map(function (k) { return '<button type="button" class="nr-mn" data-kid="' + k.id + '">' + esc(k.name) + '</button>'; }).join(' · ') + '</div>'
+      : '<summary><span class="nr-lbl" style="color:#8BE29B">Everyone is in for round ' + data.current + ' ✓</span></summary>';
+    box.open = open && M.length > 0;
   }
 
   function renderTable() {
@@ -1033,22 +1019,23 @@ document.addEventListener('click', function (e) {
 
   document.addEventListener('click', function (e) {
     var el = e.target.closest ? e.target : null; if (!el) return;
-    var c = el.closest('.nr-chip');
-    if (c) {
-      me = c.getAttribute('data-kid'); round = 0;
-      try { localStorage.setItem('byc_nr_kid', me); } catch (x) {}
-      say('', ''); render();
-      if (c.closest('#nr-miss')) $('nr-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      return;
-    }
-    if (el.closest('[data-act="change"]')) { me = null; round = 0; try { localStorage.removeItem('byc_nr_kid'); } catch (x) {} if ($('nr-find')) $('nr-find').value = ''; say('', ''); renderForm(); return; }
+    var c = el.closest('.nr-mn');
+    if (c) { pick(c.getAttribute('data-kid')); $('nr-form').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     var rd = el.closest('.nr-rd'); if (rd && me) { round = parseInt(rd.getAttribute('data-rd'), 10); renderForm(); return; }
     var b = el.closest('#nr-res button'); if (b && me && round && !busy) { var k = kid(me); report(me, round, b.getAttribute('data-r'), k ? k.rounds[round - 1] : ''); return; }
     var u = el.closest('[data-undo]'); if (u && !busy) { var p = u.getAttribute('data-undo').split('|'); report(p[0], parseInt(p[1], 10), p[2]); return; }
     var t = el.closest('.nr-tab'); if (t) { view = t.getAttribute('data-v'); document.querySelectorAll('.nr-tab').forEach(function (x) { x.setAttribute('aria-selected', x === t ? 'true' : 'false'); }); renderTable(); }
   });
-  document.addEventListener('input', function (e) { if (e.target && e.target.id === 'nr-find') renderForm(); });
-  document.addEventListener('change', function (e) { if (e.target && e.target.id === 'nr-grade') renderTable(); });
+  function pick(id) {
+    me = id || null; round = 0;
+    try { if (me) localStorage.setItem('byc_nr_kid', me); else localStorage.removeItem('byc_nr_kid'); } catch (x) {}
+    say('', ''); renderForm();
+  }
+  document.addEventListener('change', function (e) {
+    if (!e.target) return;
+    if (e.target.id === 'nr-grade') renderTable();
+    if (e.target.id === 'nr-who') pick(e.target.value);
+  });
 
   load();
   setInterval(function () { if (!document.hidden && !busy) load(); }, 20000);
