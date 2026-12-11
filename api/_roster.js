@@ -6,6 +6,7 @@ const clean = (v, max = 200) => String(v == null ? '' : v).replace(/[\u0000-\u00
 // s = Stripe checkout session (paid). Returns number of new roster rows.
 async function importSession(s) {
   if (!s || s.payment_status !== 'paid') return 0;
+  try { await require('./_credits').markUsed(s); } catch (e) { console.error('credit mark failed', e && e.message); }
   const md = s.metadata || {};
   if (String(md.kind || '').indexOf('session') < 0) return 0;
   const session = clean(md.session || 'Winter 2026', 60);

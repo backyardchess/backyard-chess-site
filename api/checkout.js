@@ -237,6 +237,22 @@ module.exports = async (req, res) => {
       .then((r) => r.text()).catch((e) => console.error('waiver save failed', e && e.message))));
   }
 
+  // one-time account credit for a signed-in family: comes off the whole total (Stripe needs at least $0.50 left to charge)
+  if (fam) {
+    try {
+      const g = await require('./_credits').available(Object.assign({}, fam, { name: fam.name || parentName }));
+      const sub = Object.values(params.line_items).reduce((t, l) => t + (l.price_data.unit_amount || 0) * (parseInt(l.quantity, 10) || 1), 0);
+      const off = g ? Math.min(g.cents, sub - 50) : 0;
+      if (off > 0) {
+        const cr = await fetch('https://api.stripe.com/v1/coupons', { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: encode({ amount_off: off, currency: 'usd', duration: 'once', max_redemptions: 1, name: g.label }) });
+        const c = await cr.json();
+        if (cr.ok && c.id) { params.discounts = [{ coupon: c.id }]; delete params.allow_promotion_codes; meta('credit', g.key + ':' + off); }
+        else console.error('credit coupon failed', c && c.error && c.error.message);
+      }
+    } catch (e) { console.error('credit lookup failed', e && e.message); }
+  }
+
   try {
     const r = await fetch('https://api.stripe.com/v1/checkout/sessions', {
       method: 'POST',
