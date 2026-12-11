@@ -740,7 +740,7 @@ document.addEventListener('click', function (e) {
     var ids = data.kids.map(function (x) { return x.id; }).join(',');
     if (sel.dataset.ids !== ids) { sel.dataset.ids = ids; sel.innerHTML = '<option value="">Select your name</option>' + data.kids.map(function (x) { return '<option value="' + x.id + '">' + esc(x.name) + '</option>'; }).join(''); }
     if (sel.value !== (me || '')) sel.value = me || '';
-    $('nr-who-sub').textContent = k ? gshort(k.grade) + ' grade · ' + k.school : '';
+    $('nr-who-sub').textContent = k ? gshort(k.grade) + ' grade · ' + k.school + (k.rating ? ' · ' + k.rating : '') : '';
     if (k && !round) round = nextRound(k);
     var oi = $('nr-opp'); if (oi && oi.dataset.for !== (me + '|' + round)) { oi.dataset.for = me + '|' + round; oi.value = k && round && k.opps[round - 1] ? k.opps[round - 1] : ''; }
     var h = '';
@@ -824,7 +824,7 @@ document.addEventListener('click', function (e) {
         var k = kid(id);
         if (result === 'clear') { say('', 'Undone.'); round = rd; }
         else {
-          var lines = CHEER[result]; var line = lines[Math.floor(Math.random() * lines.length)];
+          var lines = CHEER[result]; var line = lines[Math.floor(Math.random() * lines.length)]; var oppR = k.opps[rd - 1], gap = k.rating && oppR ? oppR - k.rating : 0; if (gap >= 100 && result === 'win') line = 'UPSET! 🔥 You beat someone ' + gap + ' points higher!'; else if (gap >= 100 && result === 'draw') line = 'Huge draw! 🔥 They were ' + gap + ' points higher!';
           say('ok', '<span>✓ ' + esc(k.name) + ' · Round ' + rd + ' · ' + RL[result] + (undo !== undefined ? ' <button type="button" class="nr-link" data-undo="' + id + '|' + rd + '|' + (undo || 'clear') + '">Undo</button>' : '') + '<br><span style="color:#fff">' + line + '</span></span>');
           // move on to the earliest round still missing
           round = nextRound(k);

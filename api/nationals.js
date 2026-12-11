@@ -23,6 +23,10 @@ function team() {
     const [name, grade, school] = x.split(';').map((s) => String(s || '').replace(/\s+/g, ' ').trim());
     return { id: idOf(name), name: show(name), full: name, grade: String(grade || '').toUpperCase(), school: school || '' };
   }).filter((k) => k.full);
+  // kids' own US Chess ratings live only in NATIONALS_RATINGS ("First Last=1078|..."), never in this public repo
+  const rt = {};
+  String(process.env.NATIONALS_RATINGS || '').split('|').forEach((x) => { const i = x.lastIndexOf('='); if (i > 0) { const r = parseInt(x.slice(i + 1), 10); if (r >= 100 && r <= 3000) rt[x.slice(0, i).replace(/\s+/g, ' ').trim().toLowerCase()] = r; } });
+  kids.forEach((k) => { k.rating = rt[k.full.toLowerCase()] || null; });
   // two kids with the same first name and last initial get their full last name
   const count = {}; kids.forEach((k) => { count[k.name] = (count[k.name] || 0) + 1; });
   kids.forEach((k) => { if (count[k.name] > 1) k.name = k.full; });
@@ -50,7 +54,7 @@ async function standings() {
     const mine = res[k.id] || {}, mo = opp[k.id] || {};
     const rounds = Array.from({ length: ROUNDS }, (_, i) => mine[i + 1] || '');
     const opps = Array.from({ length: ROUNDS }, (_, i) => (mine[i + 1] && mo[i + 1]) || null);
-    return { id: k.id, name: k.name, grade: k.grade, school: k.school, rounds, opps, score: rounds.reduce((t, r) => t + (RESULTS[r] || 0), 0) };
+    return { id: k.id, name: k.name, grade: k.grade, school: k.school, rating: k.rating, rounds, opps, score: rounds.reduce((t, r) => t + (RESULTS[r] || 0), 0) };
   });
   const byTeam = {};
   kids.forEach((k) => { const key = k.grade + '|' + k.school.toLowerCase(); (byTeam[key] || (byTeam[key] = { school: k.school, grade: k.grade, kids: [] })).kids.push(k); });
