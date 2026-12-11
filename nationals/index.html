@@ -463,7 +463,7 @@ details.gc[open] summary::after{content:'−'}
       <div class="gc" id="nr-form" style="padding:26px;display:flex;flex-direction:column;gap:22px;min-width:0;scroll-margin-top:24px">
         <div class="nr-step">
           <span class="nr-lbl"><b>1</b> · Your name</span>
-          <select class="fld2" id="nr-who" aria-label="Your name"><option value="">Choose your name</option></select>
+          <select class="fld2" id="nr-who" aria-label="Your name"><option value="">Select your name</option></select>
           <span class="hl" id="nr-who-sub" style="font-size:14px;min-height:1.4em"></span>
         </div>
         <div class="nr-step">
@@ -904,6 +904,12 @@ document.addEventListener('click', function (e) {
   var GR = ['K','1','2','3','4','5','6','7','8','9','10','11','12'];
   var RL = { win: 'Win', draw: 'Draw', loss: 'Loss', bye: '½ bye' };
   var CODE = { win: 'W', draw: 'D', loss: 'L', bye: '½' };
+  var CHEER = {
+    win: ['Keep it up!', 'Great game.<br>Keep it up!', 'That’s how it’s done.<br>Keep it up!', 'Nice win.<br>Stay focused for the next one.'],
+    loss: ['Shake it off.<br>Every strong player has lost a lot of games.<br>Next round is yours.', 'Tough one.<br>Come to Wekiwa 8 and we will find what to fix.<br>You’ve got this.', 'Losses are how you get better.<br>Reset and go win the next one.', 'Head up.<br>One game doesn’t decide your weekend.'],
+    draw: ['Not bad.<br>Could you have pushed for a win maybe?'],
+    bye: ['Half a point banked.<br>Rest up for the next round.']
+  };
   var data = null, view = 'teams', me = null, round = 0, busy = false;
   try { me = localStorage.getItem('byc_nr_kid') || null; } catch (e) {}
   var $ = function (id) { return document.getElementById(id); };
@@ -921,7 +927,7 @@ document.addEventListener('click', function (e) {
     if (!k) me = null;
     var sel = $('nr-who');
     var ids = data.kids.map(function (x) { return x.id; }).join(',');
-    if (sel.dataset.ids !== ids) { sel.dataset.ids = ids; sel.innerHTML = '<option value="">Choose your name</option>' + data.kids.map(function (x) { return '<option value="' + x.id + '">' + esc(x.name) + '</option>'; }).join(''); }
+    if (sel.dataset.ids !== ids) { sel.dataset.ids = ids; sel.innerHTML = '<option value="">Select your name</option>' + data.kids.map(function (x) { return '<option value="' + x.id + '">' + esc(x.name) + '</option>'; }).join(''); }
     if (sel.value !== (me || '')) sel.value = me || '';
     $('nr-who-sub').textContent = k ? gshort(k.grade) + ' grade · ' + k.school : '';
     if (k && !round) round = nextRound(k);
@@ -1008,7 +1014,8 @@ document.addEventListener('click', function (e) {
         var k = kid(id);
         if (result === 'clear') { say('', 'Undone.'); round = rd; }
         else {
-          say('ok', '✓ ' + esc(k.name) + ' · Round ' + rd + ' · ' + RL[result] + (undo !== undefined ? ' <button type="button" class="nr-link" data-undo="' + id + '|' + rd + '|' + (undo || 'clear') + '">Undo</button>' : ''));
+          var lines = CHEER[result]; var line = lines[Math.floor(Math.random() * lines.length)];
+          say('ok', '<span>✓ ' + esc(k.name) + ' · Round ' + rd + ' · ' + RL[result] + (undo !== undefined ? ' <button type="button" class="nr-link" data-undo="' + id + '|' + rd + '|' + (undo || 'clear') + '">Undo</button>' : '') + '<br><span style="color:#fff">' + line + '</span></span>');
           // move on to the earliest round still missing
           round = nextRound(k);
         }
