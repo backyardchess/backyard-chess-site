@@ -279,6 +279,7 @@ const CLUB_DOW = { 'Winter Park': 1, 'Audubon Park': 2, 'Fischer': 4, 'Magnus': 
 const isPeriodEnd = (d) => { const t = Date.parse(d + 'T00:00:00Z'); return !isNaN(t) && ((t - PAY_ANCHOR) / DAYMS) % 14 === 0; };
 const periodStart = (end) => new Date(Date.parse(end + 'T00:00:00Z') - 11 * DAYMS).toISOString().slice(0, 10);
 const periodLast = (end) => new Date(Date.parse(end + 'T00:00:00Z') + 2 * DAYMS).toISOString().slice(0, 10);
+const NAT_PAY = '2026-12-25';
 A['timesheet.save'] = async (b, req, res, me) => {
   const end = day(b.period_end); if (!end || !isPeriodEnd(end)) throw bad('Pick a pay period');
   const start = periodStart(end), last = periodLast(end);
@@ -287,6 +288,12 @@ A['timesheet.save'] = async (b, req, res, me) => {
   const keep = (await q("select 1 from timesheets where coach_id = $1 and period_end = $2", [me.id, end])).length;
   const ops = [["delete from hours where coach_id = $1 and day between $2 and $3 and club not in ('Camp', 'Event', 'Other')", [me.id, start, last]]];
   ticks.forEach((t) => ops.push(["insert into hours (coach_id, day, club, role, hours, note) values ($1,$2,$3,'Coach',2,'')", [me.id, t.d, t.c]]));
+  // Nationals 2026 weekend hours are paid on the Dec 25 payday; stored as an Event row on the period's first day
+  if (end === NAT_PAY && b.nationals != null) {
+    const nh = num(b.nationals); if (nh != null && (nh < 0 || nh > 60)) throw bad('Nationals hours must be between 0 and 60');
+    ops.push(["delete from hours where coach_id = $1 and club = 'Event' and note = 'Nationals' and day between $2 and $3", [me.id, start, last]]);
+    if (nh > 0) ops.push(["insert into hours (coach_id, day, club, role, hours, note) values ($1,$2,'Event','Coach',$3,'Nationals')", [me.id, start, nh]]);
+  }
   if (b.submit) ops.push(['insert into timesheets (coach_id, period_end) values ($1,$2) on conflict (coach_id, period_end) do update set submitted_at = now()', [me.id, end]]);
   await tx(ops);
   return A.bootstrap(b, req, res, me);
