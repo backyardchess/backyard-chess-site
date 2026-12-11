@@ -54,7 +54,7 @@ async function standings() {
   });
   const byTeam = {};
   kids.forEach((k) => { const key = k.grade + '|' + k.school.toLowerCase(); (byTeam[key] || (byTeam[key] = { school: k.school, grade: k.grade, kids: [] })).kids.push(k); });
-  const teams = Object.values(byTeam).filter((t) => t.kids.length >= 2).map((t) => {
+  const teams = Object.values(byTeam).filter((t) => t.kids.length >= 3).map((t) => {
     const top = t.kids.slice().sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
     return { school: t.school, grade: t.grade, score: top.slice(0, TEAM_SIZE).reduce((s, k) => s + k.score, 0),
       players: top.map((k, i) => ({ id: k.id, name: k.name, score: k.score, counts: i < TEAM_SIZE })) };
