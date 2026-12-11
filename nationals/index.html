@@ -1118,12 +1118,12 @@ document.addEventListener('click', function (e) {
     if (!played) { head = 'Let’s go, Backyard.'; sub = 'Report every game and watch this board fill up.'; }
     else if (rW >= rL) { head = 'Round ' + cur + ': ' + rW + ' win' + (rW === 1 ? '' : 's') + '.'; sub = 'Keep it rolling.'; }
     else { head = 'Tough round.'; sub = 'Strong opponents make strong players.'; }
-    if (ra >= 400 && rOpp.length >= 3) sub = (sub ? sub + '<br>' : '') + 'You played an average rating of ' + ra + ' in round ' + cur + '.';
-    else if (a >= 400 && all.length >= 3) sub = (sub ? sub + '<br>' : '') + 'You’ve played an average rating of ' + a + ' this weekend.';
+    if (ra >= 400 && rOpp.length >= 3) sub = (sub ? sub + '<br>' : '') + 'Your average opponent rating in round ' + cur + ' was ' + ra + '.';
+    else if (a >= 400 && all.length >= 3) sub = (sub ? sub + '<br>' : '') + 'Your average opponent rating this weekend is ' + a + '.';
     var tiles = [
       [pts % 1 ? Math.floor(pts) + '½' : pts, 'Points scored'],
       [wins, 'Wins'],
-      [a ? a : '—', 'Avg rating played'],
+      [a ? a : '—', 'Avg opponent rating'],
       [beat ? beat.o : '—', beat ? 'Best result · ' + esc(beat.k.name) : 'Best result']
     ];
     var leaders = K.slice().filter(function (k) { return k.rounds.some(Boolean); }).sort(function (x, y) { return y.score - x.score || x.name.localeCompare(y.name); }).slice(0, 10);
