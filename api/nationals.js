@@ -1,10 +1,12 @@
 // Live Nationals tracker for the Results tab on /nationals.
-// POST /api/nationals {first, last, grade, school, round, result} -> a parent or kid reports one round.
-//   Only kids on the Nationals Suite roster (SUITE_ROSTER) can be reported. Reporting the same round again replaces it.
-// GET  /api/nationals -> live individual standings by grade + team standings by school and grade.
-//   Kids are shown as first name + last initial. Team score = top 3 scores from the same school AND grade (US Chess K-12 rule).
+// The team room list lives only in the NATIONALS_TEAM environment variable ("First Last;grade;school|..."), never in this public repo.
+// GET  /api/nationals -> the team room kids (first name + last initial), each round's result, live player and team standings
+//                        and which kids are still missing the current round.
+// POST /api/nationals {id, round, result} -> report one round with taps. result: win | draw | loss | bye | clear.
+//   Reporting the same round again replaces it; clear removes it (used by Undo).
+// Teams: kids from the same school AND the same grade. Team score = top 3 scores (US Chess K-12 Grade Championships rule).
+const crypto = require('crypto');
 const { q, connected } = require('./_db');
-const { findRoster } = require('./suite-check');
 const lim = require('./_limit');
 
 const EVENT = 'nationals-2026';
@@ -13,47 +15,50 @@ const TEAM_SIZE = 3;
 const GRADES = ['K', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
 const RESULTS = { win: 1, draw: 0.5, loss: 0, bye: 0.5 };
 
-const clean = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
-const schoolKey = (s) => clean(s, 80).toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
-const show = (raw) => { const p = raw.split(' '); const f = p[0]; const l = p.slice(1).join(' '); return f.charAt(0).toUpperCase() + f.slice(1) + (l ? ' ' + l.charAt(0).toUpperCase() + '.' : ''); };
+const idOf = (name) => crypto.createHash('sha1').update(EVENT + ':' + name.toLowerCase()).digest('hex').slice(0, 10);
+const show = (name) => { const p = name.split(' '); return p[0] + (p.length > 1 ? ' ' + p[p.length - 1].charAt(0).toUpperCase() + '.' : ''); };
+
+function team() {
+  const kids = String(process.env.NATIONALS_TEAM || '').split('|').map((x) => x.trim()).filter(Boolean).map((x) => {
+    const [name, grade, school] = x.split(';').map((s) => String(s || '').replace(/\s+/g, ' ').trim());
+    return { id: idOf(name), name: show(name), full: name, grade: String(grade || '').toUpperCase(), school: school || '' };
+  }).filter((k) => k.full);
+  // two kids with the same first name and last initial get their full last name
+  const count = {}; kids.forEach((k) => { count[k.name] = (count[k.name] || 0) + 1; });
+  kids.forEach((k) => { if (count[k.name] > 1) k.name = k.full; });
+  return kids;
+}
 
 let made = null;
 function table() {
-  if (!made) made = q(`create table if not exists nat_results (
-    event text not null, kid text not null, round int not null, points numeric not null, result text not null,
-    grade text not null, school text not null, updated timestamptz not null default now(), primary key (event, kid, round))`).catch((e) => { made = null; throw e; });
+  if (!made) made = q(`create table if not exists nat_tracker (
+    event text not null, kid text not null, round int not null, result text not null,
+    updated timestamptz not null default now(), primary key (event, kid, round))`).catch((e) => { made = null; throw e; });
   return made;
 }
 
 async function standings() {
-  const rows = await q('select kid, round, points, result, grade, school, updated from nat_results where event = $1 order by updated', [EVENT]);
-  const kids = {};
-  for (const r of rows) {
-    const k = kids[r.kid] || (kids[r.kid] = { name: show(r.kid), rounds: {}, grade: r.grade, school: r.school });
-    k.rounds[r.round] = r.result; k.grade = r.grade; k.school = r.school; // latest report wins for grade and school
-  }
-  const players = Object.values(kids).map((k) => {
-    const score = Object.values(k.rounds).reduce((t, res) => t + (RESULTS[res] || 0), 0);
-    return { name: k.name, grade: k.grade, school: k.school, score, played: Object.keys(k.rounds).length,
-      rounds: Array.from({ length: ROUNDS }, (_, i) => k.rounds[i + 1] || '') };
+  const roster = team();
+  const rows = await q('select kid, round, result, updated from nat_tracker where event = $1 order by updated', [EVENT]);
+  const res = {};
+  rows.forEach((r) => { (res[r.kid] || (res[r.kid] = {}))[r.round] = r.result; });
+  const current = rows.reduce((m, r) => Math.max(m, r.round), 0) || 1;
+  const gi = (g) => { const i = GRADES.indexOf(g); return i < 0 ? 99 : i; };
+  const kids = roster.map((k) => {
+    const mine = res[k.id] || {};
+    const rounds = Array.from({ length: ROUNDS }, (_, i) => mine[i + 1] || '');
+    return { id: k.id, name: k.name, grade: k.grade, school: k.school, rounds, score: rounds.reduce((t, r) => t + (RESULTS[r] || 0), 0) };
   });
-  const teamsMap = {};
-  for (const p of players) {
-    const key = p.grade + '|' + schoolKey(p.school);
-    const t = teamsMap[key] || (teamsMap[key] = { school: p.school, grade: p.grade, kids: [] });
-    t.kids.push(p);
-  }
-  const teams = Object.values(teamsMap).filter((t) => t.kids.length >= 2).map((t) => {
-    const top = t.kids.slice().sort((a, b) => b.score - a.score);
-    return { school: t.school, grade: t.grade, score: top.slice(0, TEAM_SIZE).reduce((s, p) => s + p.score, 0),
-      players: top.map((p) => ({ name: p.name, score: p.score, counts: top.indexOf(p) < TEAM_SIZE })) };
-  });
-  const gi = (g) => GRADES.indexOf(g);
-  players.sort((a, b) => gi(a.grade) - gi(b.grade) || b.score - a.score || a.name.localeCompare(b.name));
-  teams.sort((a, b) => gi(a.grade) - gi(b.grade) || b.score - a.score || a.school.localeCompare(b.school));
-  const seen = {};
-  const schools = players.map((p) => p.school).filter((x) => { const k = schoolKey(x); if (seen[k]) return false; seen[k] = 1; return true; }).sort();
-  return { updated: rows.length ? rows[rows.length - 1].updated : null, rounds: ROUNDS, teamSize: TEAM_SIZE, players, teams, schools };
+  const byTeam = {};
+  kids.forEach((k) => { const key = k.grade + '|' + k.school.toLowerCase(); (byTeam[key] || (byTeam[key] = { school: k.school, grade: k.grade, kids: [] })).kids.push(k); });
+  const teams = Object.values(byTeam).filter((t) => t.kids.length >= 2).map((t) => {
+    const top = t.kids.slice().sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+    return { school: t.school, grade: t.grade, score: top.slice(0, TEAM_SIZE).reduce((s, k) => s + k.score, 0),
+      players: top.map((k, i) => ({ id: k.id, name: k.name, score: k.score, counts: i < TEAM_SIZE })) };
+  }).sort((a, b) => gi(a.grade) - gi(b.grade) || b.score - a.score || a.school.localeCompare(b.school));
+  const missing = kids.filter((k) => !k.rounds[current - 1]).map((k) => k.id);
+  return { updated: rows.length ? rows[rows.length - 1].updated : null, rounds: ROUNDS, teamSize: TEAM_SIZE, current, missing,
+    kids: kids.sort((a, b) => a.name.localeCompare(b.name)), teams };
 }
 
 module.exports = async (req, res) => {
@@ -65,26 +70,21 @@ module.exports = async (req, res) => {
     await table();
     if (req.method === 'GET') return send(200, await standings());
     if (req.method !== 'POST') return send(405, {});
-    if (!(await lim.allow(req, 'natres', 60, 3600))) return lim.tooMany(res, true);
+    // the whole team room can share one hotel wifi address, so the limit is generous
+    if (!(await lim.allow(req, 'natres', 1500, 3600))) return lim.tooMany(res, true);
     let b = req.body;
     if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
     b = b || {};
-    const first = clean(b.first, 60), last = clean(b.last, 60), school = clean(b.school, 80);
-    const grade = clean(b.grade, 3).toUpperCase(), round = parseInt(b.round, 10), result = clean(b.result, 8).toLowerCase();
-    if (!first || !last) return send(400, { error: 'Enter your child’s first and last name.' });
-    if (!GRADES.includes(grade)) return send(400, { error: 'Choose a grade.' });
-    if (!school) return send(400, { error: 'Enter your child’s school.' });
-    if (!(round >= 1 && round <= ROUNDS)) return send(400, { error: 'Choose a round.' });
-    if (!(result in RESULTS)) return send(400, { error: 'Choose a result.' });
-    const kid = findRoster(first, last, 'nationals');
-    if (!kid) return send(403, { error: 'We could not find your child on the BYC Nationals list.\nCheck the spelling or ask a coach in Wekiwa 8.' });
-    const key = kid.toLowerCase();
-    await q(`insert into nat_results (event, kid, round, points, result, grade, school) values ($1,$2,$3,$4,$5,$6,$7)
-      on conflict (event, kid, round) do update set points = excluded.points, result = excluded.result, grade = excluded.grade, school = excluded.school, updated = now()`,
-    [EVENT, key, round, RESULTS[result], result, grade, school]);
-    // keep grade and school the same on every round for this kid
-    await q('update nat_results set grade = $3, school = $4 where event = $1 and kid = $2', [EVENT, key, grade, school]);
-    return send(200, { ok: true, name: show(key), standings: await standings() });
+    const id = String(b.id || ''), round = parseInt(b.round, 10), result = String(b.result || '').toLowerCase();
+    const kid = team().find((k) => k.id === id);
+    if (!kid) return send(400, { error: 'Tap your name first.' });
+    if (!(round >= 1 && round <= ROUNDS)) return send(400, { error: 'Tap a round.' });
+    if (result === 'clear') await q('delete from nat_tracker where event = $1 and kid = $2 and round = $3', [EVENT, id, round]);
+    else if (result in RESULTS) {
+      await q(`insert into nat_tracker (event, kid, round, result) values ($1,$2,$3,$4)
+        on conflict (event, kid, round) do update set result = excluded.result, updated = now()`, [EVENT, id, round, result]);
+    } else return send(400, { error: 'Tap a result.' });
+    return send(200, { ok: true, standings: await standings() });
   } catch (e) {
     return send(e.status || 500, { error: 'Something went wrong. Please try again or tell a coach.' });
   }
