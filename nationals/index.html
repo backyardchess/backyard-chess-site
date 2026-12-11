@@ -383,6 +383,40 @@ details.gc[open] summary::after{content:'−'}
 .nt-jump{display:flex;flex-wrap:wrap;gap:8px}
 .nt-jump a{font-size:14px;font-weight:600;color:#fff;text-decoration:none;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.14);white-space:nowrap;transition:color .3s ease,border-color .3s ease}
 .nt-jump a:hover{color:#FFC83D;border-color:#FFC83D}
+.nr-viewbtn{all:unset;cursor:pointer;padding:9px 16px;border-radius:999px;border:1px solid #FFC83D;color:#FFC83D;font-weight:700;font-size:14px;white-space:nowrap}
+.nr-viewbtn:hover{background:#FFC83D;color:#0A0806}
+.nr-view{position:fixed;inset:0;z-index:9999;background:radial-gradient(1200px 600px at 90% -10%,rgba(255,200,61,0.14),transparent 60%),#0A0806;overflow:auto;color:#fff}
+.nr-view[hidden]{display:none}
+.nr-x{all:unset;cursor:pointer;position:fixed;top:18px;right:24px;font-size:40px;line-height:1;color:rgba(255,255,255,0.5);z-index:2}
+.nr-x:hover{color:#FFC83D}
+.nr-view-in{min-height:100%;box-sizing:border-box;padding:clamp(24px,4vw,56px);display:flex;flex-direction:column;gap:clamp(16px,2.4vw,28px)}
+.vw-top{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
+.vw-h{font-size:clamp(34px,4.6vw,72px);line-height:1.02;margin:10px 0 0}
+.vw-sub{font-size:clamp(17px,1.9vw,28px);color:rgba(255,255,255,0.8);margin:12px 0 0;line-height:1.4}
+.vw-rd{display:flex;flex-direction:column;align-items:flex-end;gap:4px;white-space:nowrap;padding-right:40px}
+.vw-rd b{font-size:clamp(22px,2.4vw,36px);color:#FFC83D}.vw-rd span{font-size:15px;color:rgba(255,255,255,0.55)}
+.vw-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.vw-tile{padding:clamp(16px,2vw,26px);display:flex;flex-direction:column;gap:6px}
+.vw-tile b{font-family:'Urbanist',sans-serif;font-size:clamp(34px,4.4vw,68px);line-height:1;color:#FFC83D}
+.vw-tile span{font-size:clamp(13px,1.2vw,17px);color:rgba(255,255,255,0.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vw-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;flex:1}
+.vw-card{padding:clamp(16px,2vw,26px);display:flex;flex-direction:column;gap:14px;min-width:0}
+.vw-list{margin:0;padding:0;list-style:none;counter-reset:v;display:flex;flex-direction:column;gap:2px}
+.vw-list li{counter-increment:v;display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:6px 0;border-top:1px solid rgba(255,255,255,0.07);font-size:clamp(16px,1.5vw,22px)}
+.vw-list li:first-child{border-top:0}
+.vw-list li::before{content:counter(v);color:rgba(255,255,255,0.4);font-weight:700}
+.vw-list li span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.vw-list li small{color:rgba(255,255,255,0.45);font-weight:400;font-size:.75em}
+.vw-list li b{color:#FFC83D}
+.vw-bar{display:flex;height:22px;border-radius:999px;overflow:hidden;gap:3px}
+.vw-bar span{min-width:0}.vw-bar .w,.vw-leg .w{background:#8BE29B}.vw-bar .d,.vw-leg .d{background:#FFC83D}.vw-bar .l,.vw-leg .l{background:rgba(255,255,255,0.25)}
+.vw-leg{display:flex;gap:16px;flex-wrap:wrap;font-size:clamp(14px,1.2vw,17px);color:rgba(255,255,255,0.75)}
+.vw-leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+.vw-fact{display:flex;gap:14px;align-items:center;padding-top:14px;border-top:1px solid rgba(255,255,255,0.07)}
+.vw-fact b{font-family:'Urbanist',sans-serif;font-size:clamp(30px,3vw,48px);color:#FFC83D;line-height:1}
+.vw-fact span{font-size:clamp(13px,1.2vw,17px);color:rgba(255,255,255,0.7);line-height:1.45}
+.vw-dim{color:rgba(255,255,255,0.45);font-size:16px}
+@media (max-width:900px){.vw-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.vw-cols{grid-template-columns:minmax(0,1fr)}.vw-top{flex-direction:column}.vw-rd{align-items:flex-start;padding-right:0}}
 .nr-step{display:flex;flex-direction:column;gap:10px}
 .nr-lbl{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,0.55);white-space:nowrap}
 .nr-lbl b{color:#FFC83D}
@@ -465,7 +499,7 @@ details.gc[open] summary::after{content:'−'}
 <section class="nt-sec" id="results">
   <div class="wrap" style="display:flex;flex-direction:column;gap:26px">
     <div style="display:flex;flex-direction:column;gap:12px">
-      <span class="eb">Live results</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span class="eb">Live results</span><button type="button" class="nr-viewbtn" id="nr-view-open">Team room view</button></div>
       <h2 class="h nt-h2">Tap. Tap. <span class="g">Done.</span></h2>
       <p class="nt-p">
         <span class="nt-ln">After each game tap your name, the round and the result.</span>
@@ -485,7 +519,11 @@ details.gc[open] summary::after{content:'−'}
           <div class="nr-rounds" id="nr-rounds"></div>
         </div>
         <div class="nr-step">
-          <span class="nr-lbl"><b>3</b> · Result</span>
+          <span class="nr-lbl"><b>3</b> · Opponent’s rating <span style="color:rgba(255,255,255,0.35)">· optional</span></span>
+          <input class="fld2" id="nr-opp" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="e.g. 1250">
+        </div>
+        <div class="nr-step">
+          <span class="nr-lbl"><b>4</b> · Result</span>
           <div class="nr-res" id="nr-res">
             <button type="button" data-r="win" disabled>Win</button>
             <button type="button" data-r="loss" disabled>Loss</button>
@@ -513,6 +551,7 @@ details.gc[open] summary::after{content:'−'}
   </div>
 </section>
 
+<div class="nr-view" id="nr-view" hidden><button type="button" class="nr-x" id="nr-view-close" aria-label="Close">×</button><div class="nr-view-in" id="nr-view-body"></div></div>
 <section class="nt-sec" id="schedule">
   <div class="wrap" style="display:flex;flex-direction:column;gap:26px">
     <div style="display:flex;flex-direction:column;gap:12px">
@@ -945,6 +984,7 @@ document.addEventListener('click', function (e) {
     if (sel.value !== (me || '')) sel.value = me || '';
     $('nr-who-sub').textContent = k ? gshort(k.grade) + ' grade · ' + k.school : '';
     if (k && !round) round = nextRound(k);
+    var oi = $('nr-opp'); if (oi && oi.dataset.for !== (me + '|' + round)) { oi.dataset.for = me + '|' + round; oi.value = k && round && k.opps[round - 1] ? k.opps[round - 1] : ''; }
     var h = '';
     for (var i = 1; i <= data.rounds; i++) {
       var r = k ? k.rounds[i - 1] : '';
@@ -972,15 +1012,13 @@ document.addEventListener('click', function (e) {
     var out = $('nr-out'); if (!out || !data) return;
     var g = $('nr-grade').value, h = '', last = null;
     if (view === 'teams') {
-      var T = data.teams.filter(function (t) { return !g || t.grade === g; });
+      // biggest teams first (most kids), then by score
+      var T = data.teams.filter(function (t) { return !g || t.grade === g; }).slice().sort(function (x, y) { return y.players.length - x.players.length || y.score - x.score || GR.indexOf(x.grade) - GR.indexOf(y.grade); });
       if (!T.length) { out.innerHTML = '<span class="nr-dim">No teams in this grade.</span>'; }
       else {
-        h = '<table class="nt-tbl nr-tbl"><tr><th>#</th><th>School</th><th class="n">Score</th></tr>';
-        var rank = 0;
+        h = '<table class="nt-tbl nr-tbl"><tr><th>Kids</th><th>Team</th><th class="n">Score</th></tr>';
         T.forEach(function (t) {
-          if (t.grade !== last) { last = t.grade; rank = 0; h += '<tr class="gr"><td colspan="3">' + gname(t.grade) + '</td></tr>'; }
-          rank++;
-          h += '<tr><td style="vertical-align:top">' + rank + '</td><td class="tm">' + esc(t.school) + '<span class="pls">' + t.players.map(function (p) { return '<span class="pl' + (p.counts ? '' : ' nr-dim') + '">' + esc(p.name) + ' · ' + pts(p.score) + '</span>'; }).join('') + '</span></td><td class="n" style="vertical-align:top">' + pts(t.score) + '</td></tr>';
+          h += '<tr><td style="vertical-align:top">' + t.players.length + '</td><td class="tm">' + esc(t.school) + ' · ' + gshort(t.grade) + '<span class="pls">' + t.players.map(function (p) { return '<span class="pl' + (p.counts ? '' : ' nr-dim') + '">' + esc(p.name) + ' · ' + pts(p.score) + '</span>'; }).join('') + '</span></td><td class="n" style="vertical-align:top">' + pts(t.score) + '</td></tr>';
         });
         out.innerHTML = h + '</table>';
       }
@@ -1019,7 +1057,7 @@ document.addEventListener('click', function (e) {
 
   function report(id, rd, result, undo) {
     busy = true; renderForm(); say('', 'Sending…');
-    return fetch('/api/nationals', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id, round: rd, result: result }) })
+    return fetch('/api/nationals', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id, round: rd, result: result, opp: result === 'clear' ? '' : (($('nr-opp') || {}).value || '') }) })
       .then(function (r) { return r.json(); })
       .then(function (j) {
         busy = false;
@@ -1057,6 +1095,71 @@ document.addEventListener('click', function (e) {
     if (e.target.id === 'nr-grade') renderTable();
     if (e.target.id === 'nr-who') pick(e.target.value);
   });
+
+  // ---------- Team room view (TV mode) ----------
+  function avg(a) { return a.length ? Math.round(a.reduce(function (t, x) { return t + x; }, 0) / a.length) : 0; }
+  function viewHTML() {
+    if (!data) return '<div class="vw-load">Loading…</div>';
+    var K = data.kids, cur = data.current, ri = cur - 1;
+    var all = [], wins = 0, draws = 0, losses = 0, pts = 0, rW = 0, rD = 0, rL = 0, rOpp = [], beat = null, faced = null;
+    K.forEach(function (k) {
+      k.rounds.forEach(function (r, i) {
+        if (!r) return;
+        var o = k.opps[i];
+        if (r === 'win') wins++; if (r === 'draw') draws++; if (r === 'loss') losses++;
+        pts += r === 'win' ? 1 : (r === 'draw' || r === 'bye') ? 0.5 : 0;
+        if (o) { all.push(o); if (!faced || o > faced.o) faced = { o: o, k: k }; if ((r === 'win' || r === 'draw') && (!beat || o > beat.o)) beat = { o: o, k: k, r: r }; }
+        if (i === ri) { if (r === 'win') rW++; if (r === 'draw') rD++; if (r === 'loss') rL++; if (o) rOpp.push(o); }
+      });
+    });
+    var played = wins + draws + losses, rPlayed = rW + rD + rL;
+    var a = avg(all), ra = avg(rOpp);
+    var head, sub;
+    if (!played) { head = 'Let’s go, Backyard.'; sub = 'Report every game and watch this board fill up.'; }
+    else if (rW >= rL) { head = 'Round ' + cur + ': ' + rW + ' win' + (rW === 1 ? '' : 's') + '.'; sub = 'Keep it rolling.'; }
+    else { head = 'Tough round.'; sub = 'Strong opponents make strong players.'; }
+    if (ra >= 400 && rOpp.length >= 3) sub = (sub ? sub + '<br>' : '') + 'You played an average rating of ' + ra + ' in round ' + cur + '.';
+    else if (a >= 400 && all.length >= 3) sub = (sub ? sub + '<br>' : '') + 'You’ve played an average rating of ' + a + ' this weekend.';
+    var tiles = [
+      [pts % 1 ? Math.floor(pts) + '½' : pts, 'Points scored'],
+      [wins, 'Wins'],
+      [a ? a : '—', 'Avg rating played'],
+      [beat ? beat.o : '—', beat ? 'Best result · ' + esc(beat.k.name) : 'Best result']
+    ];
+    var leaders = K.slice().filter(function (k) { return k.rounds.some(Boolean); }).sort(function (x, y) { return y.score - x.score || x.name.localeCompare(y.name); }).slice(0, 10);
+    var teams = data.teams.slice().sort(function (x, y) { return y.score - x.score; }).slice(0, 10);
+    var bar = rPlayed ? '<div class="vw-bar"><span class="w" style="flex:' + rW + '"></span><span class="d" style="flex:' + rD + '"></span><span class="l" style="flex:' + rL + '"></span></div><div class="vw-leg"><span><i class="w"></i>' + rW + ' wins</span><span><i class="d"></i>' + rD + ' draws</span><span><i class="l"></i>' + rL + ' losses</span></div>' : '<div class="vw-dim">No round ' + cur + ' results yet.</div>';
+    var P = function (n) { return n % 1 ? (Math.floor(n) || '') + '½' : n; };
+    return '<div class="vw-top"><div><span class="eb">Backyard Chess Club · Nationals 2026</span><h1 class="h vw-h">' + head + '</h1>' + (sub ? '<p class="vw-sub">' + sub + '</p>' : '') + '</div><div class="vw-rd"><b>Round ' + cur + '</b><span>' + (data.updated ? 'Updated ' + new Date(data.updated).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'Live') + '</span></div></div>' +
+      '<div class="vw-tiles">' + tiles.map(function (t) { return '<div class="gc vw-tile"><b>' + t[0] + '</b><span>' + t[1] + '</span></div>'; }).join('') + '</div>' +
+      '<div class="vw-cols">' +
+        '<div class="gc vw-card"><span class="eb">Leaders</span>' + (leaders.length ? '<ol class="vw-list">' + leaders.map(function (k) { return '<li><span>' + esc(k.name) + ' <small>' + gshort(k.grade) + '</small></span><b>' + P(k.score) + '</b></li>'; }).join('') + '</ol>' : '<div class="vw-dim">Waiting for results.</div>') + '</div>' +
+        '<div class="gc vw-card"><span class="eb">Teams</span><ol class="vw-list">' + teams.map(function (t) { return '<li><span>' + esc(t.school) + ' <small>' + gshort(t.grade) + '</small></span><b>' + P(t.score) + '</b></li>'; }).join('') + '</ol></div>' +
+        '<div class="gc vw-card"><span class="eb">Round ' + cur + '</span>' + bar +
+          (faced ? '<div class="vw-fact"><b>' + faced.o + '</b><span>Toughest opponent faced<br>' + esc(faced.k.name) + '</span></div>' : '') +
+          '<div class="vw-fact"><b>' + played + '</b><span>Games reported<br>' + data.missing.length + ' still missing round ' + cur + '</span></div>' +
+        '</div>' +
+      '</div>';
+  }
+  function openView() {
+    var v = $('nr-view'); if (!v) return;
+    v.hidden = false; document.documentElement.style.overflow = 'hidden';
+    $('nr-view-body').innerHTML = viewHTML();
+    try { if (v.requestFullscreen) v.requestFullscreen().catch(function () {}); } catch (e) {}
+  }
+  function closeView() {
+    var v = $('nr-view'); if (!v || v.hidden) return;
+    v.hidden = true; document.documentElement.style.overflow = '';
+    try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+  }
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('#nr-view-open')) { openView(); return; }
+    if (e.target.closest && e.target.closest('#nr-view-close')) { closeView(); }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeView(); });
+  document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement) closeView(); });
+  setInterval(function () { var v = $('nr-view'); if (v && !v.hidden) { load(); setTimeout(function () { $('nr-view-body').innerHTML = viewHTML(); }, 1500); } }, 30000);
+  if (location.hash === '#view') setTimeout(openView, 1200);
 
   load();
   setInterval(function () { if (!document.hidden && !busy) load(); }, 20000);

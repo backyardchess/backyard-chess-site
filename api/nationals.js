@@ -2,7 +2,7 @@
 // The team room list lives only in the NATIONALS_TEAM environment variable ("First Last;grade;school|..."), never in this public repo.
 // GET  /api/nationals -> the team room kids (first name + last initial), each round's result, live player and team standings
 //                        and which kids are still missing the current round.
-// POST /api/nationals {id, round, result} -> report one round with taps. result: win | draw | loss | bye | clear.
+// POST /api/nationals {id, round, result, opp?} -> report one round with taps. result: win | draw | loss | bye | clear. opp = opponent's rating (optional).
 //   Reporting the same round again replaces it; clear removes it (used by Undo).
 // Teams: kids from the same school AND the same grade. Team score = top 3 scores (US Chess K-12 Grade Championships rule).
 const crypto = require('crypto');
@@ -33,21 +33,24 @@ let made = null;
 function table() {
   if (!made) made = q(`create table if not exists nat_tracker (
     event text not null, kid text not null, round int not null, result text not null,
-    updated timestamptz not null default now(), primary key (event, kid, round))`).catch((e) => { made = null; throw e; });
+    updated timestamptz not null default now(), primary key (event, kid, round))`)
+    .then(() => q('alter table nat_tracker add column if not exists opp int'))
+    .catch((e) => { made = null; throw e; });
   return made;
 }
 
 async function standings() {
   const roster = team();
-  const rows = await q('select kid, round, result, updated from nat_tracker where event = $1 order by updated', [EVENT]);
-  const res = {};
-  rows.forEach((r) => { (res[r.kid] || (res[r.kid] = {}))[r.round] = r.result; });
+  const rows = await q('select kid, round, result, opp, updated from nat_tracker where event = $1 order by updated', [EVENT]);
+  const res = {}, opp = {};
+  rows.forEach((r) => { (res[r.kid] || (res[r.kid] = {}))[r.round] = r.result; (opp[r.kid] || (opp[r.kid] = {}))[r.round] = r.opp == null ? null : Number(r.opp); });
   const current = rows.reduce((m, r) => Math.max(m, r.round), 0) || 1;
   const gi = (g) => { const i = GRADES.indexOf(g); return i < 0 ? 99 : i; };
   const kids = roster.map((k) => {
-    const mine = res[k.id] || {};
+    const mine = res[k.id] || {}, mo = opp[k.id] || {};
     const rounds = Array.from({ length: ROUNDS }, (_, i) => mine[i + 1] || '');
-    return { id: k.id, name: k.name, grade: k.grade, school: k.school, rounds, score: rounds.reduce((t, r) => t + (RESULTS[r] || 0), 0) };
+    const opps = Array.from({ length: ROUNDS }, (_, i) => (mine[i + 1] && mo[i + 1]) || null);
+    return { id: k.id, name: k.name, grade: k.grade, school: k.school, rounds, opps, score: rounds.reduce((t, r) => t + (RESULTS[r] || 0), 0) };
   });
   const byTeam = {};
   kids.forEach((k) => { const key = k.grade + '|' + k.school.toLowerCase(); (byTeam[key] || (byTeam[key] = { school: k.school, grade: k.grade, kids: [] })).kids.push(k); });
@@ -76,13 +79,15 @@ module.exports = async (req, res) => {
     if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
     b = b || {};
     const id = String(b.id || ''), round = parseInt(b.round, 10), result = String(b.result || '').toLowerCase();
+    let o = parseInt(String(b.opp == null ? '' : b.opp).replace(/\D/g, ''), 10);
+    o = o >= 100 && o <= 3000 ? o : null; // optional opponent rating
     const kid = team().find((k) => k.id === id);
     if (!kid) return send(400, { error: 'Tap your name first.' });
     if (!(round >= 1 && round <= ROUNDS)) return send(400, { error: 'Tap a round.' });
     if (result === 'clear') await q('delete from nat_tracker where event = $1 and kid = $2 and round = $3', [EVENT, id, round]);
     else if (result in RESULTS) {
-      await q(`insert into nat_tracker (event, kid, round, result) values ($1,$2,$3,$4)
-        on conflict (event, kid, round) do update set result = excluded.result, updated = now()`, [EVENT, id, round, result]);
+      await q(`insert into nat_tracker (event, kid, round, result, opp) values ($1,$2,$3,$4,$5)
+        on conflict (event, kid, round) do update set result = excluded.result, opp = coalesce(excluded.opp, nat_tracker.opp), updated = now()`, [EVENT, id, round, result, o]);
     } else return send(400, { error: 'Tap a result.' });
     return send(200, { ok: true, standings: await standings() });
   } catch (e) {
