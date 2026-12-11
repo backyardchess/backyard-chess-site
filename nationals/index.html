@@ -775,7 +775,7 @@ document.addEventListener('click', function (e) {
     var played = wins + draws + losses, rPlayed = rW + rD + rL;
     var a = avg(all), ra = avg(rOpp);
     var head, sub;
-    if (!played) { head = 'Let’s go, Backyard.'; sub = 'Report every game and watch this board fill up.'; }
+    if (!played) { head = 'Good luck, Backyard Chess!'; sub = 'Be sure to mark your child’s results after each round.'; }
     else if (rW >= rL) { head = 'Round ' + cur + ': ' + rW + ' win' + (rW === 1 ? '' : 's') + '.'; sub = 'Keep it rolling.'; }
     else { head = 'Tough round.'; sub = 'Strong opponents make strong players.'; }
     if (ra >= 400 && rOpp.length >= 3) sub = (sub ? sub + '<br>' : '') + 'Your average opponent rating in round ' + cur + ' was ' + ra + '.';
