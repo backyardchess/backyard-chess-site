@@ -510,6 +510,7 @@ details.gc[open] summary::after{content:'−'}
             <button type="button" data-r="draw" disabled>Draw</button>
             <button type="button" data-r="bye" disabled>½ bye</button>
           </div>
+          <button type="button" class="nr-link" id="nr-clear" hidden style="align-self:flex-start">Clear this round</button>
         </div>
         <div class="nr-msg" id="nr-msg" aria-live="polite"></div>
       </div>
@@ -751,7 +752,7 @@ document.addEventListener('click', function (e) {
     }
     $('nr-rounds').innerHTML = h;
     var cur = k && round ? k.rounds[round - 1] : '';
-    document.querySelectorAll('#nr-res button').forEach(function (b) { b.disabled = !(k && round) || busy; b.setAttribute('aria-pressed', cur && b.getAttribute('data-r') === cur ? 'true' : 'false'); });
+    var cl = $('nr-clear'); if (cl) { cl.hidden = !cur; cl.textContent = 'Clear round ' + round; } document.querySelectorAll('#nr-res button').forEach(function (b) { b.disabled = !(k && round) || busy; b.setAttribute('aria-pressed', cur && b.getAttribute('data-r') === cur ? 'true' : 'false'); });
   }
 
   function renderMissing() {
@@ -840,6 +841,7 @@ document.addEventListener('click', function (e) {
     if (c) { pick(c.getAttribute('data-kid')); $('nr-form').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     var rd = el.closest('.nr-rd'); if (rd && me) { round = parseInt(rd.getAttribute('data-rd'), 10); renderForm(); return; }
     var b = el.closest('#nr-res button'); if (b && me && round && !busy) { var rr = b.getAttribute('data-r'), oi = $('nr-opp'), ov = parseInt(((oi || {}).value || '').replace(/\D/g, ''), 10); if (rr !== 'bye' && !(ov >= 100 && ov <= 3000)) { say('bad', 'Enter your opponent’s rating first.'); if (oi) oi.focus(); return; } var k = kid(me); report(me, round, b.getAttribute('data-r'), k ? k.rounds[round - 1] : ''); return; }
+    if (el.closest('#nr-clear') && me && round && !busy) { var kc = kid(me); report(me, round, 'clear', kc ? kc.rounds[round - 1] : ''); return; }
     var u = el.closest('[data-undo]'); if (u && !busy) { var p = u.getAttribute('data-undo').split('|'); report(p[0], parseInt(p[1], 10), p[2]); return; }
     var t = el.closest('.nr-tab'); if (t) { view = t.getAttribute('data-v'); document.querySelectorAll('.nr-tab').forEach(function (x) { x.setAttribute('aria-selected', x === t ? 'true' : 'false'); }); renderTable(); }
   });
