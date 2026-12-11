@@ -355,6 +355,7 @@ a.gc{color:#fff;text-decoration:none;display:flex}
 .nt-p{font-size:17px;line-height:1.65;color:rgba(255,255,255,0.78);margin:0}
 .nt-row{display:grid;grid-template-columns:minmax(0,1fr) 84px 70px;gap:10px;align-items:baseline;padding:11px 0;border-top:1px solid rgba(255,255,255,0.07);font-size:15px}
 .nt-row:first-of-type{border-top:0}
+.nt-row.two{grid-template-columns:minmax(0,1fr) auto}
 .nt-row .t{font-weight:700;text-align:right;white-space:nowrap}
 .nt-row .k{color:rgba(255,255,255,0.5);text-align:right;white-space:nowrap;font-size:14px}
 .nt-row.hd{font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,0.45);padding:0 0 8px}
@@ -531,6 +532,47 @@ details.gc[open] summary::after{content:'−'}
 </section>
 
 <div class="nr-view" id="nr-view" hidden><button type="button" class="nr-x" id="nr-view-close" aria-label="Close">×</button><div class="nr-view-in" id="nr-view-body"></div></div>
+<section class="nt-sec" id="schedule">
+  <div class="wrap" style="display:flex;flex-direction:column;gap:26px">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <span class="eb">Schedule</span>
+      <h2 class="h nt-h2">Three days. <span class="g">Seven rounds.</span></h2>
+      <p class="nt-p">
+        <span class="nt-ln">Times are start times.</span>
+        <span class="nt-ln">Grades 2 – 12 play in Gatlin BCD.</span>
+      </p>
+    </div>
+    <div class="nt-g3">
+      <div class="gc" style="padding:24px;display:flex;flex-direction:column">
+        <strong class="h" style="font-size:26px;margin-bottom:14px">Friday, Dec 11</strong>
+        <div class="nt-row two hd"><span>Event</span><span>Start</span></div>
+        <div class="nt-row two"><span>Opening ceremony</span><span class="t">12:30 pm</span></div>
+        <div class="nt-row two"><span>Round 1</span><span class="t">1:00 pm</span></div>
+        <div class="nt-row two"><span>Round 2</span><span class="t">6:00 pm</span></div>
+      </div>
+      <div class="gc" style="padding:24px;display:flex;flex-direction:column">
+        <strong class="h" style="font-size:26px;margin-bottom:14px">Saturday, Dec 12</strong>
+        <div class="nt-row two hd"><span>Event</span><span>Start</span></div>
+        <div class="nt-row two"><span>Round 3</span><span class="t">9:00 am</span></div>
+        <div class="nt-row two"><span>Round 4</span><span class="t">1:30 pm</span></div>
+        <div class="nt-row two"><span>Round 5</span><span class="t">6:00 pm</span></div>
+      </div>
+      <div class="gc" style="padding:24px;display:flex;flex-direction:column">
+        <strong class="h" style="font-size:26px;margin-bottom:14px">Sunday, Dec 13</strong>
+        <div class="nt-row two hd"><span>Event</span><span>Start</span></div>
+        <div class="nt-row two"><span>Round 6</span><span class="t">9:00 am</span></div>
+        <div class="nt-row two"><span>Round 7</span><span class="t">2:00 pm</span></div>
+        <div class="nt-row two"><span>Awards</span><span class="t">~6:00 pm</span></div>
+      </div>
+    </div>
+    <p class="nt-p" style="font-size:15px">
+      <span class="nt-ln">Games can run up to 3½ hours.</span>
+      <span class="nt-ln">Plan meals around the round times.</span>
+      <span class="nt-ln">Official times: <a href="https://new.uschess.org/k12-2026-championships/daily-schedule">US Chess daily schedule</a>.</span>
+    </p>
+  </div>
+</section>
+
 <section class="nt-sec" id="map">
   <div class="wrap" style="display:flex;flex-direction:column;gap:18px">
     <div style="display:flex;flex-direction:column;gap:10px">
@@ -588,8 +630,8 @@ details.gc[open] summary::after{content:'−'}
     <a class="gc" href="/nationals/info" style="padding:26px;flex-direction:row;justify-content:space-between;align-items:center;gap:16px">
       <span style="display:flex;flex-direction:column;gap:6px;min-width:0">
         <span class="eb" style="font-size:11px">Parent info</span>
-        <strong class="h" style="font-size:26px">Schedule, location and more</strong>
-        <span class="hl" style="font-size:15px">Coaching, prizes, clock setup and what to bring.</span>
+        <strong class="h" style="font-size:26px">Location, coaching and more</strong>
+        <span class="hl" style="font-size:15px">Prizes, clock setup and tips for parents.</span>
       </span>
       <span style="color:#FFC83D;font-weight:700;white-space:nowrap">Open →</span>
     </a>
