@@ -785,12 +785,12 @@ document.addEventListener('click', function (e) {
       var P = data.kids.filter(function (k) { return !g || k.grade === g; }).slice().sort(function (a, b) { return GR.indexOf(a.grade) - GR.indexOf(b.grade) || b.score - a.score || a.name.localeCompare(b.name); });
       h = '<table class="nt-tbl nr-tbl"><tr><th>#</th><th>Player</th><th class="n">Score</th>';
       for (var i = 1; i <= data.rounds; i++) h += '<th class="r">R' + i + '</th>';
-      h += '<th class="sc">School</th></tr>';
+      h += '</tr>';
       var rk = 0;
       P.forEach(function (p) {
-        if (p.grade !== last) { last = p.grade; rk = 0; h += '<tr class="gr"><td colspan="' + (data.rounds + 4) + '">' + gname(p.grade) + '</td></tr>'; }
+        if (p.grade !== last) { last = p.grade; rk = 0; h += '<tr class="gr"><td colspan="' + (data.rounds + 3) + '">' + gname(p.grade) + '</td></tr>'; }
         rk++;
-        h += '<tr><td>' + rk + '</td><td>' + esc(p.name) + '</td><td class="n">' + pts(p.score) + '</td>' + p.rounds.map(function (r, j) { var q = !r && j < data.current; return '<td class="r' + (q ? ' q' : '') + '">' + (CODE[r] || (q ? '?' : '·')) + '</td>'; }).join('') + '<td class="sc" style="font-weight:400">' + esc(p.school) + '</td></tr>';
+        h += '<tr><td>' + rk + '</td><td>' + esc(p.name) + '</td><td class="n">' + pts(p.score) + '</td>' + p.rounds.map(function (r, j) { var q = !r && j < data.current; return '<td class="r' + (q ? ' q' : '') + '">' + (CODE[r] || (q ? '?' : '·')) + '</td>'; }).join('') + '</tr>';
       });
       out.innerHTML = h + '</table>';
     }
