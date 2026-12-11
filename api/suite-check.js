@@ -54,22 +54,27 @@ function roster(event) {
     if (n.includes(';')) { [first, last] = n.split(';'); } else { const parts = norm(n).split(' '); first = parts[0]; last = parts.slice(1).join(' '); }
     first = norm(first); last = flat(norm(last));
     const firsts = [flat(first), ...first.split(' ')].filter(Boolean);
-    return { first: flat(first), firsts, last };
+    return { first: flat(first), firsts, last, raw: n.replace(';', ' ').replace(/\s+/g, ' ').trim() };
   }).filter((r) => r.first && r.last);
 }
 
-function onRoster(first, last, event) {
+// The roster kid this typed name points to (their roster spelling), or null.
+function findRoster(first, last, event) {
   const f = flat(norm(first)), l = flat(norm(last));
-  if (!f) return false;
+  if (!f) return null;
   const R = roster(event);
   const fits = (r) => r.firsts.some((rf) => firstMatches(f, rf));
   // 1. last name right (or a typo away) and the first name fits (typo, nickname, prefix, middle name) or shares the first letter
-  if (l && R.some((r) => close(l, r.last) && (fits(r) || r.firsts.some((rf) => rf[0] === f[0])))) return true;
+  if (l) {
+    const hits = R.filter((r) => close(l, r.last) && (fits(r) || r.firsts.some((rf) => rf[0] === f[0])));
+    if (hits.length) return (hits.find(fits) || hits[0]).raw;
+  }
   // 2. a different last name: an exact first name that only one roster kid has
   const byFirst = R.filter((r) => r.firsts.includes(f));
-  if (byFirst.length === 1) return true;
-  return false;
+  if (byFirst.length === 1) return byFirst[0].raw;
+  return null;
 }
+const onRoster = (first, last, event) => !!findRoster(first, last, event);
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -83,3 +88,4 @@ module.exports = async (req, res) => {
   res.end(JSON.stringify({ match: onRoster(first, last, b.event === 'states' ? 'states' : 'nationals') }));
 };
 module.exports.onRoster = onRoster;
+module.exports.findRoster = findRoster;

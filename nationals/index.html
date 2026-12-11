@@ -383,6 +383,27 @@ details.gc[open] summary::after{content:'−'}
 .nt-jump{display:flex;flex-wrap:wrap;gap:8px}
 .nt-jump a{font-size:14px;font-weight:600;color:#fff;text-decoration:none;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.14);white-space:nowrap;transition:color .3s ease,border-color .3s ease}
 .nt-jump a:hover{color:#FFC83D;border-color:#FFC83D}
+.nr-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.nr-form label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,0.55)}
+.nr-full{grid-column:1/-1}
+.nr-res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.nr-res button{all:unset;cursor:pointer;text-align:center;padding:12px 6px;border-radius:12px;border:1px solid rgba(255,255,255,0.18);font-weight:700;font-size:15px;white-space:nowrap;color:#fff}
+.nr-res button[aria-pressed="true"]{background:#FFC83D;border-color:#FFC83D;color:#0A0806}
+.nr-go{all:unset;cursor:pointer;text-align:center;padding:14px 18px;border-radius:999px;background:#FFC83D;color:#0A0806;font-weight:800;font-size:16px}
+.nr-go[disabled]{opacity:.5;cursor:default}
+.nr-go.nr-full{grid-column:1/-1;display:block}
+.nr-tbl .pl{display:block;white-space:nowrap;font-weight:400}
+.nr-msg{font-size:15px;line-height:1.55;white-space:pre-line;min-height:1em}
+.nr-msg.ok{color:#8BE29B}.nr-msg.bad{color:#FF8B8B}
+.nr-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.nr-tab{all:unset;cursor:pointer;padding:10px 18px;border-radius:999px;font-weight:700;font-size:15px;white-space:nowrap;color:#fff}
+.nr-tab[aria-selected="true"]{background:#FFC83D;color:#0A0806}
+.nr-tbl td.n,.nr-tbl th.n{text-align:right}
+.nr-tbl td.r{color:rgba(255,255,255,0.6);text-align:center;font-weight:400}
+.nr-tbl th.r{text-align:center}
+.nr-tbl tr.gr td{font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#FFC83D;padding-top:22px}
+.nr-dim{color:rgba(255,255,255,0.4)}
+@media (max-width:760px){.nr-form{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:960px){.nt-g4{grid-template-columns:repeat(2,minmax(0,1fr))}.nt-g3{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){.nt-stat{padding:18px}.nt-stat .num{font-size:24px}.nt-g2{grid-template-columns:minmax(0,1fr)}.nt-sec{padding-bottom:72px}}
 </style>
@@ -398,7 +419,7 @@ details.gc[open] summary::after{content:'−'}
       <span class="nt-ln">Everything your child and your family need for the weekend is on this page.</span>
     </p>
     <nav class="nt-jump" aria-label="On this page">
-      <a href="#schedule">Schedule</a><a href="#location">Location</a><a href="#coaching">Coaching</a><a href="#prizes">Prizes</a><a href="#confidence">Confidence</a><a href="#clock">Set your clock</a><a href="#bring">What to bring</a><a href="#parents">Parents</a><a href="#tips">Kids’ tips</a>
+      <a href="#results">Live results</a><a href="#schedule">Schedule</a><a href="#location">Location</a><a href="#coaching">Coaching</a><a href="#prizes">Prizes</a><a href="#confidence">Confidence</a><a href="#clock">Set your clock</a><a href="#bring">What to bring</a><a href="#parents">Parents</a><a href="#tips">Kids’ tips</a>
     </nav>
   </div>
 </section>
@@ -409,6 +430,57 @@ details.gc[open] summary::after{content:'−'}
     <div class="gc nt-stat"><span class="num">G90 d10</span><span class="nt-cap">Time control</span></div>
     <div class="gc nt-stat"><span class="num">12 hours</span><span class="nt-cap">Coaching Sat &amp; Sun</span></div>
     <div class="gc nt-stat"><span class="num">Wekiwa 8</span><span class="nt-cap">BYC team room</span></div>
+  </div>
+</section>
+
+<section class="nt-sec" id="results">
+  <div class="wrap" style="display:flex;flex-direction:column;gap:26px">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <span class="eb">Live results</span>
+      <h2 class="h nt-h2">Report every round. <span class="g">Watch it live.</span></h2>
+      <p class="nt-p">
+        <span class="nt-ln">After each game send in your child’s result.</span>
+        <span class="nt-ln">Teams are kids from the same school and the same grade.</span>
+        <span class="nt-ln">A team’s score is its top 3 scores, just like the official team trophies.</span>
+      </p>
+    </div>
+    <div class="nt-g2" style="gap:20px;align-items:start">
+      <form class="gc nr-form" id="nr-form" style="padding:26px" novalidate>
+        <strong class="h nr-full" style="font-size:24px">Report a round</strong>
+        <label>First name<input class="fld2" name="first" autocomplete="off" required></label>
+        <label>Last name<input class="fld2" name="last" autocomplete="off" required></label>
+        <label>Grade<select class="fld2" name="grade" required><option value="">Choose</option><option value="K">K</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label>
+        <label>Round<select class="fld2" name="round" required><option value="">Choose</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>
+        <label class="nr-full">School<input class="fld2" name="school" list="nr-schools" autocomplete="off" placeholder="Pick from the list or type it" required></label>
+        <datalist id="nr-schools"></datalist>
+        <div class="nr-full" style="display:flex;flex-direction:column;gap:6px">
+          <span style="font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,0.55)">Result</span>
+          <div class="nr-res" role="group" aria-label="Result">
+            <button type="button" data-r="win" aria-pressed="false">Win</button>
+            <button type="button" data-r="draw" aria-pressed="false">Draw</button>
+            <button type="button" data-r="loss" aria-pressed="false">Loss</button>
+            <button type="button" data-r="bye" aria-pressed="false">½ bye</button>
+          </div>
+        </div>
+        <button class="nr-go nr-full" type="submit">Send result</button>
+        <span class="nr-msg nr-full" id="nr-msg" aria-live="polite"></span>
+        <span class="hl nr-full" style="font-size:14px;line-height:1.55">
+          <span class="nt-ln">Sent the wrong result?</span>
+          <span class="nt-ln">Send that round again and the new one replaces it.</span>
+        </span>
+      </form>
+      <div class="gc" style="padding:26px;display:flex;flex-direction:column;gap:16px;min-width:0">
+        <div class="nr-bar">
+          <div class="nt-tabs" role="tablist" aria-label="Standings">
+            <button class="nr-tab" role="tab" aria-selected="true" data-v="teams">Teams</button>
+            <button class="nr-tab" role="tab" aria-selected="false" data-v="players">Players</button>
+          </div>
+          <select class="fld2" id="nr-grade" aria-label="Grade" style="width:auto;min-width:140px"><option value="">All grades</option></select>
+        </div>
+        <div class="nt-scroll" id="nr-out"><span class="nr-dim">Loading live standings…</span></div>
+        <span class="hl" style="font-size:13px" id="nr-upd"></span>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -811,6 +883,99 @@ document.addEventListener('click', function (e) {
   document.querySelectorAll('.nt-tab').forEach(function (b) { b.setAttribute('aria-selected', b === t ? 'true' : 'false'); });
   document.querySelectorAll('.nt-pane').forEach(function (p) { if (p.getAttribute('data-pane') === k) { p.hidden = false; p.style.display = 'flex'; } else { p.hidden = true; p.style.display = ''; } });
 });
+</script>
+<script>
+(function () {
+  var SCHOOLS = ['Lake Highland Prep', 'Audubon Park', 'Baldwin Park Elementary', 'Lakemont Elementary', 'Glenridge Middle', 'Winter Park High School'];
+  var GR = ['K','1','2','3','4','5','6','7','8','9','10','11','12'];
+  var data = null, view = 'teams', result = '';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var pts = function (n) { var w = Math.floor(n), h = n - w > 0; return (w || !h ? w : '') + (h ? '½' : ''); };
+  var gname = function (g) { return g === 'K' ? 'Kindergarten' : 'Grade ' + g; };
+  var CODE = { win: 'W', draw: 'D', loss: 'L', bye: '½' };
+  try { var saved = JSON.parse(localStorage.getItem('byc_nr') || '{}'); } catch (e) { saved = {}; }
+
+  function fill() {
+    var f = $('nr-form'); if (!f || f.dataset.ready) return; f.dataset.ready = '1';
+    ['first', 'last', 'grade', 'school'].forEach(function (k) { if (saved[k]) f.elements[k].value = saved[k]; });
+    var gs = $('nr-grade'); GR.forEach(function (g) { var o = document.createElement('option'); o.value = g; o.textContent = gname(g); gs.appendChild(o); });
+  }
+
+  function render() {
+    fill();
+    var out = $('nr-out'); if (!out || !data) return;
+    var dl = $('nr-schools'), all = SCHOOLS.concat(data.schools || []).filter(function (v, i, a) { return a.indexOf(v) === i; });
+    dl.innerHTML = all.map(function (x) { return '<option value="' + esc(x) + '">'; }).join('');
+    var g = $('nr-grade').value, h = '', last = null;
+    if (view === 'teams') {
+      var T = data.teams.filter(function (t) { return !g || t.grade === g; });
+      if (!T.length) { out.innerHTML = '<span class="nr-dim">No teams yet.<br>A team shows up once 2 kids from the same school and grade report a result.</span>'; }
+      else {
+        h = '<table class="nt-tbl nr-tbl"><tr><th>#</th><th>School</th><th class="n">Score</th><th>Players</th></tr>';
+        var rank = 0;
+        T.forEach(function (t) {
+          if (t.grade !== last) { last = t.grade; rank = 0; h += '<tr class="gr"><td colspan="4">' + gname(t.grade) + '</td></tr>'; }
+          rank++;
+          h += '<tr><td>' + rank + '</td><td>' + esc(t.school) + '</td><td class="n">' + pts(t.score) + '</td><td>' + t.players.map(function (p) { return '<span class="pl' + (p.counts ? '' : ' nr-dim') + '">' + esc(p.name) + ' · ' + pts(p.score) + '</span>'; }).join('') + '</td></tr>';
+        });
+        out.innerHTML = h + '</table>';
+      }
+    } else {
+      var P = data.players.filter(function (p) { return !g || p.grade === g; });
+      if (!P.length) { out.innerHTML = '<span class="nr-dim">No results yet.</span>'; }
+      else {
+        h = '<table class="nt-tbl nr-tbl"><tr><th>#</th><th>Player</th><th>School</th>';
+        for (var i = 1; i <= data.rounds; i++) h += '<th class="r">R' + i + '</th>';
+        h += '<th class="n">Score</th></tr>';
+        var rk = 0;
+        P.forEach(function (p) {
+          if (p.grade !== last) { last = p.grade; rk = 0; h += '<tr class="gr"><td colspan="' + (data.rounds + 4) + '">' + gname(p.grade) + '</td></tr>'; }
+          rk++;
+          h += '<tr><td>' + rk + '</td><td>' + esc(p.name) + '</td><td style="font-weight:400">' + esc(p.school) + '</td>' + p.rounds.map(function (r) { return '<td class="r">' + (CODE[r] || '·') + '</td>'; }).join('') + '<td class="n">' + pts(p.score) + '</td></tr>';
+        });
+        out.innerHTML = h + '</table>';
+      }
+    }
+    $('nr-upd').textContent = data.updated ? 'Last result ' + new Date(data.updated).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + ' · updates on its own' : 'Updates on its own';
+  }
+
+  function load() {
+    fetch('/api/nationals', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.players) { data = j; render(); } else if (j && j.error && $('nr-out')) $('nr-out').innerHTML = '<span class="nr-dim">' + esc(j.error) + '</span>'; }).catch(function () {});
+  }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.nr-res button');
+    if (b) { result = b.getAttribute('data-r'); document.querySelectorAll('.nr-res button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); return; }
+    var t = e.target.closest && e.target.closest('.nr-tab');
+    if (t) { view = t.getAttribute('data-v'); document.querySelectorAll('.nr-tab').forEach(function (x) { x.setAttribute('aria-selected', x === t ? 'true' : 'false'); }); render(); }
+  });
+  document.addEventListener('change', function (e) { if (e.target && e.target.id === 'nr-grade') render(); });
+  document.addEventListener('submit', function (e) {
+    var f = e.target; if (!f || f.id !== 'nr-form') return; e.preventDefault();
+    var msg = $('nr-msg'), go = f.querySelector('.nr-go');
+    var body = { first: f.elements.first.value, last: f.elements.last.value, grade: f.elements.grade.value, school: f.elements.school.value, round: f.elements.round.value, result: result };
+    if (!body.first || !body.last || !body.grade || !body.school || !body.round || !result) { msg.className = 'nr-msg nr-full bad'; msg.textContent = 'Fill in every box and pick a result.'; return; }
+    go.disabled = true; msg.className = 'nr-msg nr-full'; msg.textContent = 'Sending…';
+    fetch('/api/nationals', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        go.disabled = false;
+        if (j.ok) {
+          try { localStorage.setItem('byc_nr', JSON.stringify({ first: body.first, last: body.last, grade: body.grade, school: body.school })); } catch (e) {}
+          msg.className = 'nr-msg nr-full ok'; msg.textContent = 'Got it.\nRound ' + body.round + ' for ' + j.name + ' is in.';
+          var n = parseInt(body.round, 10); if (n < 7) f.elements.round.value = String(n + 1);
+          result = ''; document.querySelectorAll('.nr-res button').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+          if (j.standings) { data = j.standings; render(); }
+        } else { msg.className = 'nr-msg nr-full bad'; msg.textContent = j.error || 'Something went wrong. Please try again.'; }
+      })
+      .catch(function () { go.disabled = false; msg.className = 'nr-msg nr-full bad'; msg.textContent = 'No connection. Please try again.'; });
+  });
+
+  load();
+  setInterval(function () { if (!document.hidden) load(); }, 20000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
+})();
 </script>
 </body>
 </html>
