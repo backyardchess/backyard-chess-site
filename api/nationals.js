@@ -48,7 +48,8 @@ async function standings() {
   const rows = await q('select kid, round, result, opp, updated from nat_tracker where event = $1 order by updated', [EVENT]);
   const res = {}, opp = {};
   rows.forEach((r) => { (res[r.kid] || (res[r.kid] = {}))[r.round] = r.result; (opp[r.kid] || (opp[r.kid] = {}))[r.round] = r.opp == null ? null : Number(r.opp); });
-  const current = rows.reduce((m, r) => Math.max(m, r.round), 0) || 1;
+  // current round = the latest round with a played game (win, draw or loss); byes entered ahead of time don't move it
+  const current = rows.reduce((m, r) => (r.result === 'bye' ? m : Math.max(m, r.round)), 0) || 1;
   const gi = (g) => { const i = GRADES.indexOf(g); return i < 0 ? 99 : i; };
   const kids = roster.map((k) => {
     const mine = res[k.id] || {}, mo = opp[k.id] || {};
