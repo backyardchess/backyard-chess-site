@@ -39,23 +39,25 @@ function table() {
     event text not null, kid text not null, round int not null, result text not null,
     updated timestamptz not null default now(), primary key (event, kid, round))`)
     .then(() => q('alter table nat_tracker add column if not exists opp int'))
+    .then(() => q('alter table nat_tracker add column if not exists color text'))
     .catch((e) => { made = null; throw e; });
   return made;
 }
 
 async function standings() {
   const roster = team();
-  const rows = await q('select kid, round, result, opp, updated from nat_tracker where event = $1 order by updated', [EVENT]);
-  const res = {}, opp = {};
-  rows.forEach((r) => { (res[r.kid] || (res[r.kid] = {}))[r.round] = r.result; (opp[r.kid] || (opp[r.kid] = {}))[r.round] = r.opp == null ? null : Number(r.opp); });
+  const rows = await q('select kid, round, result, opp, color, updated from nat_tracker where event = $1 order by updated', [EVENT]);
+  const res = {}, opp = {}, col = {};
+  rows.forEach((r) => { (res[r.kid] || (res[r.kid] = {}))[r.round] = r.result; (opp[r.kid] || (opp[r.kid] = {}))[r.round] = r.opp == null ? null : Number(r.opp); (col[r.kid] || (col[r.kid] = {}))[r.round] = r.color || ''; });
   // current round = the latest round with a played game (win, draw or loss); byes entered ahead of time don't move it
   const current = rows.reduce((m, r) => (r.result === 'bye' ? m : Math.max(m, r.round)), 0) || 1;
   const gi = (g) => { const i = GRADES.indexOf(g); return i < 0 ? 99 : i; };
   const kids = roster.map((k) => {
-    const mine = res[k.id] || {}, mo = opp[k.id] || {};
+    const mine = res[k.id] || {}, mo = opp[k.id] || {}, mc = col[k.id] || {};
     const rounds = Array.from({ length: ROUNDS }, (_, i) => mine[i + 1] || '');
     const opps = Array.from({ length: ROUNDS }, (_, i) => (mine[i + 1] && mo[i + 1]) || null);
-    return { id: k.id, name: k.name, grade: k.grade, school: k.school, rating: k.rating, rounds, opps, score: rounds.reduce((t, r) => t + (RESULTS[r] || 0), 0) };
+    const colors = Array.from({ length: ROUNDS }, (_, i) => (mine[i + 1] && mc[i + 1]) || '');
+    return { id: k.id, name: k.name, grade: k.grade, school: k.school, rating: k.rating, rounds, opps, colors, score: rounds.reduce((t, r) => t + (RESULTS[r] || 0), 0) };
   });
   const byTeam = {};
   kids.forEach((k) => { const key = k.grade + '|' + k.school.toLowerCase(); (byTeam[key] || (byTeam[key] = { school: k.school, grade: k.grade, kids: [] })).kids.push(k); });
@@ -85,6 +87,7 @@ module.exports = async (req, res) => {
     b = b || {};
     const id = String(b.id || ''), round = parseInt(b.round, 10), result = String(b.result || '').toLowerCase();
     let o = parseInt(String(b.opp == null ? '' : b.opp).replace(/\D/g, ''), 10);
+    let c = String(b.color || '').toLowerCase(); c = c === 'white' || c === 'black' ? c : null; // color played (optional)
     o = o >= 100 && o <= 3000 ? o : null; // opponent rating, required below for win, loss and draw
     const kid = team().find((k) => k.id === id);
     if (!kid) return send(400, { error: 'Tap your name first.' });
@@ -92,8 +95,8 @@ module.exports = async (req, res) => {
     if ((result === 'win' || result === 'loss' || result === 'draw') && o === null) return send(400, { error: 'Enter your opponent’s rating first.' });
     if (result === 'clear') await q('delete from nat_tracker where event = $1 and kid = $2 and round = $3', [EVENT, id, round]);
     else if (result in RESULTS) {
-      await q(`insert into nat_tracker (event, kid, round, result, opp) values ($1,$2,$3,$4,$5)
-        on conflict (event, kid, round) do update set result = excluded.result, opp = coalesce(excluded.opp, nat_tracker.opp), updated = now()`, [EVENT, id, round, result, o]);
+      await q(`insert into nat_tracker (event, kid, round, result, opp, color) values ($1,$2,$3,$4,$5,$6)
+        on conflict (event, kid, round) do update set result = excluded.result, opp = coalesce(excluded.opp, nat_tracker.opp), color = coalesce(excluded.color, nat_tracker.color), updated = now()`, [EVENT, id, round, result, o, c]);
     } else return send(400, { error: 'Tap a result.' });
     return send(200, { ok: true, standings: await standings() });
   } catch (e) {
