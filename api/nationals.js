@@ -2,7 +2,7 @@
 // The team room list lives only in the NATIONALS_TEAM environment variable ("First Last;grade;school|..."), never in this public repo.
 // GET  /api/nationals -> the team room kids (first name + last initial), each round's result, live player and team standings
 //                        and which kids are still missing the current round.
-// POST /api/nationals {id, round, result, opp?} -> report one round with taps. result: win | draw | loss | bye | clear. opp = opponent's rating (optional).
+// POST /api/nationals {id, round, result, opp?} -> report one round with taps. result: win | draw | loss | bye | clear. opp = opponent's rating (required for win, loss and draw).
 //   Reporting the same round again replaces it; clear removes it (used by Undo).
 // Teams: kids from the same school AND the same grade. Team score = top 3 scores (US Chess K-12 Grade Championships rule).
 const crypto = require('crypto');
@@ -80,10 +80,11 @@ module.exports = async (req, res) => {
     b = b || {};
     const id = String(b.id || ''), round = parseInt(b.round, 10), result = String(b.result || '').toLowerCase();
     let o = parseInt(String(b.opp == null ? '' : b.opp).replace(/\D/g, ''), 10);
-    o = o >= 100 && o <= 3000 ? o : null; // optional opponent rating
+    o = o >= 100 && o <= 3000 ? o : null; // opponent rating, required below for win, loss and draw
     const kid = team().find((k) => k.id === id);
     if (!kid) return send(400, { error: 'Tap your name first.' });
     if (!(round >= 1 && round <= ROUNDS)) return send(400, { error: 'Tap a round.' });
+    if ((result === 'win' || result === 'loss' || result === 'draw') && o === null) return send(400, { error: 'Enter your opponent’s rating first.' });
     if (result === 'clear') await q('delete from nat_tracker where event = $1 and kid = $2 and round = $3', [EVENT, id, round]);
     else if (result in RESULTS) {
       await q(`insert into nat_tracker (event, kid, round, result, opp) values ($1,$2,$3,$4,$5)

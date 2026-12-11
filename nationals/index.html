@@ -499,7 +499,7 @@ details.gc[open] summary::after{content:'−'}
           <div class="nr-rounds" id="nr-rounds"></div>
         </div>
         <div class="nr-step">
-          <span class="nr-lbl"><b>3</b> · Opponent’s rating <span style="color:rgba(255,255,255,0.35)">· optional</span></span>
+          <span class="nr-lbl"><b>3</b> · Opponent’s rating</span>
           <input class="fld2" id="nr-opp" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="e.g. 1250">
         </div>
         <div class="nr-step">
@@ -839,7 +839,7 @@ document.addEventListener('click', function (e) {
     var c = el.closest('.nr-mn');
     if (c) { pick(c.getAttribute('data-kid')); $('nr-form').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     var rd = el.closest('.nr-rd'); if (rd && me) { round = parseInt(rd.getAttribute('data-rd'), 10); renderForm(); return; }
-    var b = el.closest('#nr-res button'); if (b && me && round && !busy) { var k = kid(me); report(me, round, b.getAttribute('data-r'), k ? k.rounds[round - 1] : ''); return; }
+    var b = el.closest('#nr-res button'); if (b && me && round && !busy) { var rr = b.getAttribute('data-r'), oi = $('nr-opp'), ov = parseInt(((oi || {}).value || '').replace(/\D/g, ''), 10); if (rr !== 'bye' && !(ov >= 100 && ov <= 3000)) { say('bad', 'Enter your opponent’s rating first.'); if (oi) oi.focus(); return; } var k = kid(me); report(me, round, b.getAttribute('data-r'), k ? k.rounds[round - 1] : ''); return; }
     var u = el.closest('[data-undo]'); if (u && !busy) { var p = u.getAttribute('data-undo').split('|'); report(p[0], parseInt(p[1], 10), p[2]); return; }
     var t = el.closest('.nr-tab'); if (t) { view = t.getAttribute('data-v'); document.querySelectorAll('.nr-tab').forEach(function (x) { x.setAttribute('aria-selected', x === t ? 'true' : 'false'); }); renderTable(); }
   });
