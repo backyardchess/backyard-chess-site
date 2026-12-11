@@ -452,6 +452,9 @@ details.gc[open] summary::after{content:'−'}
 .nr-tbl th.r{text-align:center}
 .nr-tbl tr.gr td{font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#FFC83D;padding-top:22px}
 .nr-tbl .pl{display:block;white-space:nowrap;font-weight:400}
+.zn{background:linear-gradient(120deg,#B46BFF,#FF6EC7);-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;font-weight:700!important}
+.vw-list li.zn-row span,.vw-list li.zn-row b{background:linear-gradient(120deg,#B46BFF,#FF6EC7);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.vw-list li.zn-row::before{color:#D88BFF}
 .nr-tbl td.tm .pls{display:block;margin-top:6px;font-size:13px;line-height:1.55;color:rgba(255,255,255,0.75)}
 .nr-rd,.nr-res button,.nr-tab,.nr-link,.nr-mn,#nr-who{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 @media (max-width:760px){
@@ -678,7 +681,7 @@ document.addEventListener('click', function (e) {
       else {
         h = '<table class="nt-tbl nr-tbl"><tr><th>Kids</th><th>Team</th><th class="n">Score</th></tr>';
         T.forEach(function (t) {
-          h += '<tr><td style="vertical-align:top">' + t.players.length + '</td><td class="tm">' + esc(t.school) + ' · ' + gshort(t.grade) + '<span class="pls">' + t.players.map(function (p) { return '<span class="pl' + (p.counts ? '' : ' nr-dim') + '">' + esc(p.name) + ' · ' + pts(p.score) + '</span>'; }).join('') + '</span></td><td class="n" style="vertical-align:top">' + pts(t.score) + '</td></tr>';
+          h += '<tr><td style="vertical-align:top">' + t.players.length + '</td><td class="tm">' + esc(t.school) + ' · ' + gshort(t.grade) + '<span class="pls">' + t.players.map(function (p) { return '<span class="pl' + (p.counts ? ' zn' : ' nr-dim') + '">' + esc(p.name) + ' · ' + pts(p.score) + '</span>'; }).join('') + '</span></td><td class="n" style="vertical-align:top">' + pts(t.score) + '</td></tr>';
         });
         out.innerHTML = h + '</table>';
       }
@@ -793,7 +796,7 @@ document.addEventListener('click', function (e) {
     return '<div class="vw-top"><div><span class="eb">Backyard Chess Club · Nationals 2026</span><h1 class="h vw-h">' + head + '</h1>' + (sub ? '<p class="vw-sub">' + sub + '</p>' : '') + '</div><div class="vw-rd"><b>Round ' + cur + '</b><span>' + (data.updated ? 'Updated ' + new Date(data.updated).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'Live') + '</span></div></div>' +
       '<div class="vw-tiles">' + tiles.map(function (t) { return '<div class="gc vw-tile"><b>' + t[0] + '</b><span>' + t[1] + '</span></div>'; }).join('') + '</div>' +
       '<div class="vw-cols">' +
-        '<div class="gc vw-card"><span class="eb">Leaders</span>' + (leaders.length ? '<ol class="vw-list">' + leaders.map(function (k) { return '<li><span>' + esc(k.name) + ' <small>' + gshort(k.grade) + '</small></span><b>' + P(k.score) + '</b></li>'; }).join('') + '</ol>' : '<div class="vw-dim">Waiting for results.</div>') + '</div>' +
+        '<div class="gc vw-card"><span class="eb">Leaders</span>' + (leaders.length ? '<ol class="vw-list">' + leaders.map(function (k, i) { return '<li' + (i < 3 ? ' class="zn-row"' : '') + '><span>' + esc(k.name) + ' <small>' + gshort(k.grade) + '</small></span><b>' + P(k.score) + '</b></li>'; }).join('') + '</ol>' : '<div class="vw-dim">Waiting for results.</div>') + '</div>' +
         '<div class="gc vw-card"><span class="eb">Teams</span><ol class="vw-list">' + teams.map(function (t) { return '<li><span>' + esc(t.school) + ' <small>' + gshort(t.grade) + '</small></span><b>' + P(t.score) + '</b></li>'; }).join('') + '</ol></div>' +
         '<div class="gc vw-card"><span class="eb">Round ' + cur + '</span>' + bar +
           (faced ? '<div class="vw-fact"><b>' + faced.o + '</b><span>Toughest opponent faced<br>' + esc(faced.k.name) + '</span></div>' : '') +
