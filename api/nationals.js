@@ -55,7 +55,8 @@ async function standings() {
   const kids = roster.map((k) => {
     const mine = res[k.id] || {}, mo = opp[k.id] || {}, mc = col[k.id] || {};
     const rounds = Array.from({ length: ROUNDS }, (_, i) => mine[i + 1] || '');
-    const opps = Array.from({ length: ROUNDS }, (_, i) => (mine[i + 1] && mo[i + 1]) || null);
+    // 0 means the opponent was unrated
+    const opps = Array.from({ length: ROUNDS }, (_, i) => (mine[i + 1] && mo[i + 1] != null ? mo[i + 1] : null));
     const colors = Array.from({ length: ROUNDS }, (_, i) => (mine[i + 1] && mc[i + 1]) || '');
     return { id: k.id, name: k.name, grade: k.grade, school: k.school, rating: k.rating, rounds, opps, colors, score: rounds.reduce((t, r) => t + (RESULTS[r] || 0), 0) };
   });
@@ -88,7 +89,7 @@ module.exports = async (req, res) => {
     const id = String(b.id || ''), round = parseInt(b.round, 10), result = String(b.result || '').toLowerCase();
     let o = parseInt(String(b.opp == null ? '' : b.opp).replace(/\D/g, ''), 10);
     let c = String(b.color || '').toLowerCase(); c = c === 'white' || c === 'black' ? c : null; // color played (optional)
-    o = o >= 100 && o <= 3000 ? o : null; // opponent rating, required below for win, loss and draw
+    o = String(b.opp || '').toLowerCase() === 'unrated' ? 0 : (o >= 100 && o <= 3000 ? o : null); // opponent rating (0 = unrated), required below for win, loss and draw
     const kid = team().find((k) => k.id === id);
     if (!kid) return send(400, { error: 'Tap your name first.' });
     if (!(round >= 1 && round <= ROUNDS)) return send(400, { error: 'Tap a round.' });

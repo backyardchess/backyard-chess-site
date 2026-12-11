@@ -418,6 +418,9 @@ details.gc[open] summary::after{content:'−'}
 .vw-fact span{font-size:clamp(13px,1.2vw,17px);color:rgba(255,255,255,0.7);line-height:1.45}
 .vw-dim{color:rgba(255,255,255,0.45);font-size:16px}
 @media (max-width:900px){.vw-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.vw-cols{grid-template-columns:minmax(0,1fr)}.vw-top{flex-direction:column}.vw-rd{align-items:flex-start;padding-right:0}}
+.nr-unr{all:unset;cursor:pointer;padding:0 18px;border-radius:12px;border:1px solid rgba(255,255,255,0.18);font-weight:800;font-size:15px;color:#fff;white-space:nowrap;touch-action:manipulation}
+.nr-unr[aria-pressed="true"]{background:#FFC83D;border-color:#FFC83D;color:#0A0806}
+.nr-unr[disabled]{opacity:.35;cursor:default}
 .nr-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .nr-col button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;padding:14px 6px;border-radius:14px;border:1px solid rgba(255,255,255,0.18);font-weight:800;font-size:16px;color:#fff;touch-action:manipulation}
 .nr-col button[aria-pressed="true"]{background:#FFC83D;border-color:#FFC83D;color:#0A0806}
@@ -511,7 +514,7 @@ i.cw{background:#fff;border:1px solid rgba(0,0,0,0.3)}i.cb{background:#000;borde
         </div>
         <div class="nr-step">
           <span class="nr-lbl"><b>4</b> · Opponent’s rating</span>
-          <input class="fld2" id="nr-opp" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="e.g. 1250">
+          <div style="display:flex;gap:10px"><input class="fld2" id="nr-opp" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="e.g. 1250" style="flex:1;min-width:0"><button type="button" class="nr-unr" id="nr-unr" aria-pressed="false">Unrated</button></div>
         </div>
         <div class="nr-step">
           <span class="nr-lbl"><b>5</b> · Result</span>
@@ -733,7 +736,7 @@ document.addEventListener('click', function (e) {
     draw: ['Not bad.<br>Could you have pushed for a win maybe?'],
     bye: ['Half a point banked.<br>Rest up for the next round.']
   };
-  var data = null, view = 'teams', me = null, round = 0, busy = false, color = '';
+  var data = null, view = 'teams', me = null, round = 0, busy = false, color = '', unrated = false;
   try { me = localStorage.getItem('byc_nr_kid') || null; } catch (e) {}
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -754,7 +757,8 @@ document.addEventListener('click', function (e) {
     if (sel.value !== (me || '')) sel.value = me || '';
     $('nr-who-sub').textContent = k ? gshort(k.grade) + ' grade · ' + k.school + (k.rating ? ' · ' + k.rating : '') : '';
     if (k && !round) round = nextRound(k);
-    var oi = $('nr-opp'); if (oi && oi.dataset.for !== (me + '|' + round)) { oi.dataset.for = me + '|' + round; oi.value = k && round && k.opps[round - 1] ? k.opps[round - 1] : ''; color = k && round && k.colors ? (k.colors[round - 1] || '') : ''; }
+    var oi = $('nr-opp'); if (oi && oi.dataset.for !== (me + '|' + round)) { oi.dataset.for = me + '|' + round; oi.value = k && round && k.opps[round - 1] ? k.opps[round - 1] : ''; unrated = !!(k && round && k.opps[round - 1] === 0); color = k && round && k.colors ? (k.colors[round - 1] || '') : ''; }
+    var ub = $('nr-unr'); if (ub) { ub.disabled = !(k && round); ub.setAttribute('aria-pressed', unrated ? 'true' : 'false'); }
     document.querySelectorAll('#nr-col button').forEach(function (b) { b.disabled = !(k && round); b.setAttribute('aria-pressed', color && b.getAttribute('data-c') === color ? 'true' : 'false'); });
     var h = '';
     for (var i = 1; i <= data.rounds; i++) {
@@ -828,7 +832,7 @@ document.addEventListener('click', function (e) {
 
   function report(id, rd, result, undo) {
     busy = true; renderForm(); say('', 'Sending…');
-    return fetch('/api/nationals', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id, round: rd, result: result, opp: result === 'clear' ? '' : (($('nr-opp') || {}).value || ''), color: result === 'clear' ? '' : color }) })
+    return fetch('/api/nationals', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id, round: rd, result: result, opp: result === 'clear' ? '' : (unrated ? 'unrated' : (($('nr-opp') || {}).value || '')), color: result === 'clear' ? '' : color }) })
       .then(function (r) { return r.json(); })
       .then(function (j) {
         busy = false;
@@ -853,7 +857,8 @@ document.addEventListener('click', function (e) {
     if (c) { pick(c.getAttribute('data-kid')); $('nr-form').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     var rd = el.closest('.nr-rd'); if (rd && me) { round = parseInt(rd.getAttribute('data-rd'), 10); renderForm(); return; }
     var cbtn = el.closest('#nr-col button'); if (cbtn && me && round) { color = color === cbtn.getAttribute('data-c') ? '' : cbtn.getAttribute('data-c'); renderForm(); return; }
-    var b = el.closest('#nr-res button'); if (b && me && round && !busy) { var rr = b.getAttribute('data-r'), oi = $('nr-opp'), ov = parseInt(((oi || {}).value || '').replace(/\D/g, ''), 10); if (rr !== 'bye' && !(ov >= 100 && ov <= 3000)) { say('bad', 'Enter your opponent’s rating first.'); if (oi) oi.focus(); return; } var k = kid(me); report(me, round, b.getAttribute('data-r'), k ? k.rounds[round - 1] : ''); return; }
+    if (el.closest('#nr-unr') && me && round) { unrated = !unrated; if (unrated && $('nr-opp')) $('nr-opp').value = ''; renderForm(); return; }
+    var b = el.closest('#nr-res button'); if (b && me && round && !busy) { var rr = b.getAttribute('data-r'), oi = $('nr-opp'), ov = parseInt(((oi || {}).value || '').replace(/\D/g, ''), 10); if (rr !== 'bye' && !unrated && !(ov >= 100 && ov <= 3000)) { say('bad', 'Enter your opponent’s rating first.'); if (oi) oi.focus(); return; } var k = kid(me); report(me, round, b.getAttribute('data-r'), k ? k.rounds[round - 1] : ''); return; }
     if (el.closest('#nr-clear') && me && round && !busy) { var kc = kid(me); report(me, round, 'clear', kc ? kc.rounds[round - 1] : ''); return; }
     var u = el.closest('[data-undo]'); if (u && !busy) { var p = u.getAttribute('data-undo').split('|'); report(p[0], parseInt(p[1], 10), p[2]); return; }
     var t = el.closest('.nr-tab'); if (t) { view = t.getAttribute('data-v'); document.querySelectorAll('.nr-tab').forEach(function (x) { x.setAttribute('aria-selected', x === t ? 'true' : 'false'); }); renderTable(); }
@@ -863,6 +868,7 @@ document.addEventListener('click', function (e) {
     try { if (me) localStorage.setItem('byc_nr_kid', me); else localStorage.removeItem('byc_nr_kid'); } catch (x) {}
     say('', ''); renderForm();
   }
+  document.addEventListener('input', function (e) { if (e.target && e.target.id === 'nr-opp' && e.target.value && unrated) { unrated = false; var ub = $('nr-unr'); if (ub) ub.setAttribute('aria-pressed', 'false'); } });
   document.addEventListener('change', function (e) {
     if (!e.target) return;
     if (e.target.id === 'nr-grade') renderTable();
