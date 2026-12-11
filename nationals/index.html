@@ -799,15 +799,13 @@ document.addEventListener('click', function (e) {
         out.innerHTML = h + '</table>';
       }
     } else {
-      var P = data.kids.filter(function (k) { return !g || k.grade === g; }).slice().sort(function (a, b) { return GR.indexOf(a.grade) - GR.indexOf(b.grade) || b.score - a.score || a.name.localeCompare(b.name); });
-      h = '<table class="nt-tbl nr-tbl"><tr><th>#</th><th>Player</th><th class="n">Score</th>';
+      var P = data.kids.filter(function (k) { return !g || k.grade === g; }).slice().sort(function (a, b) { return a.name.localeCompare(b.name); });
+      h = '<table class="nt-tbl nr-tbl"><tr><th>Player</th><th>Gr</th><th class="n">Score</th>';
       for (var i = 1; i <= data.rounds; i++) h += '<th class="r">R' + i + '</th>';
       h += '</tr>';
       var rk = 0;
       P.forEach(function (p) {
-        if (p.grade !== last) { last = p.grade; rk = 0; h += '<tr class="gr"><td colspan="' + (data.rounds + 3) + '">' + gname(p.grade) + '</td></tr>'; }
-        rk++;
-        h += '<tr><td>' + rk + '</td><td>' + esc(p.name) + '</td><td class="n">' + pts(p.score) + '</td>' + p.rounds.map(function (r, j) { var q = !r && j < data.current; var cl = p.colors && p.colors[j]; return '<td class="r' + (q ? ' q' : '') + '">' + (CODE[r] || (q ? '?' : '·')) + (r && cl ? '<i class="' + (cl === 'white' ? 'cw' : 'cb') + '"></i>' : '') + '</td>'; }).join('') + '</tr>';
+        h += '<tr><td>' + esc(p.name) + '</td><td class="nr-dim">' + p.grade + '</td><td class="n">' + pts(p.score) + '</td>' + p.rounds.map(function (r, j) { var q = !r && j < data.current; var cl = p.colors && p.colors[j]; return '<td class="r' + (q ? ' q' : '') + '">' + (CODE[r] || (q ? '?' : '·')) + (r && cl ? '<i class="' + (cl === 'white' ? 'cw' : 'cb') + '"></i>' : '') + '</td>'; }).join('') + '</tr>';
       });
       out.innerHTML = h + '</table>';
     }
