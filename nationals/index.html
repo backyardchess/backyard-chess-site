@@ -418,6 +418,20 @@ details.gc[open] summary::after{content:'−'}
 .nr-tbl th.r{text-align:center}
 .nr-tbl tr.gr td{font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#FFC83D;padding-top:22px}
 .nr-tbl .pl{display:block;white-space:nowrap;font-weight:400}
+.nr-tbl td.tm .pls{display:block;margin-top:6px;font-size:13px;line-height:1.55;color:rgba(255,255,255,0.75)}
+.nr-rd,.nr-res button,.nr-tab,.nr-link,.nr-mn,#nr-who{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media (max-width:760px){
+  #nr-form,#results .gc{padding:18px!important}
+  #results .nt-p{font-size:15px}
+  .nr-rounds{gap:5px}.nr-rd{padding:12px 0;font-size:18px}
+  .nr-res button{padding:20px 6px}
+  .nr-tbl{font-size:13px}.nr-tbl th,.nr-tbl td{padding:9px 5px}
+  .nr-tbl .sc{display:none}
+  .nr-tbl td.r,.nr-tbl th.r{padding-left:2px;padding-right:2px;min-width:18px}
+  .nr-tbl th{letter-spacing:.08em}
+  .nr-bar{gap:10px}.nr-bar select{min-width:0!important;flex:1}
+  .nr-tab{padding:9px 14px}
+}
 .nr-dim{color:rgba(255,255,255,0.4)}
 @media (max-width:960px){.nt-g4{grid-template-columns:repeat(2,minmax(0,1fr))}.nt-g3{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){.nt-stat{padding:18px}.nt-stat .num{font-size:24px}.nt-g2{grid-template-columns:minmax(0,1fr)}.nt-sec{padding-bottom:72px}}
@@ -961,12 +975,12 @@ document.addEventListener('click', function (e) {
       var T = data.teams.filter(function (t) { return !g || t.grade === g; });
       if (!T.length) { out.innerHTML = '<span class="nr-dim">No teams in this grade.</span>'; }
       else {
-        h = '<table class="nt-tbl nr-tbl"><tr><th>#</th><th>School</th><th class="n">Score</th><th>Players</th></tr>';
+        h = '<table class="nt-tbl nr-tbl"><tr><th>#</th><th>School</th><th class="n">Score</th></tr>';
         var rank = 0;
         T.forEach(function (t) {
-          if (t.grade !== last) { last = t.grade; rank = 0; h += '<tr class="gr"><td colspan="4">' + gname(t.grade) + '</td></tr>'; }
+          if (t.grade !== last) { last = t.grade; rank = 0; h += '<tr class="gr"><td colspan="3">' + gname(t.grade) + '</td></tr>'; }
           rank++;
-          h += '<tr><td>' + rank + '</td><td>' + esc(t.school) + '</td><td class="n">' + pts(t.score) + '</td><td>' + t.players.map(function (p) { return '<span class="pl' + (p.counts ? '' : ' nr-dim') + '">' + esc(p.name) + ' · ' + pts(p.score) + '</span>'; }).join('') + '</td></tr>';
+          h += '<tr><td style="vertical-align:top">' + rank + '</td><td class="tm">' + esc(t.school) + '<span class="pls">' + t.players.map(function (p) { return '<span class="pl' + (p.counts ? '' : ' nr-dim') + '">' + esc(p.name) + ' · ' + pts(p.score) + '</span>'; }).join('') + '</span></td><td class="n" style="vertical-align:top">' + pts(t.score) + '</td></tr>';
         });
         out.innerHTML = h + '</table>';
       }
@@ -974,12 +988,12 @@ document.addEventListener('click', function (e) {
       var P = data.kids.filter(function (k) { return !g || k.grade === g; }).slice().sort(function (a, b) { return GR.indexOf(a.grade) - GR.indexOf(b.grade) || b.score - a.score || a.name.localeCompare(b.name); });
       h = '<table class="nt-tbl nr-tbl"><tr><th>#</th><th>Player</th><th class="n">Score</th>';
       for (var i = 1; i <= data.rounds; i++) h += '<th class="r">R' + i + '</th>';
-      h += '<th>School</th></tr>';
+      h += '<th class="sc">School</th></tr>';
       var rk = 0;
       P.forEach(function (p) {
         if (p.grade !== last) { last = p.grade; rk = 0; h += '<tr class="gr"><td colspan="' + (data.rounds + 4) + '">' + gname(p.grade) + '</td></tr>'; }
         rk++;
-        h += '<tr><td>' + rk + '</td><td>' + esc(p.name) + '</td><td class="n">' + pts(p.score) + '</td>' + p.rounds.map(function (r, j) { var q = !r && j < data.current; return '<td class="r' + (q ? ' q' : '') + '">' + (CODE[r] || (q ? '?' : '·')) + '</td>'; }).join('') + '<td style="font-weight:400">' + esc(p.school) + '</td></tr>';
+        h += '<tr><td>' + rk + '</td><td>' + esc(p.name) + '</td><td class="n">' + pts(p.score) + '</td>' + p.rounds.map(function (r, j) { var q = !r && j < data.current; return '<td class="r' + (q ? ' q' : '') + '">' + (CODE[r] || (q ? '?' : '·')) + '</td>'; }).join('') + '<td class="sc" style="font-weight:400">' + esc(p.school) + '</td></tr>';
       });
       out.innerHTML = h + '</table>';
     }
