@@ -460,7 +460,7 @@ i.cw{background:#fff;border:1px solid rgba(0,0,0,0.3)}i.cb{background:#000;borde
 .nr-tbl td.n,.nr-tbl th.n{text-align:right}
 .nr-tbl td.r{color:rgba(255,255,255,0.6);text-align:center;font-weight:400}
 .nr-tbl td.r.q{color:#FF9F43;font-weight:700}
-.nr-tbl.us td.r{font-variant-numeric:tabular-nums;font-size:13px;color:rgba(255,255,255,0.75)}.nr-tbl.us td.r.win{color:#8BE29B}.nr-tbl.us td.r.loss{color:rgba(255,255,255,0.5)}.nr-tbl.us td.r.q{color:#FF9F43}.nr-tbl.us td.n{font-variant-numeric:tabular-nums}.nr-tbl.us .pl b{font-weight:700;margin-left:4px}.nr-tbl.us td:first-child{font-weight:400;width:1%}.nr-tbl.us tr.gr td{font-weight:700}.nr-tbl.us td.r small.or{display:block;font-size:11px;line-height:1.2;margin-top:2px;color:rgba(255,255,255,0.45);font-weight:400}
+.nr-tbl.us td.r{font-variant-numeric:tabular-nums;font-size:13px;color:rgba(255,255,255,0.75)}.nr-tbl.us td.r.win{color:#8BE29B}.nr-tbl.us td.r.loss{color:rgba(255,255,255,0.5)}.nr-tbl.us td.r.q{color:#FF9F43}.nr-tbl.us td.n{font-variant-numeric:tabular-nums}.nr-tbl.us .pl b{font-weight:700;margin-left:4px}.nr-tbl.us td:first-child{font-weight:700}.nr-tbl.us tr.gr td{font-weight:700}.nr-tbl.us td.r{text-align:left;padding-left:10px;padding-right:12px;white-space:nowrap!important}.nr-tbl.us td.r .rl,.nr-tbl.us td.r .on{white-space:nowrap}.nr-tbl.us th.r{text-align:left;padding-left:10px}.nr-tbl.us td.r .rl{font-weight:700}.nr-tbl.us td.r .on{font-weight:400;color:rgba(255,255,255,0.85)}.nr-tbl.us td.r.win .rl{color:#8BE29B}.nr-tbl.us td.r.loss .rl{color:#FF7A7A}.nr-tbl.us td.r.draw .rl{color:#FFC83D}.nr-tbl.us td.r small.or{display:block;font-size:11px;line-height:1.2;margin-top:2px;color:rgba(255,255,255,0.45);font-weight:400}
 .nr-tbl th.r{text-align:center}
 .nr-tbl tr.gr td{font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#FFC83D;padding-top:22px}
 .nr-tbl .pl{display:block;white-space:nowrap;font-weight:400}
@@ -806,19 +806,20 @@ document.addEventListener('click', function (e) {
       out.innerHTML = any ? h + '</table>' : '<span class="nr-dim">No teams in this grade.</span>';
     } else {
       var LET = { win: 'W', draw: 'D', loss: 'L', bye: 'H' };
-      h = '<table class="nt-tbl nr-tbl us"><tr><th>#</th><th>Name</th><th class="n">Rating</th>';
+      h = '<table class="nt-tbl nr-tbl us"><tr><th>Name</th><th class="n">Pts</th>';
       for (var i = 1; i <= data.rounds; i++) h += '<th class="r">Rd ' + i + '</th>';
-      h += '<th class="n">Total</th></tr>';
+      h += '</tr>';
       GRS.forEach(function (gr) {
-        var P = data.kids.filter(function (k) { return k.grade === gr; }).slice().sort(function (a, b) { return (a.pn || 9999) - (b.pn || 9999) || (b.rating || 0) - (a.rating || 0) || a.name.localeCompare(b.name); });
-        h += '<tr class="gr"><td colspan="' + (data.rounds + 4) + '">' + gname(gr) + '</td></tr>';
+        var P = data.kids.filter(function (k) { return k.grade === gr; }).slice().sort(function (a, b) { return b.score - a.score || a.name.localeCompare(b.name); });
+        h += '<tr class="gr"><td colspan="' + (data.rounds + 2) + '">' + gname(gr) + '</td></tr>';
         P.forEach(function (p) {
-          h += '<tr><td class="nr-dim">' + (p.pn || '') + '</td><td>' + esc(p.name) + '</td><td class="n nr-dim">' + (p.rating || 'Unr.') + '</td>' + p.rounds.map(function (r, j) {
-            var q = !r && j < data.current, cl = p.colors && p.colors[j], on = p.onos && p.onos[j];
-            var c = r ? LET[r] + (r !== 'bye' && on ? on : '') + (r !== 'bye' && cl ? cl.charAt(0) : '') : (q ? '?' : '');
+          h += '<tr><td>' + esc(p.name) + '</td><td class="n">' + dec(p.score) + '</td>' + p.rounds.map(function (r, j) {
+            var q = !r && j < data.current, cl = p.colors && p.colors[j], nm = p.onms && p.onms[j];
             var orr = r && r !== 'bye' && p.opps ? p.opps[j] : null;
-            return '<td class="r' + (q ? ' q' : '') + (r ? ' ' + r : '') + '">' + c + (orr != null ? '<small class="or">' + (orr ? orr : 'Unr.') + '</small>' : '') + '</td>';
-          }).join('') + '<td class="n">' + dec(p.score) + '</td></tr>';
+            if (!r) return '<td class="r' + (q ? ' q' : '') + '">' + (q ? '?' : '') + '</td>';
+            if (r === 'bye') return '<td class="r bye">H</td>';
+            return '<td class="r ' + r + '"><span class="rl">' + LET[r] + (cl ? '<i class="' + (cl === 'white' ? 'cw' : 'cb') + '"></i>' : '') + (nm ? ' <span class="on">' + esc(nm) + '</span>' : '') + '</span>' + (orr != null ? '<small class="or">' + (orr ? orr : 'Unr.') + '</small>' : '') + '</td>';
+          }).join('') + '</tr>';
         });
       });
       out.innerHTML = h + '</table>';

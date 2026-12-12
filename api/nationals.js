@@ -59,7 +59,7 @@ function official() {
     const o = off[k] || (off[k] = { pn: null, g: '', r: {} });
     if (x.pn) o.pn = parseInt(x.pn, 10) || null;
     if (x.g) o.g = String(x.g).toUpperCase();
-    o.r[parseInt(x.r, 10)] = { res: x.res, on: parseInt(x.on, 10) || null };
+    o.r[parseInt(x.r, 10)] = { res: x.res, on: parseInt(x.on, 10) || null, om: String(x.om || '').slice(0, 40) };
   });
   return off;
 }
@@ -106,7 +106,8 @@ async function standings() {
     const o = of[k.full.toLowerCase()] || { pn: null, r: {} };
     // opponent's pairing number, only while the result still matches the official one
     const onos = rounds.map((r, i) => (r && o.r[i + 1] && o.r[i + 1].res === r ? o.r[i + 1].on : null));
-    return { id: k.id, name: k.name, grade: k.grade, school: k.school, rating: k.rating, pn: o.pn, onos, rounds, opps, colors, score: rounds.reduce((t, r, i) => t + (i < current ? RESULTS[r] || 0 : 0), 0) };
+    const onms = rounds.map((r, i) => (r && o.r[i + 1] && o.r[i + 1].res === r ? o.r[i + 1].om || '' : ''));
+    return { id: k.id, name: k.name, grade: k.grade, school: k.school, rating: k.rating, pn: o.pn, onos, onms, rounds, opps, colors, score: rounds.reduce((t, r, i) => t + (i < current ? RESULTS[r] || 0 : 0), 0) };
     // byes requested for later rounds count once that round is played, like the official totals
   });
   const byTeam = {};
