@@ -460,7 +460,7 @@ i.cw{background:#fff;border:1px solid rgba(0,0,0,0.3)}i.cb{background:#000;borde
 .nr-tbl td.n,.nr-tbl th.n{text-align:right}
 .nr-tbl td.r{color:rgba(255,255,255,0.6);text-align:center;font-weight:400}
 .nr-tbl td.r.q{color:#FF9F43;font-weight:700}
-.nr-tbl.us td.r{font-variant-numeric:tabular-nums;font-size:13px;color:rgba(255,255,255,0.75)}.nr-tbl.us td.r.win{color:#8BE29B}.nr-tbl.us td.r.loss{color:rgba(255,255,255,0.5)}.nr-tbl.us td.r.q{color:#FF9F43}.nr-tbl.us td.n{font-variant-numeric:tabular-nums}.nr-tbl.us .pl b{font-weight:700;margin-left:4px}.nr-tbl.us td:first-child{font-weight:400;width:1%}.nr-tbl.us tr.gr td{font-weight:700}
+.nr-tbl.us td.r{font-variant-numeric:tabular-nums;font-size:13px;color:rgba(255,255,255,0.75)}.nr-tbl.us td.r.win{color:#8BE29B}.nr-tbl.us td.r.loss{color:rgba(255,255,255,0.5)}.nr-tbl.us td.r.q{color:#FF9F43}.nr-tbl.us td.n{font-variant-numeric:tabular-nums}.nr-tbl.us .pl b{font-weight:700;margin-left:4px}.nr-tbl.us td:first-child{font-weight:400;width:1%}.nr-tbl.us tr.gr td{font-weight:700}.nr-tbl.us td.r small.or{display:block;font-size:11px;line-height:1.2;margin-top:2px;color:rgba(255,255,255,0.45);font-weight:400}
 .nr-tbl th.r{text-align:center}
 .nr-tbl tr.gr td{font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#FFC83D;padding-top:22px}
 .nr-tbl .pl{display:block;white-space:nowrap;font-weight:400}
@@ -816,7 +816,8 @@ document.addEventListener('click', function (e) {
           h += '<tr><td class="nr-dim">' + (p.pn || '') + '</td><td>' + esc(p.name) + '</td><td class="n nr-dim">' + (p.rating || 'Unr.') + '</td>' + p.rounds.map(function (r, j) {
             var q = !r && j < data.current, cl = p.colors && p.colors[j], on = p.onos && p.onos[j];
             var c = r ? LET[r] + (r !== 'bye' && on ? on : '') + (r !== 'bye' && cl ? cl.charAt(0) : '') : (q ? '?' : '');
-            return '<td class="r' + (q ? ' q' : '') + (r ? ' ' + r : '') + '">' + c + '</td>';
+            var orr = r && r !== 'bye' && p.opps ? p.opps[j] : null;
+            return '<td class="r' + (q ? ' q' : '') + (r ? ' ' + r : '') + '">' + c + (orr != null ? '<small class="or">' + (orr ? orr : 'Unr.') + '</small>' : '') + '</td>';
           }).join('') + '<td class="n">' + dec(p.score) + '</td></tr>';
         });
       });
