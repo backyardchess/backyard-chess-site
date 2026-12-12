@@ -92,6 +92,12 @@
       (d.clubs.length ? d.clubs.map(function (c) { return '<div class="club"><b>' + esc(c.club) + '</b><div class="track"><i class="' + (c.full ? 'full' : '') + '" style="width:' + Math.min(100, (c.kids / 12) * 100).toFixed(0) + '%"></i></div><small>' + c.kids + (c.full ? ' full' : ' kids') + '</small></div>'; }).join('') : '<p class="empty">No players on the roster yet.</p>') +
       (d.session ? '<p class="muted" style="margin:12px 0 0;font-size:13px">' + esc(d.session) + ': ' + d.regs.reduce(function (s, r) { return s + r.n; }, 0) + ' students registered online.</p>' : '') + '</div></section>';
 
+    // registered students, A–Z
+    if (d.registered && d.registered.length) {
+      h += '<section class="sec" id="registered"><div class="sh"><h2>Registered <span class="g">A–Z</span></h2><small>' + esc(d.session) + ' · ' + d.registered.length + ' students</small></div><div class="card"><div class="reglist">' +
+        d.registered.map(function (r) { return '<div class="reg"><b>' + esc(r.student) + '</b><small>' + esc([r.grade, r.club].filter(Boolean).join(' · ')) + '</small></div>'; }).join('') + '</div></div></section>';
+    }
+
     // website
     if (w) {
       h += '<section class="sec" id="web"><div class="sh"><h2>Website</h2><small>Last 7 days vs the 7 before</small></div><div class="grid g4">' +

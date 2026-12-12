@@ -133,6 +133,9 @@ async function overview(force) {
   const [sess] = await safe(() => q("select session from registrations where session <> '' group by session order by max(paid_at) desc limit 1"), []);
   const regs = sess ? await safe(() => q('select club, day_name, count(*)::int as n, count(distinct lower(email))::int as fams, coalesce(sum(amount_cents),0)::int as cents from registrations where session = $1 group by club, day_name order by n desc', [sess.session]), []) : [];
 
+  // every student registered for this session, A–Z (one row per student)
+  const registered = sess ? await safe(() => q("select student, grade, club from (select distinct on (lower(trim(r.student))) trim(r.student) as student, r.grade, coalesce(nullif(p.club, ''), r.club) as club from registrations r left join players p on p.id = r.player_id where r.session = $1 order by lower(trim(r.student)), r.paid_at desc) x order by lower(student)", [sess.session]), []) : [];
+
   // money
   let money = null, families = null;
   if (L) {
@@ -208,7 +211,7 @@ async function overview(force) {
   if (web && web.now7.leads === 0) moves.push({ kind: 'grow', title: 'No free-lesson requests this week', why: 'Post a club clip or ask two families for a referral.', target: 'web' });
 
   return {
-    at: new Date(now).toISOString(), goal: GOAL, students, session: sess ? sess.session : '', regs, money, families, web, team, clubs, moves: moves.slice(0, 5),
+    at: new Date(now).toISOString(), goal: GOAL, students, session: sess ? sess.session : '', regs, registered, money, families, web, team, clubs, moves: moves.slice(0, 5),
     stripe: !!L, ledger_age_s: L ? Math.round((now - L.built) / 1000) : null,
   };
 }
