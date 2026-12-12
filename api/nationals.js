@@ -44,6 +44,33 @@ function table() {
   return made;
 }
 
+// Official US Chess results pasted in by the owner live in NATIONALS_IMPORT (JSON: [{n: roster name, r: round, res, opp, c}]),
+// never in this public repo. Each new version is written once and overrides what parents typed for those rounds.
+let imported = null;
+async function applyImport() {
+  const raw = String(process.env.NATIONALS_IMPORT || '').trim();
+  if (!raw) return;
+  const ver = crypto.createHash('sha1').update(raw).digest('hex').slice(0, 12);
+  if (imported === ver) return;
+  await q('create table if not exists nat_meta (k text primary key, v text not null)');
+  const [m] = await q('select v from nat_meta where k = $1', ['import:' + EVENT]);
+  if (m && m.v === ver) { imported = ver; return; }
+  let list = [];
+  try { list = JSON.parse(raw); } catch (e) { return; }
+  const ids = {}; team().forEach((k) => { ids[k.full.toLowerCase()] = k.id; });
+  for (const x of list) {
+    const id = ids[String(x.n || '').toLowerCase()], round = parseInt(x.r, 10), result = String(x.res || '');
+    if (!id || !(round >= 1 && round <= ROUNDS) || !(result in RESULTS)) continue;
+    const opp = x.opp === 0 ? 0 : (x.opp >= 100 && x.opp <= 3000 ? x.opp : null);
+    const color = x.c === 'white' || x.c === 'black' ? x.c : null;
+    await q(`insert into nat_tracker (event, kid, round, result, opp, color) values ($1,$2,$3,$4,$5,$6)
+      on conflict (event, kid, round) do update set result = excluded.result, opp = coalesce(excluded.opp, nat_tracker.opp), color = coalesce(excluded.color, nat_tracker.color), updated = now()`,
+    [EVENT, id, round, result, opp, color]);
+  }
+  await q('insert into nat_meta (k, v) values ($1, $2) on conflict (k) do update set v = excluded.v', ['import:' + EVENT, ver]);
+  imported = ver;
+}
+
 async function standings() {
   const roster = team();
   const rows = await q('select kid, round, result, opp, color, updated from nat_tracker where event = $1 order by updated', [EVENT]);
@@ -79,6 +106,7 @@ module.exports = async (req, res) => {
   if (!connected()) return send(503, { error: 'Live results are not connected yet.' });
   try {
     await table();
+    await applyImport().catch(() => {});
     if (req.method === 'GET') return send(200, await standings());
     if (req.method !== 'POST') return send(405, {});
     // the whole team room can share one hotel wifi address, so the limit is generous
