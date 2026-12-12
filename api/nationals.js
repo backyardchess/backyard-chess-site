@@ -47,6 +47,22 @@ function table() {
 // Official US Chess results pasted in by the owner live in NATIONALS_IMPORT (JSON: [{n: roster name, r: round, res, opp, c}]),
 // never in this public repo. Each new version is written once and overrides what parents typed for those rounds.
 let imported = null;
+// official pairing numbers (#), opponent numbers and grades from the import, so the standings read like US Chess's own
+let offRaw = null, off = {};
+function official() {
+  const raw = String(process.env.NATIONALS_IMPORT || '');
+  if (raw === offRaw) return off;
+  offRaw = raw; off = {};
+  let list = []; try { list = JSON.parse(raw); } catch (e) { list = []; }
+  (Array.isArray(list) ? list : []).forEach((x) => {
+    const k = String(x.n || '').toLowerCase(); if (!k) return;
+    const o = off[k] || (off[k] = { pn: null, g: '', r: {} });
+    if (x.pn) o.pn = parseInt(x.pn, 10) || null;
+    if (x.g) o.g = String(x.g).toUpperCase();
+    o.r[parseInt(x.r, 10)] = { res: x.res, on: parseInt(x.on, 10) || null };
+  });
+  return off;
+}
 async function applyImport() {
   const raw = String(process.env.NATIONALS_IMPORT || '').trim();
   if (!raw) return;
@@ -79,13 +95,19 @@ async function standings() {
   // current round = the latest round with a played game (win, draw or loss); byes entered ahead of time don't move it
   const current = rows.reduce((m, r) => (r.result === 'bye' ? m : Math.max(m, r.round)), 0) || 1;
   const gi = (g) => { const i = GRADES.indexOf(g); return i < 0 ? 99 : i; };
+  const of = official();
+  roster.forEach((k) => { const o = of[k.full.toLowerCase()]; if (o && !k.grade && o.g) k.grade = o.g; });
   const kids = roster.map((k) => {
     const mine = res[k.id] || {}, mo = opp[k.id] || {}, mc = col[k.id] || {};
     const rounds = Array.from({ length: ROUNDS }, (_, i) => mine[i + 1] || '');
     // 0 means the opponent was unrated
     const opps = Array.from({ length: ROUNDS }, (_, i) => (mine[i + 1] && mo[i + 1] != null ? mo[i + 1] : null));
     const colors = Array.from({ length: ROUNDS }, (_, i) => (mine[i + 1] && mc[i + 1]) || '');
-    return { id: k.id, name: k.name, grade: k.grade, school: k.school, rating: k.rating, rounds, opps, colors, score: rounds.reduce((t, r) => t + (RESULTS[r] || 0), 0) };
+    const o = of[k.full.toLowerCase()] || { pn: null, r: {} };
+    // opponent's pairing number, only while the result still matches the official one
+    const onos = rounds.map((r, i) => (r && o.r[i + 1] && o.r[i + 1].res === r ? o.r[i + 1].on : null));
+    return { id: k.id, name: k.name, grade: k.grade, school: k.school, rating: k.rating, pn: o.pn, onos, rounds, opps, colors, score: rounds.reduce((t, r, i) => t + (i < current ? RESULTS[r] || 0 : 0), 0) };
+    // byes requested for later rounds count once that round is played, like the official totals
   });
   const byTeam = {};
   kids.forEach((k) => { const key = k.grade + '|' + k.school.toLowerCase(); (byTeam[key] || (byTeam[key] = { school: k.school, grade: k.grade, kids: [] })).kids.push(k); });

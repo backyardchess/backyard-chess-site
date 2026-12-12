@@ -460,6 +460,7 @@ i.cw{background:#fff;border:1px solid rgba(0,0,0,0.3)}i.cb{background:#000;borde
 .nr-tbl td.n,.nr-tbl th.n{text-align:right}
 .nr-tbl td.r{color:rgba(255,255,255,0.6);text-align:center;font-weight:400}
 .nr-tbl td.r.q{color:#FF9F43;font-weight:700}
+.nr-tbl.us td.r{font-variant-numeric:tabular-nums;font-size:13px;color:rgba(255,255,255,0.75)}.nr-tbl.us td.r.win{color:#8BE29B}.nr-tbl.us td.r.loss{color:rgba(255,255,255,0.5)}.nr-tbl.us td.r.q{color:#FF9F43}.nr-tbl.us td.n{font-variant-numeric:tabular-nums}.nr-tbl.us .pl b{font-weight:700;margin-left:4px}.nr-tbl.us td:first-child{font-weight:400;width:1%}.nr-tbl.us tr.gr td{font-weight:700}
 .nr-tbl th.r{text-align:center}
 .nr-tbl tr.gr td{font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#FFC83D;padding-top:22px}
 .nr-tbl .pl{display:block;white-space:nowrap;font-weight:400}
@@ -787,25 +788,37 @@ document.addEventListener('click', function (e) {
   function renderTable() {
     var out = $('nr-out'); if (!out || !data) return;
     var g = $('nr-grade').value, h = '', last = null;
+    // laid out like the official US Chess standings: one section per grade
+    var GRS = GR.filter(function (x) { return (!g || x === g) && data.kids.some(function (k) { return k.grade === x; }); });
+    var dec = function (n) { return Number(n || 0).toFixed(1); };
     if (view === 'teams') {
-      // biggest teams first (most kids), then by score
-      var T = data.teams.filter(function (t) { return !g || t.grade === g; }).slice().sort(function (x, y) { return y.players.length - x.players.length || y.score - x.score || GR.indexOf(x.grade) - GR.indexOf(y.grade); });
-      if (!T.length) { out.innerHTML = '<span class="nr-dim">No teams in this grade.</span>'; }
-      else {
-        h = '<table class="nt-tbl nr-tbl"><tr><th>Kids</th><th>Team</th><th class="n">Score</th></tr>';
-        T.forEach(function (t) {
-          h += '<tr><td style="vertical-align:top">' + t.players.length + '</td><td class="tm">' + esc(t.school) + ' · ' + gshort(t.grade) + '<span class="pls">' + t.players.map(function (p) { return '<span class="pl' + (p.counts ? ' zn' : ' ny') + '">' + esc(p.name) + ' · ' + pts(p.score) + '</span>'; }).join('') + '</span></td><td class="n" style="vertical-align:top">' + pts(t.score) + '</td></tr>';
+      var any = false;
+      h = '<table class="nt-tbl nr-tbl us"><tr><th>#</th><th>Team</th><th class="n">Total</th></tr>';
+      GRS.forEach(function (gr) {
+        var T = data.teams.filter(function (t) { return t.grade === gr; }).slice().sort(function (x, y) { return y.score - x.score || x.school.localeCompare(y.school); });
+        if (!T.length) return;
+        any = true;
+        h += '<tr class="gr"><td colspan="3">' + gname(gr) + '</td></tr>';
+        T.forEach(function (t, i) {
+          h += '<tr><td style="vertical-align:top">' + (i + 1) + '</td><td class="tm">' + esc(t.school) + '<span class="pls">' + t.players.map(function (p) { return '<span class="pl' + (p.counts ? ' zn' : ' ny') + '">' + esc(p.name) + ' <b>' + dec(p.score) + '</b></span>'; }).join('') + '</span></td><td class="n" style="vertical-align:top">' + dec(t.score) + '</td></tr>';
         });
-        out.innerHTML = h + '</table>';
-      }
+      });
+      out.innerHTML = any ? h + '</table>' : '<span class="nr-dim">No teams in this grade.</span>';
     } else {
-      var P = data.kids.filter(function (k) { return !g || k.grade === g; }).slice().sort(function (a, b) { return a.name.localeCompare(b.name); });
-      h = '<table class="nt-tbl nr-tbl"><tr><th>Player</th><th>Gr</th><th class="n">Score</th>';
-      for (var i = 1; i <= data.rounds; i++) h += '<th class="r">R' + i + '</th>';
-      h += '</tr>';
-      var rk = 0;
-      P.forEach(function (p) {
-        h += '<tr><td>' + esc(p.name) + '</td><td class="nr-dim">' + p.grade + '</td><td class="n">' + pts(p.score) + '</td>' + p.rounds.map(function (r, j) { var q = !r && j < data.current; var cl = p.colors && p.colors[j]; return '<td class="r' + (q ? ' q' : '') + '">' + (CODE[r] || (q ? '?' : '·')) + (r && cl ? '<i class="' + (cl === 'white' ? 'cw' : 'cb') + '"></i>' : '') + '</td>'; }).join('') + '</tr>';
+      var LET = { win: 'W', draw: 'D', loss: 'L', bye: 'H' };
+      h = '<table class="nt-tbl nr-tbl us"><tr><th>#</th><th>Name</th><th class="n">Rating</th>';
+      for (var i = 1; i <= data.rounds; i++) h += '<th class="r">Rd ' + i + '</th>';
+      h += '<th class="n">Total</th></tr>';
+      GRS.forEach(function (gr) {
+        var P = data.kids.filter(function (k) { return k.grade === gr; }).slice().sort(function (a, b) { return (a.pn || 9999) - (b.pn || 9999) || (b.rating || 0) - (a.rating || 0) || a.name.localeCompare(b.name); });
+        h += '<tr class="gr"><td colspan="' + (data.rounds + 4) + '">' + gname(gr) + '</td></tr>';
+        P.forEach(function (p) {
+          h += '<tr><td class="nr-dim">' + (p.pn || '') + '</td><td>' + esc(p.name) + '</td><td class="n nr-dim">' + (p.rating || 'Unr.') + '</td>' + p.rounds.map(function (r, j) {
+            var q = !r && j < data.current, cl = p.colors && p.colors[j], on = p.onos && p.onos[j];
+            var c = r ? LET[r] + (r !== 'bye' && on ? on : '') + (r !== 'bye' && cl ? cl.charAt(0) : '') : (q ? '?' : '');
+            return '<td class="r' + (q ? ' q' : '') + (r ? ' ' + r : '') + '">' + c + '</td>';
+          }).join('') + '<td class="n">' + dec(p.score) + '</td></tr>';
+        });
       });
       out.innerHTML = h + '</table>';
     }
