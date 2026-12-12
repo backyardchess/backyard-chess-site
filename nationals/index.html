@@ -534,8 +534,8 @@ i.cw{background:#fff;border:1px solid rgba(0,0,0,0.3)}i.cb{background:#000;borde
         <div class="gc" style="padding:26px;display:flex;flex-direction:column;gap:16px;min-width:0">
           <div class="nr-bar">
             <div class="nt-tabs" role="tablist" aria-label="Standings">
-              <button class="nr-tab" role="tab" aria-selected="true" data-v="teams">Teams</button>
-              <button class="nr-tab" role="tab" aria-selected="false" data-v="players">Players</button>
+              <button class="nr-tab" role="tab" aria-selected="true" data-v="players">Players</button>
+              <button class="nr-tab" role="tab" aria-selected="false" data-v="teams">Teams</button>
             </div>
             <select class="fld2" id="nr-grade" aria-label="Grade" style="width:auto;min-width:140px"><option value="">All grades</option></select>
           </div>
@@ -738,7 +738,7 @@ document.addEventListener('click', function (e) {
     draw: ['Not bad.<br>Could you have pushed for a win maybe?'],
     bye: ['Half a point banked.<br>Rest up for the next round.']
   };
-  var data = null, view = 'teams', me = null, round = 0, busy = false, color = '', unrated = false;
+  var data = null, view = 'players', me = null, round = 0, busy = false, color = '', unrated = false;
   try { me = localStorage.getItem('byc_nr_kid') || null; } catch (e) {}
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
