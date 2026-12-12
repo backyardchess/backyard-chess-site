@@ -818,7 +818,7 @@ document.addEventListener('click', function (e) {
             var orr = r && r !== 'bye' && p.opps ? p.opps[j] : null;
             if (!r) return '<td class="r' + (q ? ' q' : '') + '">' + (q ? '?' : '') + '</td>';
             if (r === 'bye') return '<td class="r bye">H</td>';
-            return '<td class="r ' + r + '"><span class="rl">' + LET[r] + (cl ? '<i class="' + (cl === 'white' ? 'cw' : 'cb') + '"></i>' : '') + (nm ? ' <span class="on">' + esc(nm) + '</span>' : '') + '</span>' + (orr != null ? '<small class="or">' + (orr ? orr : 'Unr.') + '</small>' : '') + '</td>';
+            return '<td class="r ' + r + '"><span class="rl">' + LET[r] + (cl ? '<i class="' + (cl === 'white' ? 'cw' : 'cb') + '"></i>' : '') + '</span>' + (orr != null ? ' <span class="on">' + (orr ? orr : 'Unr.') + '</span>' : '') + '</td>';
           }).join('') + '</tr>';
         });
       });
