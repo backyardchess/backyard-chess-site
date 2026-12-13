@@ -722,13 +722,13 @@ document.addEventListener('click', function (e) {
     var sub = 'Round ' + cur + ': ' + pl(rW, 'win') + ' · ' + pl(rD, 'draw') + ' · ' + pl(rL, 'loss');
     var tiles = [[games, 'Games played'], [P(pts), 'Points scored'], [wins, 'Wins'], [avg(opps) || '—', 'Avg opponent rating']];
     var leaders = K.filter(function (k) { return k.score > 0; }).sort(function (x, y) { return y.score - x.score || x.name.localeCompare(y.name); }).slice(0, 5);
-    var row = function (verb) { return function (e, i) { return '<li' + (i < 3 ? ' class="zn-row"' : '') + '><span>' + esc(e.k.name) + '<small class="sub">' + e.k.rating + ' ' + verb + ' ' + e.o + ' · Rd ' + e.rd + '</small></span><b>+' + e.gap + '<small class="sub">rating gap</small></b></li>'; }; };
+    var row = function (verb) { return function (e, i) { return '<li' + (i < 1 ? ' class="zn-row"' : '') + '><span>' + esc(e.k.name) + '<small class="sub">' + e.k.rating + ' ' + verb + ' ' + e.o + ' · Rd ' + e.rd + '</small></span><b>+' + e.gap + '<small class="sub">rating gap</small></b></li>'; }; };
     var card = function (title, note, list, empty) { return '<div class="gc vw-card"><span class="eb">' + title + '</span><span class="vw-note">' + note + '</span>' + (list.length ? '<ol class="vw-list">' + list.join('') + '</ol>' : '<div class="vw-dim">' + empty + '</div>') + '</div>'; };
     return '<div class="vw-top"><div><span class="eb">Backyard Chess Club</span><h2 class="h vw-h">' + head + '</h2><p class="vw-sub">' + sub + '</p></div>' +
         '<div class="vw-rd"><b>Round ' + cur + '</b><span>' + (data.updated ? 'Updated ' + new Date(data.updated).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'Live') + '</span><a class="nr-viewbtn" href="https://www.uschess.org/results/2026/k12/" target="_blank" rel="noopener" style="text-decoration:none;margin-top:8px">Official results ↗</a></div></div>' +
       (best ? '<div class="gc vw-best"><div class="vw-best-l"><span class="eb">Highest rating beaten</span><span class="vw-best-who">' + esc(best.k.name) + ' <small>' + gshort(best.k.grade) + ' grade</small></span><span class="vw-best-how">' + (best.k.rating ? 'Rated ' + best.k.rating + ' · beat a ' + best.o + ' · ' : 'Beat a ' + best.o + ' · ') + 'Round ' + best.rd + '</span></div><b class="vw-best-n">' + best.o + '</b></div>' : '') +
       '<div class="vw-cols">' +
-        card('Most points', 'Top 5 this weekend', leaders.map(function (k, i) { return '<li' + (i < 3 ? ' class="zn-row"' : '') + '><span>' + esc(k.name) + ' <small>' + gshort(k.grade) + '</small></span><b>' + P(k.score) + '</b></li>'; }), 'No points yet.') +
+        card('Most points', 'Top 5 this weekend', leaders.map(function (k, i) { return '<li' + (i < 1 ? ' class="zn-row"' : '') + '><span>' + esc(k.name) + ' <small>' + gshort(k.grade) + '</small></span><b>' + P(k.score) + '</b></li>'; }), 'No points yet.') +
         card('Top 5 upsets', 'Biggest rating gaps our players beat', ups.slice(0, 5).map(row('beat')), 'No upsets yet.') +
         card('Top 5 holds', 'Biggest rating gaps our players drew', holds.slice(0, 5).map(row('drew')), 'No holds yet.') +
       '</div>' +
