@@ -416,7 +416,7 @@ details.gc[open] summary::after{content:'−'}
 .vw-fact{display:flex;gap:14px;align-items:center;padding-top:14px;border-top:1px solid rgba(255,255,255,0.07)}
 .vw-fact b{font-family:'Urbanist',sans-serif;font-size:clamp(30px,3vw,48px);color:#FFC83D;line-height:1}
 .vw-fact span{font-size:clamp(13px,1.2vw,17px);color:rgba(255,255,255,0.7);line-height:1.45}
-#nr-dash{display:flex;flex-direction:column;gap:clamp(16px,2.4vw,24px)}#nr-dash .vw-rd{padding-right:0}#nr-dash .vw-h{font-size:clamp(32px,4.2vw,60px)}.vw-note{font-size:14px;color:rgba(255,255,255,0.55);margin-top:-8px}.vw-dim{color:rgba(255,255,255,0.45);font-size:16px}
+#nr-dash{display:flex;flex-direction:column;gap:clamp(16px,2.4vw,24px)}#nr-dash .vw-rd{padding-right:0}#nr-dash .vw-tiles{grid-template-columns:repeat(5,minmax(0,1fr))}#nr-dash .vw-tile b{font-size:clamp(30px,3.6vw,56px)}.vw-tile .vw-who{color:#FFC83D;font-weight:600;margin-top:-2px}.vw-list li small.sub{display:block;font-size:13px;margin-top:2px;color:rgba(255,255,255,0.5);-webkit-text-fill-color:rgba(255,255,255,0.5);font-weight:400;text-align:inherit}.vw-list li b{text-align:right}@media (max-width:900px){#nr-dash .vw-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}#nr-dash .vw-tile:last-child{grid-column:1/-1}}#nr-dash .vw-h{font-size:clamp(32px,4.2vw,60px)}.vw-note{font-size:14px;color:rgba(255,255,255,0.55);margin-top:-8px}.vw-dim{color:rgba(255,255,255,0.45);font-size:16px}
 @media (max-width:900px){.vw-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.vw-cols{grid-template-columns:minmax(0,1fr)}.vw-top{flex-direction:column}.vw-rd{align-items:flex-start;padding-right:0}}
 .nr-unr{all:unset;cursor:pointer;padding:0 18px;border-radius:12px;border:1px solid rgba(255,255,255,0.18);font-weight:800;font-size:15px;color:#fff;white-space:nowrap;touch-action:manipulation}
 .nr-unr[aria-pressed="true"]{background:#FFC83D;border-color:#FFC83D;color:#0A0806}
@@ -697,7 +697,7 @@ document.addEventListener('click', function (e) {
   // ---------- Stats board ----------
   function dashHTML() {
     var K = data.kids, cur = data.current;
-    var wins = 0, draws = 0, losses = 0, pts = 0, opps = [], rW = 0, rD = 0, rL = 0, ups = [], holds = [];
+    var wins = 0, draws = 0, losses = 0, pts = 0, opps = [], rW = 0, rD = 0, rL = 0, ups = [], holds = [], best = null;
     K.forEach(function (k) {
       k.rounds.forEach(function (r, i) {
         if (!r || i >= cur) return;
@@ -711,6 +711,7 @@ document.addEventListener('click', function (e) {
           var e = { k: k, o: o, gap: o - k.rating, rd: i + 1 };
           if (r === 'win') ups.push(e); else if (r === 'draw') holds.push(e);
         }
+        if (r === 'win' && o && (!best || o > best.o)) best = { k: k, o: o };
       });
     });
     var games = wins + draws + losses;
@@ -719,17 +720,17 @@ document.addEventListener('click', function (e) {
     var pl = function (n, w) { return n + ' ' + w + (n === 1 ? '' : (w === 'loss' ? 'es' : 's')); };
     var head = rW >= rL ? 'Round ' + cur + ': ' + pl(rW, 'win') + '.' : 'Tough round.';
     var sub = (rW >= rL ? '' : 'Strong opponents make strong players.<br>') + 'Round ' + cur + ': ' + pl(rW, 'win') + ' · ' + pl(rD, 'draw') + ' · ' + pl(rL, 'loss');
-    var tiles = [[games, 'Games played'], [P(pts), 'Points scored'], [wins, 'Wins'], [avg(opps) || '—', 'Avg opponent rating']];
+    var tiles = [[games, 'Games played'], [P(pts), 'Points scored'], [wins, 'Wins'], [best ? best.o : '—', 'Highest rating beaten', best ? esc(best.k.name) + ' · ' + gshort(best.k.grade) : ''], [avg(opps) || '—', 'Avg opponent rating']];
     var leaders = K.filter(function (k) { return k.score > 0; }).sort(function (x, y) { return y.score - x.score || x.name.localeCompare(y.name); }).slice(0, 5);
-    var row = function (e, i) { return '<li' + (i < 3 ? ' class="zn-row"' : '') + '><span>' + esc(e.k.name) + ' <small>' + e.o + ' · Rd ' + e.rd + '</small></span><b>+' + e.gap + '</b></li>'; };
+    var row = function (verb) { return function (e, i) { return '<li' + (i < 3 ? ' class="zn-row"' : '') + '><span>' + esc(e.k.name) + '<small class="sub">' + e.k.rating + ' ' + verb + ' ' + e.o + ' · Rd ' + e.rd + '</small></span><b>+' + e.gap + '<small class="sub">rating gap</small></b></li>'; }; };
     var card = function (title, note, list, empty) { return '<div class="gc vw-card"><span class="eb">' + title + '</span><span class="vw-note">' + note + '</span>' + (list.length ? '<ol class="vw-list">' + list.join('') + '</ol>' : '<div class="vw-dim">' + empty + '</div>') + '</div>'; };
     return '<div class="vw-top"><div><span class="eb">Backyard Chess Club · Nationals 2026</span><h2 class="h vw-h">' + head + '</h2><p class="vw-sub">' + sub + '</p></div>' +
         '<div class="vw-rd"><b>Round ' + cur + '</b><span>' + (data.updated ? 'Updated ' + new Date(data.updated).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'Live') + '</span><a class="nr-viewbtn" href="https://www.uschess.org/results/2026/k12/" target="_blank" rel="noopener" style="text-decoration:none;margin-top:8px">Official results ↗</a></div></div>' +
-      '<div class="vw-tiles">' + tiles.map(function (t) { return '<div class="gc vw-tile"><b>' + t[0] + '</b><span>' + t[1] + '</span></div>'; }).join('') + '</div>' +
+      '<div class="vw-tiles">' + tiles.map(function (t) { return '<div class="gc vw-tile"><b>' + t[0] + '</b><span>' + t[1] + '</span>' + (t[2] ? '<span class="vw-who">' + t[2] + '</span>' : '') + '</div>'; }).join('') + '</div>' +
       '<div class="vw-cols">' +
         card('Most points', 'Top 5 this weekend', leaders.map(function (k, i) { return '<li' + (i < 3 ? ' class="zn-row"' : '') + '><span>' + esc(k.name) + ' <small>' + gshort(k.grade) + '</small></span><b>' + P(k.score) + '</b></li>'; }), 'No points yet.') +
-        card('Top 5 upsets', 'Wins against higher rated players', ups.slice(0, 5).map(row), 'No upsets yet.') +
-        card('Top 5 holds', 'Draws against higher rated players', holds.slice(0, 5).map(row), 'No holds yet.') +
+        card('Top 5 upsets', 'Biggest rating gaps our players beat', ups.slice(0, 5).map(row('beat')), 'No upsets yet.') +
+        card('Top 5 holds', 'Biggest rating gaps our players drew', holds.slice(0, 5).map(row('drew')), 'No holds yet.') +
       '</div>';
   }
 
