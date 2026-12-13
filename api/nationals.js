@@ -73,6 +73,8 @@ async function applyImport() {
   if (m && m.v === ver) { imported = ver; return; }
   let list = [];
   try { list = JSON.parse(raw); } catch (e) { return; }
+  // the official standings are the whole picture: clear older rows (including anything parents typed) first
+  await q('delete from nat_tracker where event = $1', [EVENT]);
   const ids = {}; team().forEach((k) => { ids[k.full.toLowerCase()] = k.id; });
   for (const x of list) {
     const id = ids[String(x.n || '').toLowerCase()], round = parseInt(x.r, 10), result = String(x.res || '');
@@ -131,6 +133,8 @@ module.exports = async (req, res) => {
     await table();
     await applyImport().catch(() => {});
     if (req.method === 'GET') return send(200, await standings());
+    // results now come only from the official US Chess standings, so parents no longer report rounds
+    return send(405, { error: 'Results come from the official US Chess standings.' });
     if (req.method !== 'POST') return send(405, {});
     // the whole team room can share one hotel wifi address, so the limit is generous
     if (!(await lim.allow(req, 'natres', 1500, 3600))) return lim.tooMany(res, true);

@@ -416,7 +416,7 @@ details.gc[open] summary::after{content:'−'}
 .vw-fact{display:flex;gap:14px;align-items:center;padding-top:14px;border-top:1px solid rgba(255,255,255,0.07)}
 .vw-fact b{font-family:'Urbanist',sans-serif;font-size:clamp(30px,3vw,48px);color:#FFC83D;line-height:1}
 .vw-fact span{font-size:clamp(13px,1.2vw,17px);color:rgba(255,255,255,0.7);line-height:1.45}
-.vw-dim{color:rgba(255,255,255,0.45);font-size:16px}
+#nr-dash{display:flex;flex-direction:column;gap:clamp(16px,2.4vw,24px)}#nr-dash .vw-rd{padding-right:0}#nr-dash .vw-h{font-size:clamp(32px,4.2vw,60px)}.vw-note{font-size:14px;color:rgba(255,255,255,0.55);margin-top:-8px}.vw-dim{color:rgba(255,255,255,0.45);font-size:16px}
 @media (max-width:900px){.vw-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.vw-cols{grid-template-columns:minmax(0,1fr)}.vw-top{flex-direction:column}.vw-rd{align-items:flex-start;padding-right:0}}
 .nr-unr{all:unset;cursor:pointer;padding:0 18px;border-radius:12px;border:1px solid rgba(255,255,255,0.18);font-weight:800;font-size:15px;color:#fff;white-space:nowrap;touch-action:manipulation}
 .nr-unr[aria-pressed="true"]{background:#FFC83D;border-color:#FFC83D;color:#0A0806}
@@ -488,66 +488,22 @@ i.cw{background:#fff;border:1px solid rgba(0,0,0,0.3)}i.cb{background:#000;borde
 </style>
 
 <section class="nt-sec" id="results" style="padding-top:72px">
-  <div class="wrap" style="display:flex;flex-direction:column;gap:26px">
-    <div style="display:flex;flex-direction:column;gap:12px">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><span class="eb">Nationals 2026 · Live results</span><span style="display:flex;gap:10px;flex-wrap:wrap"><a class="nr-viewbtn" href="https://www.uschess.org/results/2026/k12/" target="_blank" rel="noopener" style="text-decoration:none">Official US Chess results ↗</a><button type="button" class="nr-viewbtn" id="nr-view-open">Team room view</button></span></div>
-      <h2 class="h nt-h2">Tap. Tap. <span class="g">Done.</span></h2>
-      <p class="nt-p">
-        <span class="nt-ln">After each game tap your name, the round and the result.</span>
-        <span class="nt-ln">Forgot a round? Tap it anytime and fill it in.</span>
-        <span class="nt-ln">Teams are kids from the same school and the same grade.</span>
-      </p>
-    </div>
-    <div class="nt-g2" style="gap:20px;align-items:start">
-      <div class="gc" id="nr-form" style="padding:26px;display:flex;flex-direction:column;gap:22px;min-width:0;scroll-margin-top:24px">
-        <div class="nr-step">
-          <span class="nr-lbl"><b>1</b> · Your name</span>
-          <select class="fld2" id="nr-who" aria-label="Your name"><option value="">Select your name</option></select>
-          <span class="hl" id="nr-who-sub" style="font-size:14px;min-height:1.4em"></span>
+  <div class="wrap" style="display:flex;flex-direction:column;gap:clamp(16px,2.4vw,24px)">
+    <div id="nr-dash"><div class="vw-dim">Loading live results…</div></div>
+    <div class="gc" style="padding:26px;display:flex;flex-direction:column;gap:16px;min-width:0">
+      <div class="nr-bar">
+        <div class="nt-tabs" role="tablist" aria-label="Standings">
+          <button class="nr-tab" role="tab" aria-selected="true" data-v="players">Players</button>
+          <button class="nr-tab" role="tab" aria-selected="false" data-v="teams">Teams</button>
         </div>
-        <div class="nr-step">
-          <span class="nr-lbl"><b>2</b> · Round</span>
-          <div class="nr-rounds" id="nr-rounds"></div>
-        </div>
-        <div class="nr-step">
-          <span class="nr-lbl"><b>3</b> · Color played</span>
-          <div class="nr-col" id="nr-col"><button type="button" data-c="white" aria-pressed="false"><i class="cw"></i>White</button><button type="button" data-c="black" aria-pressed="false"><i class="cb"></i>Black</button></div>
-        </div>
-        <div class="nr-step">
-          <span class="nr-lbl"><b>4</b> · Opponent’s rating</span>
-          <div style="display:flex;gap:10px"><input class="fld2" id="nr-opp" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="e.g. 1250" style="flex:1;min-width:0"><button type="button" class="nr-unr" id="nr-unr" aria-pressed="false">Unrated</button></div>
-        </div>
-        <div class="nr-step">
-          <span class="nr-lbl"><b>5</b> · Result</span>
-          <div class="nr-res" id="nr-res">
-            <button type="button" data-r="win" disabled>Win</button>
-            <button type="button" data-r="loss" disabled>Loss</button>
-            <button type="button" data-r="draw" disabled>Draw</button>
-            <button type="button" data-r="bye" disabled>½ bye</button>
-          </div>
-          <button type="button" class="nr-link" id="nr-clear" hidden style="align-self:flex-start">Clear this round</button>
-        </div>
-        <div class="nr-msg" id="nr-msg" aria-live="polite"></div>
+        <select class="fld2" id="nr-grade" aria-label="Grade" style="width:auto;min-width:140px"><option value="">All grades</option></select>
       </div>
-      <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
-        <details class="nr-miss" id="nr-miss" hidden></details>
-        <div class="gc" style="padding:26px;display:flex;flex-direction:column;gap:16px;min-width:0">
-          <div class="nr-bar">
-            <div class="nt-tabs" role="tablist" aria-label="Standings">
-              <button class="nr-tab" role="tab" aria-selected="true" data-v="players">Players</button>
-              <button class="nr-tab" role="tab" aria-selected="false" data-v="teams">Teams</button>
-            </div>
-            <select class="fld2" id="nr-grade" aria-label="Grade" style="width:auto;min-width:140px"><option value="">All grades</option></select>
-          </div>
-          <div class="nt-scroll" id="nr-out"><span class="nr-dim">Loading live standings…</span></div>
-          <span class="hl" style="font-size:13px" id="nr-upd"></span>
-        </div>
-      </div>
+      <div class="nt-scroll" id="nr-out"><span class="nr-dim">Loading live standings…</span></div>
+      <span class="hl" style="font-size:13px" id="nr-upd"></span>
     </div>
   </div>
 </section>
 
-<div class="nr-view" id="nr-view" hidden><button type="button" class="nr-x" id="nr-view-close" aria-label="Close">×</button><div class="nr-view-in" id="nr-view-body"></div></div>
 <section class="nt-sec" id="schedule">
   <div class="wrap" style="display:flex;flex-direction:column;gap:26px">
     <div style="display:flex;flex-direction:column;gap:12px">
@@ -730,65 +686,56 @@ document.addEventListener('click', function (e) {
 <script>
 (function () {
   var GR = ['K','1','2','3','4','5','6','7','8','9','10','11','12'];
-  var RL = { win: 'Win', draw: 'Draw', loss: 'Loss', bye: '½ bye' };
-  var CODE = { win: 'W', draw: 'D', loss: 'L', bye: '½' };
-  var CHEER = {
-    win: ['Keep it up!', 'Great game.<br>Keep it up!', 'That’s how it’s done.<br>Keep it up!', 'Nice win.<br>Stay focused for the next one.'],
-    loss: ['Shake it off.<br>Every strong player has lost a lot of games.<br>Next round is yours.', 'Tough one.<br>Come to Wekiwa 8 and we will find what to fix.<br>You’ve got this.', 'Losses are how you get better.<br>Reset and go win the next one.', 'Head up.<br>One game doesn’t decide your weekend.'],
-    draw: ['Not bad.<br>Could you have pushed for a win maybe?'],
-    bye: ['Half a point banked.<br>Rest up for the next round.']
-  };
-  var data = null, view = 'players', me = null, round = 0, busy = false, color = '', unrated = false;
-  try { me = localStorage.getItem('byc_nr_kid') || null; } catch (e) {}
+  var data = null, view = 'players';
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var pts = function (n) { var w = Math.floor(n), h = n - w > 0; return (w || !h ? w : '') + (h ? '½' : ''); };
+  var P = function (n) { return n % 1 ? (Math.floor(n) || '') + '½' : String(n); };
   var gname = function (g) { return g === 'K' ? 'Kindergarten' : 'Grade ' + g; };
   var gshort = function (g) { return g === 'K' ? 'K' : g + (g === '1' ? 'st' : g === '2' ? 'nd' : g === '3' ? 'rd' : 'th'); };
-  var kid = function (id) { return data && data.kids.filter(function (k) { return k.id === id; })[0]; };
-  // the earliest round this kid hasn't reported yet
-  var nextRound = function (k) { for (var i = 0; i < data.rounds; i++) if (!k.rounds[i]) return i + 1; return data.rounds; };
+  function avg(a) { return a.length ? Math.round(a.reduce(function (t, x) { return t + x; }, 0) / a.length) : 0; }
 
-  function renderForm() {
-    if (!data || !$('nr-who')) return;
-    var k = me && kid(me);
-    if (!k) me = null;
-    var sel = $('nr-who');
-    var ids = data.kids.map(function (x) { return x.id; }).join(',');
-    if (sel.dataset.ids !== ids) { sel.dataset.ids = ids; sel.innerHTML = '<option value="">Select your name</option>' + data.kids.map(function (x) { return '<option value="' + x.id + '">' + esc(x.name) + '</option>'; }).join(''); }
-    if (sel.value !== (me || '')) sel.value = me || '';
-    $('nr-who-sub').textContent = k ? gshort(k.grade) + ' grade · ' + k.school + (k.rating ? ' · ' + k.rating : '') : '';
-    if (k && !round) round = nextRound(k);
-    var oi = $('nr-opp'); if (oi && oi.dataset.for !== (me + '|' + round)) { oi.dataset.for = me + '|' + round; oi.value = k && round && k.opps[round - 1] ? k.opps[round - 1] : ''; unrated = !!(k && round && k.opps[round - 1] === 0); color = k && round && k.colors ? (k.colors[round - 1] || '') : ''; }
-    var ub = $('nr-unr'); if (ub) { ub.disabled = !(k && round); ub.setAttribute('aria-pressed', unrated ? 'true' : 'false'); }
-    document.querySelectorAll('#nr-col button').forEach(function (b) { b.disabled = !(k && round); b.setAttribute('aria-pressed', color && b.getAttribute('data-c') === color ? 'true' : 'false'); });
-    var h = '';
-    for (var i = 1; i <= data.rounds; i++) {
-      var r = k ? k.rounds[i - 1] : '';
-      var late = k && !r && i < data.current;
-      h += '<button type="button" class="nr-rd' + (r ? ' has' : '') + (late ? ' late' : '') + '" data-rd="' + i + '" aria-pressed="' + (!!k && round === i) + '"' + (k ? '' : ' disabled') + '>' + i + '<small>' + (r ? CODE[r] : late ? '?' : '') + '</small></button>';
-    }
-    $('nr-rounds').innerHTML = h;
-    var cur = k && round ? k.rounds[round - 1] : '';
-    var cl = $('nr-clear'); if (cl) { cl.hidden = !cur; cl.textContent = 'Clear round ' + round; } document.querySelectorAll('#nr-res button').forEach(function (b) { b.disabled = !(k && round) || busy; b.setAttribute('aria-pressed', cur && b.getAttribute('data-r') === cur ? 'true' : 'false'); });
-  }
-
-  function renderMissing() {
-    var box = $('nr-miss'); if (!box || !data) return;
-    var M = data.kids.filter(function (k) { return data.missing.indexOf(k.id) >= 0; });
-    var open = box.open;
-    box.hidden = false;
-    box.className = 'nr-miss' + (M.length ? '' : ' all');
-    box.innerHTML = M.length
-      ? '<summary><span class="nr-lbl" style="color:#FF9F43">Missing round ' + data.current + ' · ' + M.length + '</span></summary><div class="nr-mlist">' + M.map(function (k) { return '<button type="button" class="nr-mn" data-kid="' + k.id + '">' + esc(k.name) + '</button>'; }).join(' · ') + '</div>'
-      : '<summary><span class="nr-lbl" style="color:#8BE29B">Everyone is in for round ' + data.current + ' ✓</span></summary>';
-    box.open = open && M.length > 0;
+  // ---------- Stats board ----------
+  function dashHTML() {
+    var K = data.kids, cur = data.current;
+    var wins = 0, draws = 0, losses = 0, pts = 0, opps = [], rW = 0, rD = 0, rL = 0, ups = [], holds = [];
+    K.forEach(function (k) {
+      k.rounds.forEach(function (r, i) {
+        if (!r || i >= cur) return;
+        var o = k.opps[i];
+        pts += r === 'win' ? 1 : (r === 'draw' || r === 'bye') ? 0.5 : 0;
+        if (r === 'bye') return;
+        if (r === 'win') wins++; if (r === 'draw') draws++; if (r === 'loss') losses++;
+        if (i === cur - 1) { if (r === 'win') rW++; if (r === 'draw') rD++; if (r === 'loss') rL++; }
+        if (o) opps.push(o);
+        if (o && k.rating && o > k.rating) {
+          var e = { k: k, o: o, gap: o - k.rating, rd: i + 1 };
+          if (r === 'win') ups.push(e); else if (r === 'draw') holds.push(e);
+        }
+      });
+    });
+    var games = wins + draws + losses;
+    var byGap = function (a, b) { return b.gap - a.gap || b.o - a.o; };
+    ups.sort(byGap); holds.sort(byGap);
+    var pl = function (n, w) { return n + ' ' + w + (n === 1 ? '' : (w === 'loss' ? 'es' : 's')); };
+    var head = rW >= rL ? 'Round ' + cur + ': ' + pl(rW, 'win') + '.' : 'Tough round.';
+    var sub = (rW >= rL ? '' : 'Strong opponents make strong players.<br>') + 'Round ' + cur + ': ' + pl(rW, 'win') + ' · ' + pl(rD, 'draw') + ' · ' + pl(rL, 'loss');
+    var tiles = [[games, 'Games played'], [P(pts), 'Points scored'], [wins, 'Wins'], [avg(opps) || '—', 'Avg opponent rating']];
+    var leaders = K.filter(function (k) { return k.score > 0; }).sort(function (x, y) { return y.score - x.score || x.name.localeCompare(y.name); }).slice(0, 5);
+    var row = function (e, i) { return '<li' + (i < 3 ? ' class="zn-row"' : '') + '><span>' + esc(e.k.name) + ' <small>' + e.o + ' · Rd ' + e.rd + '</small></span><b>+' + e.gap + '</b></li>'; };
+    var card = function (title, note, list, empty) { return '<div class="gc vw-card"><span class="eb">' + title + '</span><span class="vw-note">' + note + '</span>' + (list.length ? '<ol class="vw-list">' + list.join('') + '</ol>' : '<div class="vw-dim">' + empty + '</div>') + '</div>'; };
+    return '<div class="vw-top"><div><span class="eb">Backyard Chess Club · Nationals 2026</span><h2 class="h vw-h">' + head + '</h2><p class="vw-sub">' + sub + '</p></div>' +
+        '<div class="vw-rd"><b>Round ' + cur + '</b><span>' + (data.updated ? 'Updated ' + new Date(data.updated).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'Live') + '</span><a class="nr-viewbtn" href="https://www.uschess.org/results/2026/k12/" target="_blank" rel="noopener" style="text-decoration:none;margin-top:8px">Official results ↗</a></div></div>' +
+      '<div class="vw-tiles">' + tiles.map(function (t) { return '<div class="gc vw-tile"><b>' + t[0] + '</b><span>' + t[1] + '</span></div>'; }).join('') + '</div>' +
+      '<div class="vw-cols">' +
+        card('Most points', 'Top 5 this weekend', leaders.map(function (k, i) { return '<li' + (i < 3 ? ' class="zn-row"' : '') + '><span>' + esc(k.name) + ' <small>' + gshort(k.grade) + '</small></span><b>' + P(k.score) + '</b></li>'; }), 'No points yet.') +
+        card('Top 5 upsets', 'Wins against higher rated players', ups.slice(0, 5).map(row), 'No upsets yet.') +
+        card('Top 5 holds', 'Draws against higher rated players', holds.slice(0, 5).map(row), 'No holds yet.') +
+      '</div>';
   }
 
   function renderTable() {
     var out = $('nr-out'); if (!out || !data) return;
-    var g = $('nr-grade').value, h = '', last = null;
-    // laid out like the official US Chess standings: one section per grade
+    var g = $('nr-grade').value, h = '';
     var GRS = GR.filter(function (x) { return (!g || x === g) && data.kids.some(function (k) { return k.grade === x; }); });
     var dec = function (n) { return Number(n || 0).toFixed(1); };
     if (view === 'teams') {
@@ -810,13 +757,12 @@ document.addEventListener('click', function (e) {
       for (var i = 1; i <= data.rounds; i++) h += '<th class="r">Rd ' + i + '</th>';
       h += '</tr>';
       GRS.forEach(function (gr) {
-        var P = data.kids.filter(function (k) { return k.grade === gr; }).slice().sort(function (a, b) { return b.score - a.score || a.name.localeCompare(b.name); });
+        var PL = data.kids.filter(function (k) { return k.grade === gr; }).slice().sort(function (a, b) { return b.score - a.score || a.name.localeCompare(b.name); });
         h += '<tr class="gr"><td colspan="' + (data.rounds + 2) + '">' + gname(gr) + '</td></tr>';
-        P.forEach(function (p) {
+        PL.forEach(function (p) {
           h += '<tr><td>' + esc(p.name) + '</td><td class="n">' + dec(p.score) + '</td>' + p.rounds.map(function (r, j) {
-            var q = !r && j < data.current, cl = p.colors && p.colors[j], nm = p.onms && p.onms[j];
-            var orr = r && r !== 'bye' && p.opps ? p.opps[j] : null;
-            if (!r) return '<td class="r' + (q ? ' q' : '') + '">' + (q ? '?' : '') + '</td>';
+            var cl = p.colors && p.colors[j], orr = r && r !== 'bye' && p.opps ? p.opps[j] : null;
+            if (!r) return '<td class="r"></td>';
             if (r === 'bye') return '<td class="r bye">H</td>';
             return '<td class="r ' + r + '"><span class="rl">' + LET[r] + (cl ? '<i class="' + (cl === 'white' ? 'cw' : 'cb') + '"></i>' : '') + '</span>' + (orr != null ? ' <span class="on">' + (orr ? orr : 'Unr.') + '</span>' : '') + '</td>';
           }).join('') + '</tr>';
@@ -824,7 +770,7 @@ document.addEventListener('click', function (e) {
       });
       out.innerHTML = h + '</table>';
     }
-    $('nr-upd').textContent = data.updated ? 'Last result ' + new Date(data.updated).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + ' · updates on its own' : 'Updates on its own';
+    $('nr-upd').textContent = 'From the official US Chess standings · updates on its own';
   }
 
   function render() {
@@ -833,10 +779,9 @@ document.addEventListener('click', function (e) {
       gs.dataset.ready = '1';
       GR.filter(function (g) { return data.kids.some(function (k) { return k.grade === g; }); }).forEach(function (g) { var o = document.createElement('option'); o.value = g; o.textContent = gname(g); gs.appendChild(o); });
     }
-    renderForm(); renderMissing(); renderTable();
+    var d = $('nr-dash'); if (d) d.innerHTML = dashHTML();
+    renderTable();
   }
-
-  function say(cls, html) { var m = $('nr-msg'); if (m) { m.className = 'nr-msg' + (cls ? ' ' + cls : ''); m.innerHTML = html; } }
 
   function load() {
     fetch('/api/nationals', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
@@ -844,118 +789,16 @@ document.addEventListener('click', function (e) {
     }).catch(function () {});
   }
 
-  function report(id, rd, result, undo) {
-    busy = true; renderForm(); say('', 'Sending…');
-    return fetch('/api/nationals', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id, round: rd, result: result, opp: result === 'clear' ? '' : (unrated ? 'unrated' : (($('nr-opp') || {}).value || '')), color: result === 'clear' ? '' : color }) })
-      .then(function (r) { return r.json(); })
-      .then(function (j) {
-        busy = false;
-        if (!j.ok) { say('bad', esc(j.error || 'Something went wrong. Please try again.')); renderForm(); return; }
-        data = j.standings;
-        var k = kid(id);
-        if (result === 'clear') { say('', 'Undone.'); round = rd; }
-        else {
-          var lines = CHEER[result]; var line = lines[Math.floor(Math.random() * lines.length)]; var oppR = k.opps[rd - 1], gap = k.rating && oppR ? oppR - k.rating : 0; if (gap >= 100 && result === 'win') line = 'UPSET! 🔥 You beat someone ' + gap + ' points higher!'; else if (gap >= 100 && result === 'draw') line = 'Huge draw! 🔥 They were ' + gap + ' points higher!';
-          say('ok', '<span>✓ ' + esc(k.name) + ' · Round ' + rd + ' · ' + RL[result] + (undo !== undefined ? ' <button type="button" class="nr-link" data-undo="' + id + '|' + rd + '|' + (undo || 'clear') + '">Undo</button>' : '') + '<br><span style="color:#fff">' + line + '</span></span>');
-          // move on to the earliest round still missing
-          round = nextRound(k);
-        }
-        render();
-      })
-      .catch(function () { busy = false; say('bad', 'No connection. Please try again.'); renderForm(); });
-  }
-
   document.addEventListener('click', function (e) {
-    var el = e.target.closest ? e.target : null; if (!el) return;
-    var c = el.closest('.nr-mn');
-    if (c) { pick(c.getAttribute('data-kid')); $('nr-form').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
-    var rd = el.closest('.nr-rd'); if (rd && me) { round = parseInt(rd.getAttribute('data-rd'), 10); renderForm(); return; }
-    var cbtn = el.closest('#nr-col button'); if (cbtn && me && round) { color = color === cbtn.getAttribute('data-c') ? '' : cbtn.getAttribute('data-c'); renderForm(); return; }
-    if (el.closest('#nr-unr') && me && round) { unrated = !unrated; if (unrated && $('nr-opp')) $('nr-opp').value = ''; renderForm(); return; }
-    var b = el.closest('#nr-res button'); if (b && me && round && !busy) { var rr = b.getAttribute('data-r'), oi = $('nr-opp'), ov = parseInt(((oi || {}).value || '').replace(/\D/g, ''), 10); if (rr !== 'bye' && !unrated && !(ov >= 100 && ov <= 3000)) { say('bad', 'Enter your opponent’s rating first.'); if (oi) oi.focus(); return; } var k = kid(me); report(me, round, b.getAttribute('data-r'), k ? k.rounds[round - 1] : ''); return; }
-    if (el.closest('#nr-clear') && me && round && !busy) { var kc = kid(me); report(me, round, 'clear', kc ? kc.rounds[round - 1] : ''); return; }
-    var u = el.closest('[data-undo]'); if (u && !busy) { var p = u.getAttribute('data-undo').split('|'); report(p[0], parseInt(p[1], 10), p[2]); return; }
-    var t = el.closest('.nr-tab'); if (t) { view = t.getAttribute('data-v'); document.querySelectorAll('.nr-tab').forEach(function (x) { x.setAttribute('aria-selected', x === t ? 'true' : 'false'); }); renderTable(); }
+    var t = e.target.closest && e.target.closest('.nr-tab'); if (!t) return;
+    view = t.getAttribute('data-v');
+    document.querySelectorAll('.nr-tab').forEach(function (x) { x.setAttribute('aria-selected', x === t ? 'true' : 'false'); });
+    renderTable();
   });
-  function pick(id) {
-    me = id || null; round = 0;
-    try { if (me) localStorage.setItem('byc_nr_kid', me); else localStorage.removeItem('byc_nr_kid'); } catch (x) {}
-    say('', ''); renderForm();
-  }
-  document.addEventListener('input', function (e) { if (e.target && e.target.id === 'nr-opp' && e.target.value && unrated) { unrated = false; var ub = $('nr-unr'); if (ub) ub.setAttribute('aria-pressed', 'false'); } });
-  document.addEventListener('change', function (e) {
-    if (!e.target) return;
-    if (e.target.id === 'nr-grade') renderTable();
-    if (e.target.id === 'nr-who') pick(e.target.value);
-  });
-
-  // ---------- Team room view (TV mode) ----------
-  function avg(a) { return a.length ? Math.round(a.reduce(function (t, x) { return t + x; }, 0) / a.length) : 0; }
-  function viewHTML() {
-    if (!data) return '<div class="vw-load">Loading…</div>';
-    var K = data.kids, cur = data.current, ri = cur - 1;
-    var all = [], wins = 0, draws = 0, losses = 0, pts = 0, rW = 0, rD = 0, rL = 0, rOpp = [], beat = null, faced = null;
-    K.forEach(function (k) {
-      k.rounds.forEach(function (r, i) {
-        if (!r) return;
-        var o = k.opps[i];
-        if (r === 'win') wins++; if (r === 'draw') draws++; if (r === 'loss') losses++;
-        pts += r === 'win' ? 1 : (r === 'draw' || r === 'bye') ? 0.5 : 0;
-        if (o) { all.push(o); if (!faced || o > faced.o) faced = { o: o, k: k }; if ((r === 'win' || r === 'draw') && (!beat || o > beat.o)) beat = { o: o, k: k, r: r }; }
-        if (i === ri) { if (r === 'win') rW++; if (r === 'draw') rD++; if (r === 'loss') rL++; if (o) rOpp.push(o); }
-      });
-    });
-    var played = wins + draws + losses, rPlayed = rW + rD + rL;
-    var a = avg(all), ra = avg(rOpp);
-    var head, sub;
-    if (!played) { head = 'Good luck, Backyard Chess!'; sub = 'Be sure to mark your child’s results after each round.'; }
-    else if (rW >= rL) { head = 'Round ' + cur + ': ' + rW + ' win' + (rW === 1 ? '' : 's') + '.'; sub = 'Keep it rolling.'; }
-    else { head = 'Tough round.'; sub = 'Strong opponents make strong players.'; }
-    if (ra >= 400 && rOpp.length >= 3) sub = (sub ? sub + '<br>' : '') + 'Your average opponent rating in round ' + cur + ' was ' + ra + '.';
-    else if (a >= 400 && all.length >= 3) sub = (sub ? sub + '<br>' : '') + 'Your average opponent rating this weekend is ' + a + '.';
-    var tiles = [
-      [pts % 1 ? Math.floor(pts) + '½' : pts, 'Points scored'],
-      [wins, 'Wins'],
-      [a ? a : '—', 'Avg opponent rating'],
-      [beat ? beat.o : '—', beat ? 'Best result · ' + esc(beat.k.name) : 'Best result']
-    ];
-    var leaders = K.slice().filter(function (k) { return k.rounds.some(Boolean); }).sort(function (x, y) { return y.score - x.score || x.name.localeCompare(y.name); }).slice(0, 10);
-    var teams = data.teams.slice().sort(function (x, y) { return y.score - x.score; }).slice(0, 10);
-    var bar = rPlayed ? '<div class="vw-bar"><span class="w" style="flex:' + rW + '"></span><span class="d" style="flex:' + rD + '"></span><span class="l" style="flex:' + rL + '"></span></div><div class="vw-leg"><span><i class="w"></i>' + rW + ' wins</span><span><i class="d"></i>' + rD + ' draws</span><span><i class="l"></i>' + rL + ' losses</span></div>' : '<div class="vw-dim">No round ' + cur + ' results yet.</div>';
-    var P = function (n) { return n % 1 ? (Math.floor(n) || '') + '½' : n; };
-    return '<div class="vw-top"><div><span class="eb">Backyard Chess Club · Nationals 2026</span><h1 class="h vw-h">' + head + '</h1>' + (sub ? '<p class="vw-sub">' + sub + '</p>' : '') + '</div><div class="vw-rd"><b>Round ' + cur + '</b><span>' + (data.updated ? 'Updated ' + new Date(data.updated).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'Live') + '</span></div></div>' +
-      '<div class="vw-tiles">' + tiles.map(function (t) { return '<div class="gc vw-tile"><b>' + t[0] + '</b><span>' + t[1] + '</span></div>'; }).join('') + '</div>' +
-      '<div class="vw-cols">' +
-        '<div class="gc vw-card"><span class="eb">Leaders</span>' + (leaders.length ? '<ol class="vw-list">' + leaders.map(function (k, i) { return '<li' + (i < 3 ? ' class="zn-row"' : '') + '><span>' + esc(k.name) + ' <small>' + gshort(k.grade) + '</small></span><b>' + P(k.score) + '</b></li>'; }).join('') + '</ol>' : '<div class="vw-dim">Waiting for results.</div>') + '</div>' +
-        '<div class="gc vw-card"><span class="eb">Teams</span><ol class="vw-list">' + teams.map(function (t) { return '<li><span>' + esc(t.school) + ' <small>' + gshort(t.grade) + '</small></span><b>' + P(t.score) + '</b></li>'; }).join('') + '</ol></div>' +
-        '<div class="gc vw-card"><span class="eb">Round ' + cur + '</span>' + bar +
-          (faced ? '<div class="vw-fact"><b>' + faced.o + '</b><span>Toughest opponent faced<br>' + esc(faced.k.name) + '</span></div>' : '') +
-          '<div class="vw-fact"><b>' + played + '</b><span>Games reported<br>' + data.missing.length + ' still missing round ' + cur + '</span></div>' +
-        '</div>' +
-      '</div>';
-  }
-  function openView() {
-    var v = $('nr-view'); if (!v) return;
-    v.hidden = false; document.documentElement.style.overflow = 'hidden';
-    $('nr-view-body').innerHTML = viewHTML();
-    try { if (v.requestFullscreen) v.requestFullscreen().catch(function () {}); } catch (e) {}
-  }
-  function closeView() {
-    var v = $('nr-view'); if (!v || v.hidden) return;
-    v.hidden = true; document.documentElement.style.overflow = '';
-    try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
-  }
-  document.addEventListener('click', function (e) {
-    if (e.target.closest && e.target.closest('#nr-view-open')) { openView(); return; }
-    if (e.target.closest && e.target.closest('#nr-view-close')) { closeView(); }
-  });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeView(); });
-  document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement) closeView(); });
-  setInterval(function () { var v = $('nr-view'); if (v && !v.hidden) { load(); setTimeout(function () { $('nr-view-body').innerHTML = viewHTML(); }, 1500); } }, 30000);
-  if (location.hash === '#view') setTimeout(openView, 1200);
+  document.addEventListener('change', function (e) { if (e.target && e.target.id === 'nr-grade') renderTable(); });
 
   load();
-  setInterval(function () { if (!document.hidden && !busy) load(); }, 20000);
+  setInterval(function () { if (!document.hidden) load(); }, 60000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
 })();
 </script>
