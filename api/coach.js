@@ -395,6 +395,17 @@ ADMIN['coach.save'] = async (b) => {
   if (b.active === false && int(b.id)) await q('delete from sessions where coach_id = $1', [int(b.id)]);
   return ADMIN['coach.list']();
 };
+// delete a coach who has no work on record (hours, timesheets, subs, incidents); anyone with history gets deactivated instead
+ADMIN['coach.delete'] = async (b, req, res, me) => {
+  const id = int(b.id); if (!id) throw bad('Pick a coach');
+  if (id === me.id) throw bad('You can’t delete your own account');
+  const [c] = await q('select role from coaches where id = $1', [id]); if (!c) return ADMIN['coach.list']();
+  if (c.role === 'admin') throw bad('Change their role to Coach before deleting');
+  const [u] = await q('select (select count(*) from hours where coach_id = $1) + (select count(*) from timesheets where coach_id = $1) + (select count(*) from subs where coach_id = $1 or claimed_by = $1) + (select count(*) from incidents where coach_id = $1) as n', [id]);
+  if (Number(u.n) > 0) throw bad('This coach has hours, subs or reports on record. Uncheck Active instead so their history stays.');
+  await tx([['delete from sessions where coach_id = $1', [id]], ['delete from logins where coach_id = $1', [id]], ['update lessons set created_by = null where created_by = $1', [id]], ['delete from coaches where id = $1', [id]]]);
+  return ADMIN['coach.list']();
+};
 ADMIN['player.save'] = async (b) => {
   const first = clean(b.first, 40); if (!first) throw bad('First name is required');
   const v = [first, clean(b.last, 40), clean(b.club, 40), clean(b.grade, 10), int(b.rating), b.active !== false];
