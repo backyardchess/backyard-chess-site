@@ -550,6 +550,7 @@ i.cw{background:#fff;border:1px solid rgba(0,0,0,0.3)}i.cb{background:#000;borde
   </div>
   <div class="wrap" style="margin-top:44px;font-size:13px;color:rgba(255,255,255,0.5)">© <span data-yr>2026</span> Backyard Chess Club · Orlando, FL</div>
 </footer>
+<style id="ft-fix">footer>.wrap:first-child>div:first-child>img{margin-left:-23px}@media (max-width:760px){footer>.wrap:first-child{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:36px 24px!important}footer>.wrap:first-child>div:first-child{grid-column:1/-1}}</style>
 </div>
 </template>
 <div id="dc-root"></div>
@@ -794,6 +795,9 @@ document.addEventListener('click', function (e) {
     hd.scrollLeft = out.scrollLeft;
   }
   document.addEventListener('scroll', function (e) { if (e.target && e.target.id === 'nr-out') { var hd = $('nr-head'); if (hd) hd.scrollLeft = e.target.scrollLeft; } }, true);
+  // hide the floating header once the end of the table scrolls up under it
+  function headVis() { var hd = $('nr-head'), out = $('nr-out'); if (!hd || !out) return; var gone = out.getBoundingClientRect().bottom < hd.getBoundingClientRect().height + 60; hd.style.visibility = gone ? 'hidden' : ''; }
+  window.addEventListener('scroll', headVis, { passive: true });
   window.addEventListener('resize', function () { stickHead(); });
   function render() {
     var gs = $('nr-grade');
