@@ -482,6 +482,22 @@ i.cw{background:#fff;border:1px solid rgba(0,0,0,0.3)}i.cb{background:#000;borde
   .nr-bar{gap:10px}.nr-bar select{min-width:0!important;flex:1}
   .nr-tab{padding:9px 14px}
 }
+.nt-medals{position:relative;padding:26px;border-radius:24px;border:1.5px solid transparent;background:linear-gradient(180deg,#14111B,#0B0A0F) padding-box,linear-gradient(115deg,#FFE9A8,#FFB800,#FFFFFF,#7FE7FF,#C79BFF,#FF8FDA,#FFD36B) border-box;box-shadow:0 0 44px -14px rgba(255,215,120,0.7),0 0 70px -24px rgba(127,231,255,0.55);display:flex;flex-direction:column;gap:18px}
+.nt-medals .h{font-size:clamp(26px,3vw,36px)}
+.pg{background:linear-gradient(90deg,#FFE9A8,#FFB800,#FFFFFF,#7FE7FF,#C79BFF,#FF8FDA,#FFD36B,#FFE9A8);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:pgShift 6s linear infinite}
+@keyframes pgShift{to{background-position:-200% 0}}
+.md-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(176px,1fr));gap:12px}
+.md{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:18px 12px;border-radius:18px;background:rgba(255,255,255,0.035);border:1px solid rgba(255,255,255,0.08);min-width:0}
+.md-ring{width:70px;height:70px;border-radius:50%;padding:3px;margin-bottom:4px;background:conic-gradient(from var(--ra,0deg),#FFE9A8,#FFB800,#FFFFFF,#7FE7FF,#C79BFF,#FF8FDA,#FFD36B,#FFE9A8);box-shadow:0 0 24px -3px rgba(255,215,120,0.75),0 0 34px -8px rgba(127,231,255,0.6);animation:raspin 4.5s linear infinite}
+.md-ring i{font-style:normal}.md-ring>span{width:100%;height:100%;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#1D1824,#060508 70%);font:800 22px Urbanist,sans-serif}
+.md b{font:800 19px Urbanist,sans-serif;white-space:nowrap}
+.md .md-g{font-size:13px;color:rgba(255,255,255,0.55);white-space:nowrap}
+.md .md-a{font-size:14px;font-weight:700;color:#FFFFFF;white-space:nowrap}
+.md .md-k{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+.nr-tbl tr.md-row td{background:linear-gradient(90deg,rgba(255,215,120,0.10),rgba(199,155,255,0.06) 60%,transparent)}
+.md-pill{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:999px;font:800 11px 'Plus Jakarta Sans',sans-serif;letter-spacing:.04em;color:#0A0806;background:linear-gradient(90deg,#FFE9A8,#7FE7FF,#C79BFF,#FF8FDA);vertical-align:1px;white-space:nowrap}
+@media (max-width:760px){.nt-medals{padding:18px}.md-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.md-grid>:first-child{grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){.md-ring,.pg{animation:none}}
 .nr-dim{color:rgba(255,255,255,0.4)}
 @media (max-width:960px){.nt-g4{grid-template-columns:repeat(2,minmax(0,1fr))}.nt-g3{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){.nt-stat{padding:18px}.nt-stat .num{font-size:24px}.nt-g2{grid-template-columns:minmax(0,1fr)}.nt-sec{padding-bottom:72px}}
@@ -692,6 +708,19 @@ document.addEventListener('click', function (e) {
   var P = function (n) { return n % 1 ? (Math.floor(n) || '') + '½' : String(n); };
   var gname = function (g) { return g === 'K' ? 'Kindergarten' : 'Grade ' + g; };
   var gshort = function (g) { return g === 'K' ? 'K' : g + (g === '1' ? 'st' : g === '2' ? 'nd' : g === '3' ? 'rd' : 'th'); };
+  // final US Chess standings, Dec 13 2026: BYC kids who won a medal (individual place medals first, then class medals)
+  var MEDALS = [
+    { id: '65846311a3', n: 'Myron B.', g: '2', r: '8th', a: '8th place overall', k: 'Top 25 medal' },
+    { id: 'f20398a340', n: 'Lucas M.', g: '3', r: '3rd', a: '3rd in 400–699', k: 'Class medal' },
+    { id: '95cfb5d607', n: 'Sean S.', g: '4', r: '3rd', a: '3rd in Under 500', k: 'Class medal' },
+    { id: '5228b56cde', n: 'Dylan D.', g: '5', r: '3rd', a: '3rd in 500–799', k: 'Class medal' },
+    { id: '5ffa74a9e7', n: 'Bodhi H.', g: '7', r: '3rd', a: '3rd in 800–1099', k: 'Class medal' }
+  ];
+  var medalOf = function (k) { for (var i = 0; i < MEDALS.length; i++) { var m = MEDALS[i]; if (m.id === k.id || (m.n === k.name && m.g === k.grade)) return m; } return null; };
+  function medalsHTML() {
+    return '<div class="nt-medals"><div style="display:flex;flex-direction:column;gap:8px"><span class="eb">Medal winners</span><h3 class="h">' + MEDALS.length + ' BYC <span class="pg">medals.</span></h3></div>' +
+      '<div class="md-grid">' + MEDALS.map(function (m) { return '<div class="md"><span class="md-ring"><span><i class="pg">' + esc(m.r) + '</i></span></span><b>' + esc(m.n) + '</b><span class="md-g">' + gshort(m.g) + ' grade</span><span class="md-a">' + esc(m.a) + '</span><span class="md-k pg">' + esc(m.k) + '</span></div>'; }).join('') + '</div></div>';
+  }
   function avg(a) { return a.length ? Math.round(a.reduce(function (t, x) { return t + x; }, 0) / a.length) : 0; }
 
   // ---------- Stats board ----------
@@ -726,7 +755,7 @@ document.addEventListener('click', function (e) {
     var card = function (title, note, list, empty) { return '<div class="gc vw-card"><span class="eb">' + title + '</span><span class="vw-note">' + note + '</span>' + (list.length ? '<ol class="vw-list">' + list.join('') + '</ol>' : '<div class="vw-dim">' + empty + '</div>') + '</div>'; };
     return '<div class="vw-top"><div><span class="eb">Backyard Chess Club</span><h2 class="h vw-h">' + head + '</h2><p class="vw-sub">' + sub + '</p></div>' +
         '<div class="vw-rd"><b>Round ' + cur + '</b><span>' + (data.updated ? 'Updated ' + new Date(data.updated).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'Live') + '</span><a class="nr-viewbtn" href="https://www.uschess.org/results/2026/k12/" target="_blank" rel="noopener" style="text-decoration:none;margin-top:8px">Official results ↗</a></div></div>' +
-      (best ? '<div class="gc vw-best"><div class="vw-best-l"><span class="eb">Highest rating beaten</span><span class="vw-best-who">' + esc(best.k.name) + ' <small>' + gshort(best.k.grade) + ' grade</small></span><span class="vw-best-how">' + (best.k.rating ? 'Rated ' + best.k.rating + ' · beat a ' + best.o + ' · ' : 'Beat a ' + best.o + ' · ') + 'Round ' + best.rd + '</span></div><b class="vw-best-n">' + best.o + '</b></div>' : '') +
+      medalsHTML() + (best ? '<div class="gc vw-best"><div class="vw-best-l"><span class="eb">Highest rating beaten</span><span class="vw-best-who">' + esc(best.k.name) + ' <small>' + gshort(best.k.grade) + ' grade</small></span><span class="vw-best-how">' + (best.k.rating ? 'Rated ' + best.k.rating + ' · beat a ' + best.o + ' · ' : 'Beat a ' + best.o + ' · ') + 'Round ' + best.rd + '</span></div><b class="vw-best-n">' + best.o + '</b></div>' : '') +
       '<div class="vw-cols">' +
         card('Most points', 'Top 5 this weekend', leaders.map(function (k, i) { return '<li' + (i < 1 ? ' class="zn-row"' : '') + '><span>' + esc(k.name) + ' <small>' + gshort(k.grade) + '</small></span><b>' + P(k.score) + '</b></li>'; }), 'No points yet.') +
         card('Top 5 upsets', 'Biggest rating gaps our players beat', ups.slice(0, 5).map(row('beat')), 'No upsets yet.') +
@@ -762,7 +791,8 @@ document.addEventListener('click', function (e) {
         var PL = data.kids.filter(function (k) { return k.grade === gr; }).slice().sort(function (a, b) { return b.score - a.score || a.name.localeCompare(b.name); });
         h += '<tr class="gr"><td colspan="' + (data.rounds + 2) + '">' + gname(gr) + '</td></tr>';
         PL.forEach(function (p) {
-          h += '<tr><td>' + esc(p.name) + '</td><td class="n">' + dec(p.score) + '</td>' + p.rounds.map(function (r, j) {
+          var md = medalOf(p);
+          h += '<tr' + (md ? ' class="md-row"' : '') + '><td>' + esc(p.name) + (md ? '<span class="md-pill" title="' + esc(md.a) + '">' + (md.k === 'Class medal' ? 'Class medal' : 'Medal') + '</span>' : '') + '</td><td class="n">' + dec(p.score) + '</td>' + p.rounds.map(function (r, j) {
             var cl = p.colors && p.colors[j], orr = r && r !== 'bye' && p.opps ? p.opps[j] : null;
             if (!r) return '<td class="r"></td>';
             if (r === 'bye') return '<td class="r bye">H</td>';
