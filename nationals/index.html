@@ -798,7 +798,7 @@ document.addEventListener('click', function (e) {
   function ratingsHTML() {
     var up = 0, dn = 0, nw = 0;
     RATED.forEach(function (r) { if (r[2] == null) nw++; else if (r[3] > r[2]) up++; else if (r[3] < r[2]) dn++; });
-    var show = rtOpen ? RATED : RATED.slice(0, 8);
+    var show = rtOpen ? RATED : RATED.slice(0, 5);
     var li = function (r, i) {
       var d = r[2] == null ? null : r[3] - r[2];
       var cls = d == null ? 'nw' : d > 0 ? 'up' : d < 0 ? 'dn' : 'ev';
