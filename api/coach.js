@@ -448,7 +448,8 @@ ADMIN['timesheet.report'] = async (b, req, res, me) => {
   const rows = await q('select coach_id, day::text as day, club, hours, note from hours where day between $1 and $2 order by day', [start, last]);
   return { period_end: end, start, last, coaches: coaches.map((c) => ({ ...c, entries: rows.filter((r) => r.coach_id === c.id).map((r) => ({ day: r.day, club: r.club, hours: Number(r.hours), note: r.note })) })) };
 };
-ADMIN['hours.report'] = async (b) => {
+ADMIN['hours.report'] = async (b, req, res, me) => {
+  if (!me || String(me.email || '').toLowerCase() !== OWNER) throw bad('Only Coach Kiani can see hours', 403);
   const from = day(b.from) || '2000-01-01', to = day(b.to) || '2100-01-01';
   const rows = await q('select h.id, h.day::text as day, h.club, h.role, h.hours, h.note, c.name as coach, c.id as coach_id from hours h join coaches c on c.id = h.coach_id where h.day between $1 and $2 order by h.day desc, c.name', [from, to]);
   rows.forEach((r) => { r.hours = Number(r.hours); });
