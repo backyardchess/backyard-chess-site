@@ -497,6 +497,21 @@ i.cw{background:#fff;border:1px solid rgba(0,0,0,0.3)}i.cb{background:#000;borde
 .nr-tbl tr.md-row td{background:linear-gradient(90deg,rgba(255,215,120,0.10),rgba(199,155,255,0.06) 60%,transparent)}
 .md-pill{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:999px;font:800 11px 'Plus Jakarta Sans',sans-serif;letter-spacing:.04em;color:#0A0806;background:linear-gradient(90deg,#FFE9A8,#7FE7FF,#C79BFF,#FF8FDA);vertical-align:1px;white-space:nowrap}
 @media (max-width:760px){.nt-medals{padding:18px}.md-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.md-grid>:first-child{grid-column:1/-1}}
+@media (max-width:760px){.nt-medals{padding:16px;gap:12px}.nt-medals .h{font-size:24px}.md-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.md{flex-direction:row;align-items:center;text-align:left;gap:10px;padding:10px;border-radius:14px}.md-ring{width:40px;height:40px;margin:0;flex:0 0 auto;padding:2px}.md-ring>span{font-size:13px}.md>div{display:flex;flex-direction:column;gap:1px;min-width:0}.md b{font-size:15px}.md .md-g{font-size:11px}.md .md-a{display:none}.md .md-c{font-size:12px;font-weight:700;white-space:nowrap}.md-grid>:first-child .md-a{display:block;font-size:13px;white-space:nowrap}.md-grid>:first-child .md-c{display:none}.md .md-k{display:none}.md-grid>:first-child{grid-column:1/-1;padding:12px 14px}.md-grid>:first-child .md-ring{width:50px;height:50px}.md-grid>:first-child .md-ring>span{font-size:16px}.md-grid>:first-child b{font-size:18px}.md-grid>:first-child .md-k{display:block;font-size:10px}}
+@media (min-width:761px){.md>div{display:contents}.md .md-c{display:none}}
+.nt-rt{padding:clamp(16px,2vw,26px);display:flex;flex-direction:column;gap:14px}
+.rt-sum{display:flex;gap:8px;flex-wrap:wrap}.rt-sum span{padding:6px 12px;border-radius:999px;font-size:13px;font-weight:700;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.09);white-space:nowrap}
+.rt-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
+.rt-list li{display:grid;grid-template-columns:26px minmax(0,1fr) auto 66px;gap:10px;align-items:center;padding:9px 0;border-top:1px solid rgba(255,255,255,0.07);font-size:16px}
+.rt-list li>i{font-style:normal;color:rgba(255,255,255,0.4);font-size:13px;font-weight:700}
+.rt-list .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}.rt-list .nm small{font-weight:500;color:rgba(255,255,255,0.5);font-size:12px;margin-left:6px}
+.rt-list .ft{font-variant-numeric:tabular-nums;color:rgba(255,255,255,0.6);font-size:14px;white-space:nowrap}.rt-list .ft b{color:#fff}
+.rt-d{justify-self:end;font-weight:800;font-variant-numeric:tabular-nums;padding:3px 9px;border-radius:999px;font-size:14px;white-space:nowrap}
+.rt-d.up{color:#8BE29B;background:rgba(139,226,155,0.12)}.rt-d.dn{color:#FF8A80;background:rgba(255,138,128,0.1)}.rt-d.ev{color:rgba(255,255,255,0.6);background:rgba(255,255,255,0.06)}.rt-d.nw{color:#FFC83D;background:rgba(255,200,61,0.12)}
+.rt-list li.top{border-top:0;margin:0 -14px 4px;padding:12px 14px;border-radius:14px;border:1px solid transparent;background:linear-gradient(#14111B,#14111B) padding-box,linear-gradient(115deg,#FFE9A8,#7FE7FF,#C79BFF,#FF8FDA) border-box;font-size:18px}
+.rt-more{all:unset;cursor:pointer;align-self:center;padding:10px 18px;border-radius:999px;border:1px solid rgba(255,255,255,0.18);font-weight:700;font-size:14px}
+.nr-tbl .rt-u{display:block;font-size:11px;font-weight:600;color:rgba(255,255,255,0.5);white-space:nowrap}.nr-tbl .rt-u em{font-style:normal;font-weight:800}.nr-tbl .rt-u em.up{color:#8BE29B}.nr-tbl .rt-u em.dn{color:#FF8A80}
+@media (max-width:760px){.rt-list li{grid-template-columns:20px minmax(0,1fr) auto 56px;gap:8px;font-size:15px}.rt-list .ft{font-size:12px}.rt-list li.top{font-size:16px;padding:10px 12px;margin:0 -12px 4px}.rt-sum{gap:6px;flex-wrap:nowrap}.rt-sum span{font-size:12px;padding:5px 9px}.rt-d{font-size:13px;padding:3px 7px}}
 @media (prefers-reduced-motion:reduce){.md-ring,.pg{animation:none}}
 .nr-dim{color:rgba(255,255,255,0.4)}
 @media (max-width:960px){.nt-g4{grid-template-columns:repeat(2,minmax(0,1fr))}.nt-g3{grid-template-columns:minmax(0,1fr)}}
@@ -719,7 +734,79 @@ document.addEventListener('click', function (e) {
   var medalOf = function (k) { for (var i = 0; i < MEDALS.length; i++) { var m = MEDALS[i]; if (m.id === k.id || (m.n === k.name && m.g === k.grade)) return m; } return null; };
   function medalsHTML() {
     return '<div class="nt-medals"><div style="display:flex;flex-direction:column;gap:8px"><span class="eb">Medal winners</span><h3 class="h">' + MEDALS.length + ' BYC <span class="pg">medals.</span></h3></div>' +
-      '<div class="md-grid">' + MEDALS.map(function (m) { return '<div class="md"><span class="md-ring"><span><i class="pg">' + esc(m.r) + '</i></span></span><b>' + esc(m.n) + '</b><span class="md-g">' + gshort(m.g) + ' grade</span><span class="md-a">' + esc(m.a) + '</span><span class="md-k pg">' + esc(m.k) + '</span></div>'; }).join('') + '</div></div>';
+      '<div class="md-grid">' + MEDALS.map(function (m) { return '<div class="md"><span class="md-ring"><span><i class="pg">' + esc(m.r) + '</i></span></span><div><b>' + esc(m.n) + '</b><span class="md-g">' + gshort(m.g) + ' grade</span><span class="md-a">' + esc(m.a) + '</span><span class="md-c">' + esc(m.a.replace(/^\S+ in /, '')) + '</span><span class="md-k pg">' + esc(m.k) + '</span></div></div>'; }).join('') + '</div></div>';
+  }
+
+  // official US Chess ratings for Nationals 2026 (rated Dec 14): [name, grade, before, after]; before null = first rating
+  var RATED = [
+    ['Myron B.','2',907,1203],
+    ['Nico A.','6',249,487],
+    ['Krish D.','5',206,425],
+    ['Kyle W.','3',347,530],
+    ['George P.','6',401,574],
+    ['Lucas M.','3',637,784],
+    ['Reyansh M.','6',195,319],
+    ['Jude F.','5',615,738],
+    ['Bodhi H.','7',960,1081],
+    ['Ayden A.','7',627,712],
+    ['Caroline W.','4',599,677],
+    ['Leela K.','5',116,193],
+    ['Amir M.','2',137,211],
+    ['Dylan D.','5',780,852],
+    ['Penn C.','7',546,611],
+    ['Charlotte A.','4',513,577],
+    ['Angad P.','5',301,359],
+    ['Zakariya K.','6',1001,1056],
+    ['Jack C.','6',190,241],
+    ['Maisie B.','5',1032,1082],
+    ['Xander B.','6',1000,1049],
+    ['Mihai H.','4',1245,1280],
+    ['Ari R.','4',245,273],
+    ['Elon M.','5',916,941],
+    ['Sawyer A.','6',659,684],
+    ['Tristan S.','12',1758,1782],
+    ['Joseph H.','7',663,682],
+    ['Shyam G.','6',1013,1020],
+    ['Ulas S.','6',964,965],
+    ['Boris E.','7',919,919],
+    ['Landon W.','7',988,988],
+    ['Mark K.','5',773,772],
+    ['Panos K.','7',1006,1003],
+    ['Viaan G.','6',713,702],
+    ['Knox W.','7',917,890],
+    ['Gus B.','8',1718,1690],
+    ['Aarav M.','6',699,669],
+    ['Stowe F.','6',855,824],
+    ['Jackson G.','5',605,573],
+    ['Danny A.','4',603,569],
+    ['Matthew L.','8',998,962],
+    ['Finley B.','6',652,615],
+    ['Grant B.','6',722,675],
+    ['Maverick L.','6',699,647],
+    ['Alex J.','7',1127,1070],
+    ['David C.','6',null,878],
+    ['May D.','2',null,109],
+    ['Nikolas F.','1',null,617],
+    ['Samarth R.','2',null,101],
+    ['Sean S.','4',null,448],
+    ['Vishal R.','4',null,101]
+  ];
+  var rtOf = function (k) { for (var i = 0; i < RATED.length; i++) if (RATED[i][0] === k.name && RATED[i][1] === k.grade) return RATED[i]; return null; };
+  var rtOpen = false;
+  function ratingsHTML() {
+    var up = 0, dn = 0, nw = 0;
+    RATED.forEach(function (r) { if (r[2] == null) nw++; else if (r[3] > r[2]) up++; else if (r[3] < r[2]) dn++; });
+    var show = rtOpen ? RATED : RATED.slice(0, 8);
+    var li = function (r, i) {
+      var d = r[2] == null ? null : r[3] - r[2];
+      var cls = d == null ? 'nw' : d > 0 ? 'up' : d < 0 ? 'dn' : 'ev';
+      var txt = d == null ? 'New' : d > 0 ? '+' + d : d < 0 ? '−' + Math.abs(d) : '±0';
+      return '<li' + (i === 0 ? ' class="top"' : '') + '><i>' + (i + 1) + '</i><span class="nm">' + esc(r[0]) + '<small>' + gshort(r[1]) + '</small></span><span class="ft">' + (r[2] == null ? 'First · ' : r[2] + ' → ') + '<b>' + r[3] + '</b></span><span class="rt-d ' + cls + '">' + txt + '</span></li>';
+    };
+    return '<div class="gc nt-rt"><div style="display:flex;flex-direction:column;gap:8px"><span class="eb">New US Chess ratings</span><h3 class="h" style="font-size:clamp(24px,3vw,34px)">' + up + ' ratings <span class="pg">went up.</span></h3></div>' +
+      '<div class="rt-sum"><span style="color:#8BE29B">▲ ' + up + ' up</span><span style="color:#FF8A80">▼ ' + dn + ' down</span><span style="color:#FFC83D">★ ' + nw + ' first ratings</span></div>' +
+      '<ol class="rt-list">' + show.map(li).join('') + '</ol>' +
+      '<button type="button" class="rt-more" id="rt-more">' + (rtOpen ? 'Show less' : 'Show all ' + RATED.length) + '</button></div>';
   }
   function avg(a) { return a.length ? Math.round(a.reduce(function (t, x) { return t + x; }, 0) / a.length) : 0; }
 
@@ -755,7 +842,7 @@ document.addEventListener('click', function (e) {
     var card = function (title, note, list, empty) { return '<div class="gc vw-card"><span class="eb">' + title + '</span><span class="vw-note">' + note + '</span>' + (list.length ? '<ol class="vw-list">' + list.join('') + '</ol>' : '<div class="vw-dim">' + empty + '</div>') + '</div>'; };
     return '<div class="vw-top"><div><span class="eb">Backyard Chess Club</span><h2 class="h vw-h">' + head + '</h2><p class="vw-sub">' + sub + '</p></div>' +
         '<div class="vw-rd"><b>Round ' + cur + '</b><span>' + (data.updated ? 'Updated ' + new Date(data.updated).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'Live') + '</span><a class="nr-viewbtn" href="https://www.uschess.org/results/2026/k12/" target="_blank" rel="noopener" style="text-decoration:none;margin-top:8px">Official results ↗</a></div></div>' +
-      medalsHTML() + (best ? '<div class="gc vw-best"><div class="vw-best-l"><span class="eb">Highest rating beaten</span><span class="vw-best-who">' + esc(best.k.name) + ' <small>' + gshort(best.k.grade) + ' grade</small></span><span class="vw-best-how">' + (best.k.rating ? 'Rated ' + best.k.rating + ' · beat a ' + best.o + ' · ' : 'Beat a ' + best.o + ' · ') + 'Round ' + best.rd + '</span></div><b class="vw-best-n">' + best.o + '</b></div>' : '') +
+      medalsHTML() + ratingsHTML() + (best ? '<div class="gc vw-best"><div class="vw-best-l"><span class="eb">Highest rating beaten</span><span class="vw-best-who">' + esc(best.k.name) + ' <small>' + gshort(best.k.grade) + ' grade</small></span><span class="vw-best-how">' + (best.k.rating ? 'Rated ' + best.k.rating + ' · beat a ' + best.o + ' · ' : 'Beat a ' + best.o + ' · ') + 'Round ' + best.rd + '</span></div><b class="vw-best-n">' + best.o + '</b></div>' : '') +
       '<div class="vw-cols">' +
         card('Most points', 'Top 5 this weekend', leaders.map(function (k, i) { return '<li' + (i < 1 ? ' class="zn-row"' : '') + '><span>' + esc(k.name) + ' <small>' + gshort(k.grade) + '</small></span><b>' + P(k.score) + '</b></li>'; }), 'No points yet.') +
         card('Top 5 upsets', 'Biggest rating gaps our players beat', ups.slice(0, 5).map(row('beat')), 'No upsets yet.') +
@@ -764,6 +851,11 @@ document.addEventListener('click', function (e) {
       '<div class="vw-tiles">' + tiles.map(function (t) { return '<div class="gc vw-tile"><b>' + t[0] + '</b><span>' + t[1] + '</span>' + (t[2] ? '<span class="vw-who">' + t[2] + '</span>' : '') + '</div>'; }).join('') + '</div>';
   }
 
+  function rtCell(p) {
+    var r = rtOf(p); if (!r) return '';
+    var d = r[2] == null ? null : r[3] - r[2];
+    return '<span class="rt-u">New rating ' + r[3] + (d == null ? ' · first' : d ? ' <em class="' + (d > 0 ? 'up' : 'dn') + '">' + (d > 0 ? '+' + d : '−' + Math.abs(d)) + '</em>' : '') + '</span>';
+  }
   function renderTable() {
     var out = $('nr-out'); if (!out || !data) return;
     var g = $('nr-grade').value, h = '';
@@ -792,7 +884,7 @@ document.addEventListener('click', function (e) {
         h += '<tr class="gr"><td colspan="' + (data.rounds + 2) + '">' + gname(gr) + '</td></tr>';
         PL.forEach(function (p) {
           var md = medalOf(p);
-          h += '<tr' + (md ? ' class="md-row"' : '') + '><td>' + esc(p.name) + (md ? '<span class="md-pill" title="' + esc(md.a) + '">' + (md.k === 'Class medal' ? 'Class medal' : 'Medal') + '</span>' : '') + '</td><td class="n">' + dec(p.score) + '</td>' + p.rounds.map(function (r, j) {
+          h += '<tr' + (md ? ' class="md-row"' : '') + '><td>' + esc(p.name) + (md ? '<span class="md-pill" title="' + esc(md.a) + '">' + (md.k === 'Class medal' ? 'Class medal' : 'Medal') + '</span>' : '') + rtCell(p) + '</td><td class="n">' + dec(p.score) + '</td>' + p.rounds.map(function (r, j) {
             var cl = p.colors && p.colors[j], orr = r && r !== 'bye' && p.opps ? p.opps[j] : null;
             if (!r) return '<td class="r"></td>';
             if (r === 'bye') return '<td class="r bye">H</td>';
@@ -822,6 +914,7 @@ document.addEventListener('click', function (e) {
   }
 
   document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('#rt-more')) { rtOpen = !rtOpen; var d = $('nr-dash'); if (d) d.innerHTML = dashHTML(); return; }
     var t = e.target.closest && e.target.closest('.nr-tab'); if (!t) return;
     view = t.getAttribute('data-v');
     document.querySelectorAll('.nr-tab').forEach(function (x) { x.setAttribute('aria-selected', x === t ? 'true' : 'false'); });
