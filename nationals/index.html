@@ -515,6 +515,7 @@ i.cw{background:#fff;border:1px solid rgba(0,0,0,0.3)}i.cb{background:#000;borde
 @media (max-width:760px){.rt-list li{grid-template-columns:20px minmax(0,1fr) auto 56px;gap:8px;font-size:15px}.rt-list .ft{font-size:12px}.rt-list li.top{font-size:16px;padding:10px 12px;margin:0 -12px 4px}.rt-sum{gap:6px;flex-wrap:nowrap}.rt-sum span{font-size:12px;padding:5px 9px}.rt-d{font-size:13px;padding:3px 7px}}
 @media (prefers-reduced-motion:reduce){.md-ring,.pg{animation:none}}
 #nr-head{position:sticky;top:0;z-index:6;overflow:hidden;background:#FFC83D;border-radius:12px;box-shadow:0 10px 24px -10px rgba(0,0,0,0.9),0 0 22px -6px rgba(255,200,61,0.55);pointer-events:none}#nr-out .nr-tbl tr:first-child th,#nr-head th{background:#FFC83D;color:#0A0806;font-size:13px;font-weight:800;letter-spacing:.12em;padding-top:14px;padding-bottom:14px}#nr-out .nr-tbl tr:first-child th:first-child,#nr-head th:first-child{border-radius:12px 0 0 12px}#nr-out .nr-tbl tr:first-child th:last-child,#nr-head th:last-child{border-radius:0 12px 12px 0}#nr-head table{table-layout:fixed;margin:0}#nr-head th{white-space:nowrap}
+.st-reg{display:inline-flex;align-items:center;gap:14px;margin-top:18px;padding:14px 22px;border-radius:999px;border:1.5px solid transparent;background:linear-gradient(#14111B,#0B0A0F) padding-box,linear-gradient(115deg,#FFE9A8,#FFB800,#FFFFFF,#7FE7FF,#C79BFF,#FF8FDA,#FFD36B) border-box;animation:stGlow 2.4s ease-in-out infinite alternate;color:#fff;text-decoration:none;white-space:nowrap;transition:transform .3s cubic-bezier(.2,.8,.2,1)}.st-reg:hover{transform:translateY(-2px)}.st-t{display:flex;flex-direction:column;gap:2px;line-height:1.15}.st-t b{font:800 18px Urbanist,sans-serif}.st-lim{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;background:linear-gradient(90deg,#FFE9A8,#FFB800,#FF8FDA);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:2px}.st-t small{font-size:12px;font-weight:600;color:rgba(255,255,255,0.65)}.st-ar{font-size:20px;background:linear-gradient(90deg,#7FE7FF,#C79BFF,#FF8FDA);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}.st-dot{width:10px;height:10px;border-radius:50%;flex:0 0 auto;background:conic-gradient(#FFE9A8,#FFB800,#FFFFFF,#7FE7FF,#C79BFF,#FF8FDA,#FFD36B,#FFE9A8);animation:stPulse 1.6s ease-out infinite}@keyframes stPulse{0%{box-shadow:0 0 0 0 rgba(255,215,120,0.75)}100%{box-shadow:0 0 0 10px rgba(127,231,255,0)}}@keyframes stGlow{from{box-shadow:0 0 16px -4px rgba(255,215,120,0.7),0 0 26px -10px rgba(127,231,255,0.5)}to{box-shadow:0 0 30px 0 rgba(255,215,120,0.6),0 0 40px -6px rgba(127,231,255,0.6)}}@media (max-width:760px){.st-reg{gap:10px;padding:12px 16px}.st-t b{font-size:16px}}
 .nr-dim{color:rgba(255,255,255,0.4)}
 @media (max-width:960px){.nt-g4{grid-template-columns:repeat(2,minmax(0,1fr))}.nt-g3{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){.nt-stat{padding:18px}.nt-stat .num{font-size:24px}.nt-g2{grid-template-columns:minmax(0,1fr)}.nt-sec{padding-bottom:72px}}
@@ -536,22 +537,6 @@ i.cw{background:#fff;border:1px solid rgba(0,0,0,0.3)}i.cb{background:#000;borde
     </div>
   </div>
 </section>
-
-<section class="nt-sec" id="thanks">
-  <div class="wrap">
-    <div class="gc" style="padding:clamp(22px,3vw,40px);display:flex;flex-direction:column;gap:14px">
-      <span class="eb">Thank you</span>
-      <h2 class="h nt-h2" style="white-space:nowrap;font-size:clamp(26px,7.4vw,56px)">A weekend <span class="pg">well done.</span></h2>
-      <p class="nt-p" style="display:flex;flex-direction:column;gap:10px;margin:0">
-        <span class="nt-ln">Congratulations to every BYC player who competed at Nationals.</span>
-        <span class="nt-ln">We saw great attitudes all weekend, even when results didn’t go our way.</span>
-        <span class="nt-ln">Thank you to our parents for your support from the first round to awards.</span>
-        <span class="nt-ln">And thank you to our coaches for an amazing weekend of analyzing games.</span>
-      </p>
-    </div>
-  </div>
-</section>
-
 <footer style="position:relative;border-top:1px solid rgba(255,255,255,0.08);padding:60px 0 36px">
   <div class="wrap" style="display:flex;flex-wrap:wrap;gap:40px;justify-content:space-between">
     <div style="flex:1 1 260px;display:flex;flex-direction:column;gap:14px">
@@ -734,7 +719,7 @@ document.addEventListener('click', function (e) {
     var leaders = K.filter(function (k) { return k.score > 0; }).sort(function (x, y) { return y.score - x.score || x.name.localeCompare(y.name); }).slice(0, 5);
     var row = function (verb) { return function (e, i) { return '<li' + (i < 1 ? ' class="zn-row"' : '') + '><span>' + esc(e.k.name) + '<small class="sub">' + e.k.rating + ' ' + verb + ' ' + e.o + ' · Rd ' + e.rd + '</small></span><b>+' + e.gap + '<small class="sub">rating gap</small></b></li>'; }; };
     var card = function (title, note, list, empty) { return '<div class="gc vw-card"><span class="eb">' + title + '</span><span class="vw-note">' + note + '</span>' + (list.length ? '<ol class="vw-list">' + list.join('') + '</ol>' : '<div class="vw-dim">' + empty + '</div>') + '</div>'; };
-    return '<div class="vw-top"><div><span class="eb">Backyard Chess Club</span><h2 class="h vw-h"><span class="pg">' + head + '</span></h2></div>' +
+    return '<div class="vw-top"><div><span class="eb">Backyard Chess Club</span><h2 class="h vw-h"><span class="pg">' + head + '</span></h2><a class="st-reg" href="https://chessregister.com/register?event_key=o6kcYrrhSwhtIBObAlgmc81V04Ucuw73-2nkGVypuPY%3D" target="_blank" rel="noopener"><span class="st-dot" aria-hidden="true"></span><span class="st-t"><i class="st-lim">Limited spots available</i><b>Register for Florida States</b><small>Jan 16–17 · $50 until Dec 18</small></span><span class="st-ar" aria-hidden="true">→</span></a></div>' +
         '<div class="vw-rd"><a class="nr-viewbtn" href="https://www.uschess.org/results/2026/k12/" target="_blank" rel="noopener" style="text-decoration:none;margin-top:8px">Official results ↗</a></div></div>' +
       medalsHTML() + ratingsHTML() + (best ? '<div class="gc vw-best"><div class="vw-best-l"><span class="eb">Highest rating beaten</span><span class="vw-best-who">' + esc(best.k.name) + ' <small>' + gshort(best.k.grade) + ' grade</small></span><span class="vw-best-how">' + (best.k.rating ? 'Rated ' + best.k.rating + ' · beat a ' + best.o + ' · ' : 'Beat a ' + best.o + ' · ') + 'Round ' + best.rd + '</span></div><b class="vw-best-n">' + best.o + '</b></div>' : '') +
       '<div class="vw-cols">' +
