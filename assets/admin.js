@@ -365,9 +365,9 @@
       tm = dt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' });
     var tags = [];
     if (o.kind === 'suites') tags.push('<span class="rst">Suites page</span>');
-    if (o.host) tags.push('<span class="rst gold">Host family</span>');
+    if (o.host) tags.push('<span class="rst host">Host family</span>');
     if (o.discount) tags.push('<span class="rst gold">−' + money(o.discount) + ' discount</span>');
-    if (o.pricing === 'regular') tags.push('<span class="rst warn">Late</span>');
+    if (o.pricing === 'regular') tags.push('<span class="rst late">Late</span>');
     return '<button class="ocard" data-sid="' + esc(o.sid) + '" data-name="' + esc((o.kids[0] || {}).student || o.parent) + '">' +
       '<div class="odate"><small>' + esc(mon) + '</small><b>' + esc(day) + '</b><i>#' + String(o.no).padStart(3, '0') + '</i></div>' +
       '<div class="omain"><div class="otop"><b>' + esc(o.parent || 'Unknown') + '</b><span class="ototal">' + money(o.total) + '</span></div>' +
@@ -404,7 +404,7 @@
     h += '<div class="rstags">' +
       (d.kind === 'suites' ? '<span class="rst">Suites page: ' + esc(me.suites || '') + '</span>' : skipped ? '<span class="rst warn">Took off ' + esc(skipped) + ' Suite' + (skipped.indexOf(',') > -1 ? 's' : '') + '</span>' : '<span class="rst ok">Both Suites</span>') +
       (missing ? '<span class="rst warn">Prorated: missing ' + esc(missing) + '</span>' : d.kind === 'suites' ? '' : '<span class="rst ok">No missed classes</span>') +
-      (d.pricing === 'regular' ? '<span class="rst warn">Late</span>' : '') + (d.host ? '<span class="rst gold">Host family</span>' : '') + (d.discounts.length ? d.discounts.map(function (x) { return '<span class="rst gold">' + esc(x.name) + '</span>'; }).join('') : '') +
+      (d.pricing === 'regular' ? '<span class="rst late">Late</span>' : '') + (d.host ? '<span class="rst host">Host family</span>' : '') + (d.discounts.length ? d.discounts.map(function (x) { return '<span class="rst gold">' + esc(x.name) + '</span>'; }).join('') : '') +
       (d.refunded ? '<span class="rst bad">Refunded ' + money(d.refunded) + '</span>' : '') + '</div>';
     h += '<div class="rsbox">' + row('Paid', money(d.total), 'big') + (d.discount ? row('Before discounts', money(d.subtotal)) + row('Discounts', '−' + money(d.discount)) : '') +
       row('When', esc(when)) + (d.card ? row('Card', esc(d.card)) : '') + (others.length ? row('Same checkout', esc(others.join(', '))) : '') + '</div>';
