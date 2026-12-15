@@ -280,7 +280,7 @@ module.exports._regDetail = regDetail;
 async function clubs() {
   const [sess] = await q("select session from registrations where session <> '' group by session order by max(paid_at) desc limit 1");
   const players = await q('select id, first, last, club, grade, rating from players where active order by club, rating desc nulls last, first');
-  const regs = sess ? await q('select student, player_id, session_id as sid, n, club from registrations where session = $1', [sess.session]) : [];
+  const regs = sess ? await q("select r.student, r.player_id, r.session_id as sid, r.n, r.grade, coalesce(nullif(p.club, ''), r.club) as club from registrations r left join players p on p.id = r.player_id where r.session = $1", [sess.session]) : [];
   let hsuCreditUsed = false; try { hsuCreditUsed = !!(await q("select 1 from family_credit_uses where key = 'hsu-2026-12'"))[0]; } catch (e) {}
   return { session: sess ? sess.session : '', players, regs, hsuCreditUsed };
 }

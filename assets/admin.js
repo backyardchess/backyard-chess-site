@@ -283,26 +283,25 @@
     ['Magnus', 'Magnus', 'Thursday', 4, 'Grace', 'Nick, Maroula', 'Elijah, Cole', '4555 Anson Ln'],
     ['Windermere', 'Kasparov', 'Thursday', 3, 'Durga', 'Karim', 'Nihaal', '9135 Balmoral Mews Sq'],
     ['Dr. Phillips', 'Karpov', 'Sunday', 1, 'Sunil', 'Karim', 'Nihaal', '8059 Chilton Dr']];
-  // registered without an online checkout
-  var MANUAL = [[/^charlotte$/i, /^a/i, 'Paid through dental'], [/^sawyer$/i, /^a/i, 'Paid through dental'], [/^nico$/i, /^ar/i, 'Prepaid last session']];
   var C = { open: '', only: false };
-  function norm(s) { return String(s || '').toLowerCase().replace(/[^a-z ]/g, '').replace(/\s+/g, ' ').trim(); }
-  function status(p, regs) {
-    var r = regs.filter(function (x) { return x.player_id === p.id; })[0];
-    if (!r) { var full = norm(p.first + ' ' + p.last), short = norm(p.first + ' ' + String(p.last || '').charAt(0));
-      r = regs.filter(function (x) { var n = norm(x.student), parts = n.split(' '); return n === full || (parts[0] + ' ' + (parts[parts.length - 1] || '').charAt(0)) === short; })[0]; }
-    if (r && /^manual-dental/.test(r.sid)) return { k: 'comp', t: 'Paid through dental' };
-    if (r && /^manual/.test(r.sid)) return { k: 'comp', t: 'Registered by Coach Kiani' };
-    if (r) return { k: 'paid', t: 'Paid', sid: r.sid, n: r.n };
-    for (var i = 0; i < MANUAL.length; i++) if (MANUAL[i][0].test(p.first || '') && MANUAL[i][1].test(p.last || '')) return { k: 'comp', t: MANUAL[i][2] };
-    return { k: 'no', t: 'Not registered' };
+  // Registered = has a registration row, exactly like the coach portal roster
+  function status(r) {
+    if (!r) return { k: 'no', t: 'Not registered' };
+    if (/^manual-dental/.test(r.sid)) return { k: 'comp', t: 'Paid through dental' };
+    if (/^manual-prepaid/.test(r.sid)) return { k: 'comp', t: 'Prepaid last session' };
+    if (/^manual/.test(r.sid)) return { k: 'comp', t: 'Registered by Coach Kiani' };
+    return { k: 'paid', t: 'Paid', sid: r.sid, n: r.n };
   }
   function clubsHTML() {
     if (C.err) return '<div class="card"><p class="muted">' + esc(C.err) + '</p></div>';
     if (!C.d) return '<div class="card"><p class="muted">Loading clubs…</p></div>';
     var d = C.d, total = 0, reg = 0;
     var groups = CLUBINFO.map(function (ci) {
-      var ps = d.players.filter(function (p) { return p.club === ci[0]; }).map(function (p) { return { p: p, s: status(p, d.regs) }; });
+      var cr = d.regs.filter(function (r) { return r.club === ci[0]; }), seen = {};
+      var ps = d.players.filter(function (p) { return p.club === ci[0]; }).map(function (p) { var r = cr.filter(function (x) { return x.player_id === p.id; })[0]; if (r) seen[r.sid + '|' + r.n] = 1; return { p: p, s: status(r) }; });
+      // registered kids the portal doesn't list as players in this club still count, same as /coach
+      cr.forEach(function (r) { if (seen[r.sid + '|' + r.n]) return; var nm = String(r.student || '').trim().split(/\s+/); ps.push({ p: { id: 0, first: nm[0] || '', last: nm.slice(1).join(' '), grade: r.grade || '', rating: 0 }, s: status(r) }); });
+      var dup = {}; ps = ps.filter(function (x) { if (x.s.k === 'no') return true; var k = x.s.sid ? x.s.sid + '|' + x.s.n : (x.p.first + x.p.last).toLowerCase() + x.s.t; if (dup[k]) return false; dup[k] = 1; return true; });
       var r = ps.filter(function (x) { return x.s.k !== 'no'; }).length, rated = ps.filter(function (x) { return x.p.rating > 0; });
       total += ps.length; reg += r;
       return { ci: ci, ps: ps, reg: r, avg: rated.length ? Math.round(rated.reduce(function (s, x) { return s + x.p.rating; }, 0) / rated.length) : 0 };
