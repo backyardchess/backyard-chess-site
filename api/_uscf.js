@@ -18,6 +18,7 @@ async function lookup(first, last) {
   } finally { clearTimeout(t); }
 }
 
+// Ratings from the Nationals page are newer than US Chess until Nationals is rated, so lookups don't overwrite them before Dec 22.
 // Look up players not checked in the last 7 days (a few per call so pages stay fast).
 async function refresh(q, limit = 6, ids) {
   const rows = ids && ids.length
@@ -27,7 +28,7 @@ async function refresh(q, limit = 6, ids) {
   await Promise.all(rows.map(async (p) => {
     try {
       const m = await lookup(p.first, p.last);
-      if (m && m.id) { found++; await q('update players set uscf_id = $1, rating = coalesce($2, rating), uscf_checked = now(), uscf_note = $3 where id = $4', [m.id, m.rating, '', p.id]); }
+      if (m && m.id) { found++; await q('update players set uscf_id = $1, rating = case when now() < timestamptz \'2026-12-22\' then rating else coalesce($2, rating) end, uscf_checked = now(), uscf_note = $3 where id = $4', [m.id, m.rating, '', p.id]); }
       else await q('update players set uscf_checked = now(), uscf_note = $1 where id = $2', [m && m.ambiguous ? m.ambiguous + ' FL matches' : 'Not found', p.id]);
     } catch (e) { console.error('uscf lookup', p.id, e && e.message); }
   }));
