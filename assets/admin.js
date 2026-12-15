@@ -277,12 +277,12 @@
   // ---------- clubs at a glance ----------
   // club details from the Winter 2026 sheet (database club name → what everyone calls it)
   var CLUBINFO = [
-    ['Winter Park', 'Tal', 'Monday', 2, 'Katie', 'Phil, Maroula', 'Evan, Cole, Knox', '1647 Barcelona Wy'],
-    ['Audubon Park', 'Capablanca', 'Wednesday', 2, 'Nikki', 'Phil, Maroula', 'Elijah', '2312 Randall Rd'],
+    ['Winter Park', 'Tal', 'Monday', 2, 'Katie', 'Phil, Maroula', 'Cole, Knox', '1647 Barcelona Wy'],
+    ['Audubon Park', 'Capablanca', 'Tuesday', 2, 'Bronwyn', 'Kiani', '—', '1935 Lakeside Dr'],
     ['Fischer', 'Fischer', 'Thursday', 3, 'Pooja', 'Vikram, Ki', 'Anson, Cole', '4537 Anson Ln'],
     ['Magnus', 'Magnus', 'Thursday', 4, 'Grace', 'Nick, Maroula', 'Elijah, Cole', '4555 Anson Ln'],
-    ['Windermere', 'Kasparov', 'Thursday', 3, 'Durga', 'Karim', 'Nihaal', '10018 Serene Waters Ct'],
-    ['Dr. Phillips', 'Karpov', 'Sunday', 1, 'Sunil', 'Karim', 'Nihaal', '8588 Chilton Dr']];
+    ['Windermere', 'Kasparov', 'Thursday', 3, 'Durga', 'Karim', 'Nihaal', '9135 Balmoral Mews Sq'],
+    ['Dr. Phillips', 'Karpov', 'Sunday', 1, 'Sunil', 'Karim', 'Nihaal', '8059 Chilton Dr']];
   // registered without an online checkout
   var MANUAL = [[/^charlotte$/i, /^a/i, 'Dental trade'], [/^sawyer$/i, /^a/i, 'Dental trade'], [/^nico$/i, /^ar/i, 'Prepaid last session']];
   var C = { open: '', only: false };
