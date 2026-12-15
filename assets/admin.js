@@ -291,6 +291,8 @@
     var r = regs.filter(function (x) { return x.player_id === p.id; })[0];
     if (!r) { var full = norm(p.first + ' ' + p.last), short = norm(p.first + ' ' + String(p.last || '').charAt(0));
       r = regs.filter(function (x) { var n = norm(x.student), parts = n.split(' '); return n === full || (parts[0] + ' ' + (parts[parts.length - 1] || '').charAt(0)) === short; })[0]; }
+    if (r && /^manual-dental/.test(r.sid)) return { k: 'comp', t: 'Paid through dental' };
+    if (r && /^manual/.test(r.sid)) return { k: 'comp', t: 'Registered by Coach Kiani' };
     if (r) return { k: 'paid', t: 'Paid', sid: r.sid, n: r.n };
     for (var i = 0; i < MANUAL.length; i++) if (MANUAL[i][0].test(p.first || '') && MANUAL[i][1].test(p.last || '')) return { k: 'comp', t: MANUAL[i][2] };
     return { k: 'no', t: 'Not registered' };
@@ -418,6 +420,7 @@
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.reg[data-sid], .ocard[data-sid], .creg[data-sid]'); if (!b) return;
     var name = b.getAttribute('data-name');
+    if (/^manual-dental/.test(b.getAttribute('data-sid') || '')) { regSheet(name, '<h2>' + esc(name) + '</h2><p class="muted">Registered through the Anderson Dental trade.<br>No online payment.</p>'); return; }
     if (!b.getAttribute('data-sid')) { regSheet(name, '<h2>' + esc(name) + '</h2><p class="muted">No online checkout on file for this student.</p>'); return; }
     regSheet(name, '<p class="muted" style="padding:40px 0;text-align:center">Loading ' + esc(name) + '…</p>');
     api('reg.detail', { sid: b.getAttribute('data-sid'), n: b.getAttribute('data-n') }).then(function (d) { if (document.getElementById('regsheet')) regSheet(name, regView(name, d)); },
