@@ -92,6 +92,10 @@
       (d.clubs.length ? d.clubs.map(function (c) { return '<div class="club"><b>' + esc(c.club) + '</b><div class="track"><i class="' + (c.full ? 'full' : '') + '" style="width:' + Math.min(100, (c.kids / 12) * 100).toFixed(0) + '%"></i></div><small>' + c.kids + (c.full ? ' full' : ' kids') + '</small></div>'; }).join('') : '<p class="empty">No players on the roster yet.</p>') +
       (d.session ? '<p class="muted" style="margin:12px 0 0;font-size:13px">' + esc(d.session) + ': ' + d.regs.reduce(function (s, r) { return s + r.n; }, 0) + ' students registered online.</p>' : '') + '</div></section>';
 
+    // clubs at a glance
+    h += '<section class="sec" id="glance"><div class="sh"><h2>Clubs <span class="g">at a glance</span></h2><small id="clsum"></small></div><div id="clbody">' + clubsHTML() + '</div></section>';
+    if (!C.d && !C.loading) { C.loading = true; api('clubs').then(function (r) { C.d = r; C.loading = false; drawClubs(); }, function (e) { C.loading = false; C.err = e.message; drawClubs(); }); }
+
     // orders (every paid online checkout), filterable
     h += '<section class="sec" id="orders"><div class="sh"><h2>Orders</h2><small id="ordsum"></small></div><div id="ordbody">' + ordersHTML() + '</div></section>';
     if (!O.d && !O.loading) { O.loading = true; api('orders').then(function (r) { O.d = r.orders; O.loading = false; drawOrders(); }, function (e) { O.loading = false; O.err = e.message; drawOrders(); }); }
@@ -270,6 +274,67 @@
     return { stop: function () { alive = false; cancelAnimationFrame(raf); window.removeEventListener('resize', onR); } };
   }
 
+  // ---------- clubs at a glance ----------
+  // club details from the Winter 2026 sheet (database club name → what everyone calls it)
+  var CLUBINFO = [
+    ['Winter Park', 'Tal', 'Monday', 2, 'Katie', 'Phil, Maroula', 'Evan, Cole, Knox', '1647 Barcelona Wy'],
+    ['Audubon Park', 'Capablanca', 'Wednesday', 2, 'Nikki', 'Phil, Maroula', 'Elijah', '2312 Randall Rd'],
+    ['Fischer', 'Fischer', 'Thursday', 3, 'Pooja', 'Vikram, Ki', 'Anson, Cole', '4537 Anson Ln'],
+    ['Magnus', 'Magnus', 'Thursday', 4, 'Grace', 'Nick, Maroula', 'Elijah, Cole', '4555 Anson Ln'],
+    ['Windermere', 'Kasparov', 'Thursday', 3, 'Durga', 'Karim', 'Nihaal', '10018 Serene Waters Ct'],
+    ['Dr. Phillips', 'Karpov', 'Sunday', 1, 'Sunil', 'Karim', 'Nihaal', '8588 Chilton Dr']];
+  // registered without an online checkout
+  var MANUAL = [[/^charlotte$/i, /^a/i, 'Dental trade'], [/^sawyer$/i, /^a/i, 'Dental trade'], [/^nico$/i, /^ar/i, 'Prepaid last session']];
+  var C = { open: '', only: false };
+  function norm(s) { return String(s || '').toLowerCase().replace(/[^a-z ]/g, '').replace(/\s+/g, ' ').trim(); }
+  function status(p, regs) {
+    var r = regs.filter(function (x) { return x.player_id === p.id; })[0];
+    if (!r) { var full = norm(p.first + ' ' + p.last), short = norm(p.first + ' ' + String(p.last || '').charAt(0));
+      r = regs.filter(function (x) { var n = norm(x.student), parts = n.split(' '); return n === full || (parts[0] + ' ' + (parts[parts.length - 1] || '').charAt(0)) === short; })[0]; }
+    if (r) return { k: 'paid', t: 'Paid', sid: r.sid, n: r.n };
+    for (var i = 0; i < MANUAL.length; i++) if (MANUAL[i][0].test(p.first || '') && MANUAL[i][1].test(p.last || '')) return { k: 'comp', t: MANUAL[i][2] };
+    return { k: 'no', t: 'Not registered' };
+  }
+  function clubsHTML() {
+    if (C.err) return '<div class="card"><p class="muted">' + esc(C.err) + '</p></div>';
+    if (!C.d) return '<div class="card"><p class="muted">Loading clubs…</p></div>';
+    var d = C.d, total = 0, reg = 0;
+    var groups = CLUBINFO.map(function (ci) {
+      var ps = d.players.filter(function (p) { return p.club === ci[0]; }).map(function (p) { return { p: p, s: status(p, d.regs) }; });
+      var r = ps.filter(function (x) { return x.s.k !== 'no'; }).length, rated = ps.filter(function (x) { return x.p.rating > 0; });
+      total += ps.length; reg += r;
+      return { ci: ci, ps: ps, reg: r, avg: rated.length ? Math.round(rated.reduce(function (s, x) { return s + x.p.rating; }, 0) / rated.length) : 0 };
+    });
+    var h = '<div class="ostats"><div><b>' + total + '</b><small>Players</small></div><div><b style="color:#7FE3A8">' + reg + '</b><small>Registered</small></div><div><b style="color:#FF8A8A">' + (total - reg) + '</b><small>Not yet</small></div><div><b>' + (total ? Math.round(reg / total * 100) : 0) + '%</b><small>Signed up</small></div></div>' +
+      '<div class="cbar"><i style="width:' + (total ? reg / total * 100 : 0) + '%"></i></div>' +
+      '<div class="ofil" style="margin-top:12px"><button class="ofb' + (!C.only ? ' on' : '') + '" data-cl-only="0">Everyone</button><button class="ofb' + (C.only ? ' on' : '') + '" data-cl-only="1">Only not registered <i>' + (total - reg) + '</i></button></div>';
+    h += '<div class="cgrid">' + groups.map(function (g) {
+      var ci = g.ci, pct = g.ps.length ? g.reg / g.ps.length : 0, open = C.open === ci[0], miss = g.ps.length - g.reg;
+      var ring = 'background:conic-gradient(' + (pct === 1 ? '#7FE3A8' : '#FFC83D') + ' ' + Math.round(pct * 360) + 'deg, rgba(255,255,255,0.08) 0)';
+      var tile = '<button class="ctile' + (open ? ' on' : '') + (miss ? '' : ' full') + '" data-cl="' + esc(ci[0]) + '"><div class="ctop"><div><b>' + esc(ci[1]) + '</b><small>' + esc(ci[2]) + ' · Level ' + ci[3] + '</small></div>' +
+        '<span class="cring" style="' + ring + '"><span>' + g.reg + '<i>/' + g.ps.length + '</i></span></span></div>' +
+        '<div class="cmeta"><span>🏠 ' + esc(ci[4]) + '</span><span>♟ ' + esc(ci[5]) + '</span>' + (g.avg ? '<span>USCF avg ' + g.avg + '</span>' : '') + '</div>' +
+        (miss ? '<div class="cmiss">' + miss + ' not registered</div>' : '<div class="cmiss ok">Everyone registered ✓</div>') + '</button>';
+      if (!open) return tile;
+      var rows = g.ps.filter(function (x) { return !C.only || x.s.k === 'no'; });
+      var host = ci[4] === 'Grace' ? '<div class="cnote">Grace Hsu hosts here. ' + (d.hsuCreditUsed ? 'Her $157.50 credit has been used.' : 'Her $157.50 credit is waiting. She hasn’t checked out yet.') + '</div>' : '';
+      return tile + '<div class="cpanel"><div class="cinfo"><div><small>Host</small><b>' + esc(ci[4]) + '</b></div><div><small>Coaches</small><b>' + esc(ci[5]) + '</b></div><div><small>Helpers</small><b>' + esc(ci[6]) + '</b></div><div><small>Location</small><b>' + esc(ci[7]) + '</b></div></div>' + host +
+        (rows.length ? rows.map(function (x) { var p = x.p, s = x.s, w = Math.max(4, Math.min(100, (p.rating || 0) / 18));
+          return '<div class="crow ' + s.k + '"' + '><div class="cname"><b>' + esc(p.first + (p.last ? ' ' + p.last : '')) + '</b><small>' + esc(p.grade || '') + '</small></div>' +
+            '<div class="crat"><span class="cr"><i style="width:' + w + '%"></i></span><em>' + (p.rating > 0 ? p.rating : 'unr') + '</em></div>' +
+            (s.sid ? '<button class="cst paid creg" data-sid="' + esc(s.sid) + '" data-n="' + esc(s.n) + '" data-name="' + esc(p.first + ' ' + p.last) + '">Paid ›</button>' : '<span class="cst ' + s.k + '">' + esc(s.t) + '</span>') + '</div>'; }).join('')
+          : '<p class="muted" style="padding:10px 2px">Everyone here is registered.</p>') + '</div>';
+    }).join('') + '</div>';
+    return h;
+  }
+  function drawClubs() { var el = document.getElementById('clbody'); if (el) el.innerHTML = clubsHTML(); }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-cl],[data-cl-only]'); if (!t) return;
+    if (t.hasAttribute('data-cl-only')) C.only = t.getAttribute('data-cl-only') === '1';
+    else { var c = t.getAttribute('data-cl'); C.open = C.open === c ? '' : c; }
+    drawClubs();
+  });
+
   // ---------- orders ----------
   var O = { f: 'all', q: '' };
   var OF = [['all', 'All'], ['pro', 'Prorated'], ['suiteoff', 'Took off Suites'], ['suites', 'Suites page'], ['host', 'Host family'], ['disc', 'Discount']];
@@ -351,7 +416,7 @@
     return h;
   }
   document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('.reg[data-sid], .ocard[data-sid]'); if (!b) return;
+    var b = e.target.closest && e.target.closest('.reg[data-sid], .ocard[data-sid], .creg[data-sid]'); if (!b) return;
     var name = b.getAttribute('data-name');
     if (!b.getAttribute('data-sid')) { regSheet(name, '<h2>' + esc(name) + '</h2><p class="muted">No online checkout on file for this student.</p>'); return; }
     regSheet(name, '<p class="muted" style="padding:40px 0;text-align:center">Loading ' + esc(name) + '…</p>');

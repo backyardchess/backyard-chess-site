@@ -237,6 +237,7 @@ module.exports = async (req, res) => {
     if (action === 'overview') return send(200, await overview(!!b.refresh));
     if (action === 'reg.detail') return send(200, await regDetail(b));
     if (action === 'orders') return send(200, await orders(!!b.refresh));
+    if (action === 'clubs') return send(200, await clubs());
     return send(400, { error: 'Unknown action' });
   } catch (e) {
     send(e.status || 500, { error: e.status ? e.message : 'Something went wrong. Try again.' });
@@ -274,6 +275,15 @@ async function regDetail(b) {
   };
 }
 module.exports._regDetail = regDetail;
+
+// Clubs at a glance: every active player by club with rating, and whether they're registered for the current session
+async function clubs() {
+  const [sess] = await q("select session from registrations where session <> '' group by session order by max(paid_at) desc limit 1");
+  const players = await q('select id, first, last, club, grade, rating from players where active order by club, rating desc nulls last, first');
+  const regs = sess ? await q('select student, player_id, session_id as sid, n, club from registrations where session = $1', [sess.session]) : [];
+  let hsuCreditUsed = false; try { hsuCreditUsed = !!(await q("select 1 from family_credit_uses where key = 'hsu-2026-12'"))[0]; } catch (e) {}
+  return { session: sess ? sess.session : '', players, regs, hsuCreditUsed };
+}
 
 // Every paid online checkout since Winter registration opened, newest first, numbered like Squarespace orders
 let ordersCache = null;
