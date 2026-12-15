@@ -103,6 +103,9 @@ create table if not exists rate_hits (k text not null, b text not null, n int no
 create table if not exists timesheets (coach_id int not null, period_end date not null, submitted_at timestamptz not null default now(), primary key (coach_id, period_end));
 create index if not exists site_events_ts on site_events (ts);
 create index if not exists site_events_type_ts on site_events (type, ts);
+update coaches d set active = false where d.active and lower(trim(d.name)) = 'vikram srivastava'
+  and not exists (select 1 from hours h where h.coach_id = d.id) and not exists (select 1 from timesheets t where t.coach_id = d.id)
+  and exists (select 1 from coaches k where k.id <> d.id and k.active and lower(trim(k.name)) = lower(trim(d.name)) and exists (select 1 from timesheets t2 where t2.coach_id = k.id));
 `;
 let ready = null;
 function migrate() {
