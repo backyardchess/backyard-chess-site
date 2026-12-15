@@ -92,10 +92,14 @@
       (d.clubs.length ? d.clubs.map(function (c) { return '<div class="club"><b>' + esc(c.club) + '</b><div class="track"><i class="' + (c.full ? 'full' : '') + '" style="width:' + Math.min(100, (c.kids / 12) * 100).toFixed(0) + '%"></i></div><small>' + c.kids + (c.full ? ' full' : ' kids') + '</small></div>'; }).join('') : '<p class="empty">No players on the roster yet.</p>') +
       (d.session ? '<p class="muted" style="margin:12px 0 0;font-size:13px">' + esc(d.session) + ': ' + d.regs.reduce(function (s, r) { return s + r.n; }, 0) + ' students registered online.</p>' : '') + '</div></section>';
 
+    // orders (every paid online checkout), filterable
+    h += '<section class="sec" id="orders"><div class="sh"><h2>Orders</h2><small id="ordsum"></small></div><div id="ordbody">' + ordersHTML() + '</div></section>';
+    if (!O.d && !O.loading) { O.loading = true; api('orders').then(function (r) { O.d = r.orders; O.loading = false; drawOrders(); }, function (e) { O.loading = false; O.err = e.message; drawOrders(); }); }
+
     // registered students, A–Z
     if (d.registered && d.registered.length) {
       h += '<section class="sec" id="registered"><div class="sh"><h2>Registered <span class="g">A–Z</span></h2><small>' + esc(d.session) + ' · ' + d.registered.length + ' students</small></div><div class="card"><div class="reglist">' +
-        d.registered.map(function (r) { return '<div class="reg"><b>' + esc(r.student) + '</b><small>' + esc([r.grade, r.club].filter(Boolean).join(' · ')) + '</small></div>'; }).join('') + '</div></div></section>';
+        d.registered.map(function (r) { return '<button class="reg" data-sid="' + esc(r.sid || '') + '" data-n="' + esc(r.n || '') + '" data-name="' + esc(r.student) + '"><b>' + esc(r.student) + '</b><small>' + esc([r.grade, r.club].filter(Boolean).join(' · ')) + '</small></button>'; }).join('') + '</div></div></section>';
     }
 
     // website
@@ -265,6 +269,96 @@
     layout(); raf = requestAnimationFrame(frame);
     return { stop: function () { alive = false; cancelAnimationFrame(raf); window.removeEventListener('resize', onR); } };
   }
+
+  // ---------- orders ----------
+  var O = { f: 'all', q: '' };
+  var OF = [['all', 'All'], ['pro', 'Prorated'], ['suiteoff', 'Took off Suites'], ['suites', 'Suites page'], ['host', 'Host family'], ['disc', 'Discount']];
+  function oTest(o, f) {
+    if (f === 'pro') return o.kids.some(function (k) { return k.missing; });
+    if (f === 'suiteoff') return o.kids.some(function (k) { return k.skipped; });
+    if (f === 'suites') return o.kind === 'suites';
+    if (f === 'host') return o.host;
+    if (f === 'disc') return o.discount > 0;
+    return true;
+  }
+  function oMatch(o) { var q = O.q.trim().toLowerCase(); if (!q) return true;
+    return (o.parent + ' ' + o.email + ' #' + o.no + ' ' + o.kids.map(function (k) { return k.student + ' ' + (k.club || ''); }).join(' ')).toLowerCase().indexOf(q) > -1; }
+  function ordersHTML() {
+    if (O.err) return '<div class="card"><p class="muted">' + esc(O.err) + '</p></div>';
+    if (!O.d) return '<div class="card"><p class="muted">Loading orders from Stripe…</p></div>';
+    var all = O.d, list = all.filter(function (o) { return oTest(o, O.f) && oMatch(o); });
+    var sum = function (a) { return a.reduce(function (s, o) { return s + o.total; }, 0); };
+    var kids = function (a) { return a.reduce(function (s, o) { return s + o.kids.length; }, 0); };
+    var h = '<div class="ostats"><div><b>' + money(sum(list)) + '</b><small>' + (O.f === 'all' && !O.q ? 'Collected' : 'In this view') + '</small></div><div><b>' + list.length + '</b><small>Orders</small></div><div><b>' + kids(list) + '</b><small>Students</small></div><div><b>' + (list.length ? money(Math.round(sum(list) / list.length)) : '$0') + '</b><small>Avg order</small></div></div>' +
+      '<div class="ofil">' + OF.map(function (f) { var n = all.filter(function (o) { return oTest(o, f[0]); }).length; return '<button class="ofb' + (O.f === f[0] ? ' on' : '') + '" data-of="' + f[0] + '">' + f[1] + ' <i>' + n + '</i></button>'; }).join('') + '</div>' +
+      '<input class="oq" id="oq" type="search" placeholder="Search parent, student, email or #" value="' + esc(O.q) + '" aria-label="Search orders">' +
+      '<div class="olist">' + (list.length ? list.map(orderCard).join('') : '<p class="muted" style="padding:18px 4px">No orders match.</p>') + '</div>';
+    return h;
+  }
+  function orderCard(o) {
+    var dt = new Date(o.created * 1000), mon = dt.toLocaleDateString('en-US', { month: 'short', timeZone: 'America/New_York' }), day = dt.toLocaleDateString('en-US', { day: 'numeric', timeZone: 'America/New_York' }),
+      tm = dt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' });
+    var tags = [];
+    if (o.kind === 'suites') tags.push('<span class="rst">Suites page</span>');
+    if (o.host) tags.push('<span class="rst gold">Host family</span>');
+    if (o.discount) tags.push('<span class="rst gold">−' + money(o.discount) + ' discount</span>');
+    if (o.pricing) tags.push('<span class="rst">' + esc(o.pricing) + '</span>');
+    return '<button class="ocard" data-sid="' + esc(o.sid) + '" data-name="' + esc((o.kids[0] || {}).student || o.parent) + '">' +
+      '<div class="odate"><small>' + esc(mon) + '</small><b>' + esc(day) + '</b><i>#' + String(o.no).padStart(3, '0') + '</i></div>' +
+      '<div class="omain"><div class="otop"><b>' + esc(o.parent || 'Unknown') + '</b><span class="ototal">' + money(o.total) + '</span></div>' +
+      '<small class="omail">' + esc(o.email) + ' · ' + esc(tm) + '</small>' +
+      '<div class="okids">' + o.kids.map(function (k) {
+        var bits = []; if (k.missing) bits.push('<em class="w">missing ' + esc(k.missing) + '</em>'); if (k.skipped) bits.push('<em class="w">no ' + esc(k.skipped) + '</em>'); if (k.suites) bits.push('<em>' + esc(k.suites.replace(/ Suite/g, '')) + '</em>');
+        return '<span class="okid"><b>' + esc(k.student) + '</b><small>' + esc([k.grade, (k.club || '').split(' · ')[0]].filter(Boolean).join(' · ')) + '</small>' + bits.join('') + '</span>'; }).join('') + '</div>' +
+      (tags.length ? '<div class="rstags" style="margin:8px 0 0">' + tags.join('') + '</div>' : '') + '</div></button>';
+  }
+  function drawOrders() { var el = document.getElementById('ordbody'); if (!el) return; var had = document.activeElement && document.activeElement.id === 'oq', pos = had ? document.activeElement.selectionStart : 0;
+    el.innerHTML = ordersHTML(); if (had) { var q = document.getElementById('oq'); q.focus(); try { q.setSelectionRange(pos, pos); } catch (e) {} } }
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-of]'); if (!b) return; O.f = b.getAttribute('data-of'); drawOrders(); });
+  document.addEventListener('input', function (e) { if (e.target && e.target.id === 'oq') { O.q = e.target.value; drawOrders(); } });
+
+  // ---------- registrant detail (tap a name in Registered A–Z) ----------
+  function money(c) { var d = (c || 0) / 100; return '$' + d.toLocaleString('en-US', { minimumFractionDigits: d % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
+  function closeReg() { var o = document.getElementById('regsheet'); if (o) o.remove(); document.body.style.overflow = ''; }
+  function regSheet(name, inner) {
+    closeReg();
+    var o = document.createElement('div'); o.id = 'regsheet'; o.className = 'rsov';
+    o.innerHTML = '<div class="rs" role="dialog" aria-modal="true" aria-label="' + esc(name) + '"><button class="rsx" aria-label="Close">✕</button><div class="rsb">' + inner + '</div></div>';
+    o.onclick = function (e) { if (e.target === o || e.target.closest('.rsx')) closeReg(); };
+    document.body.appendChild(o); document.body.style.overflow = 'hidden';
+  }
+  function regView(name, d) {
+    var me = d.kids.filter(function (k) { return k.student.toLowerCase() === name.toLowerCase(); })[0] || d.kids[0] || {};
+    var others = d.kids.filter(function (k) { return k !== me; }).map(function (k) { return k.student; });
+    var when = new Date(d.created * 1000).toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    var row = function (k, v, cls) { return '<div class="rsr' + (cls ? ' ' + cls : '') + '"><span>' + k + '</span><b>' + v + '</b></div>'; };
+    var skipped = me.skipped && me.skipped.toLowerCase() !== 'none' ? me.skipped : '';
+    var missing = me.missing && me.missing.toLowerCase() !== 'none' ? me.missing : '';
+    var h = '<div class="eb">' + esc(d.session || (d.kind === 'suites' ? 'Suites only' : 'Registration')) + '</div><h2 style="margin:6px 0 2px">' + esc(name) + '</h2>' +
+      '<p class="muted" style="margin:0 0 14px">' + esc([me.grade, me.club].filter(Boolean).join(' · ')) + '</p>';
+    h += '<div class="rstags">' +
+      (d.kind === 'suites' ? '<span class="rst">Suites page: ' + esc(me.suites || '') + '</span>' : skipped ? '<span class="rst warn">Took off ' + esc(skipped) + ' Suite' + (skipped.indexOf(',') > -1 ? 's' : '') + '</span>' : '<span class="rst ok">Both Suites</span>') +
+      (missing ? '<span class="rst warn">Prorated: missing ' + esc(missing) + '</span>' : d.kind === 'suites' ? '' : '<span class="rst ok">No missed classes</span>') +
+      (d.host ? '<span class="rst gold">Host family</span>' : '') + (d.discounts.length ? d.discounts.map(function (x) { return '<span class="rst gold">' + esc(x.name) + '</span>'; }).join('') : '') +
+      (d.refunded ? '<span class="rst bad">Refunded ' + money(d.refunded) + '</span>' : '') + '</div>';
+    h += '<div class="rsbox">' + row('Paid', money(d.total), 'big') + (d.discount ? row('Before discounts', money(d.subtotal)) + row('Discounts', '−' + money(d.discount)) : '') +
+      row('When', esc(when)) + (d.card ? row('Card', esc(d.card)) : '') + (others.length ? row('Same checkout', esc(others.join(', '))) : '') + '</div>';
+    h += '<h3 class="rsh">What they paid for</h3><div class="rsbox">' + d.lines.map(function (l) {
+      return '<div class="rsl"><div><b>' + esc(l.name) + (l.qty > 1 ? ' × ' + l.qty : '') + '</b>' + (l.detail ? '<small>' + esc(l.detail) + '</small>' : '') + '</div><b>' + money(l.amount) + '</b></div>'; }).join('') + '</div>';
+    h += '<h3 class="rsh">Parent</h3><div class="rsbox">' + row('Name', esc(d.parent || '—')) + (d.email ? row('Email', '<a href="mailto:' + esc(d.email) + '">' + esc(d.email) + '</a>') : '') +
+      (d.phone ? row('Phone', '<a href="tel:' + esc(d.phone) + '">' + esc(d.phone) + '</a>') : '') + (me.lichess && me.lichess !== '-' ? row('Lichess', esc(me.lichess)) : '') + '</div>' +
+      '<a class="btn ghost" style="margin-top:14px;display:block;text-align:center" target="_blank" rel="noopener" href="https://dashboard.stripe.com/checkout/sessions/' + esc(d.sid) + '">Open in Stripe</a>';
+    return h;
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.reg[data-sid], .ocard[data-sid]'); if (!b) return;
+    var name = b.getAttribute('data-name');
+    if (!b.getAttribute('data-sid')) { regSheet(name, '<h2>' + esc(name) + '</h2><p class="muted">No online checkout on file for this student.</p>'); return; }
+    regSheet(name, '<p class="muted" style="padding:40px 0;text-align:center">Loading ' + esc(name) + '…</p>');
+    api('reg.detail', { sid: b.getAttribute('data-sid'), n: b.getAttribute('data-n') }).then(function (d) { if (document.getElementById('regsheet')) regSheet(name, regView(name, d)); },
+      function (err) { regSheet(name, '<h2>' + esc(name) + '</h2><p style="color:#FF8A6B">' + esc(err.message) + '</p>'); });
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeReg(); });
 
   // ---------- start ----------
   var m = location.hash.match(/t=([\w-]+)/);

@@ -134,7 +134,7 @@ async function overview(force) {
   const regs = sess ? await safe(() => q('select club, day_name, count(*)::int as n, count(distinct lower(email))::int as fams, coalesce(sum(amount_cents),0)::int as cents from registrations where session = $1 group by club, day_name order by n desc', [sess.session]), []) : [];
 
   // every student registered for this session, A–Z (one row per student)
-  const registered = sess ? await safe(() => q("select student, grade, club from (select distinct on (lower(trim(r.student))) trim(r.student) as student, r.grade, coalesce(nullif(p.club, ''), r.club) as club from registrations r left join players p on p.id = r.player_id where r.session = $1 order by lower(trim(r.student)), r.paid_at desc) x order by lower(student)", [sess.session]), []) : [];
+  const registered = sess ? await safe(() => q("select student, grade, club, sid, n from (select distinct on (lower(trim(r.student))) trim(r.student) as student, r.grade, coalesce(nullif(p.club, ''), r.club) as club, r.session_id as sid, r.n from registrations r left join players p on p.id = r.player_id where r.session = $1 order by lower(trim(r.student)), r.paid_at desc) x order by lower(student)", [sess.session]), []) : [];
 
   // money
   let money = null, families = null;
@@ -235,6 +235,8 @@ module.exports = async (req, res) => {
     const me = await owner(req);
     if (!me) return send(401, { error: 'Please sign in' });
     if (action === 'overview') return send(200, await overview(!!b.refresh));
+    if (action === 'reg.detail') return send(200, await regDetail(b));
+    if (action === 'orders') return send(200, await orders(!!b.refresh));
     return send(400, { error: 'Unknown action' });
   } catch (e) {
     send(e.status || 500, { error: e.status ? e.message : 'Something went wrong. Try again.' });
@@ -242,3 +244,60 @@ module.exports = async (req, res) => {
   }
 };
 module.exports._buildLedger = buildLedger;
+
+// One registrant's checkout, read live from Stripe: what was paid, discounts, missed classes, Suites taken off
+async function regDetail(b) {
+  const sid = clean(b.sid, 120); if (!/^cs_(live|test)_\w+$/.test(sid)) throw bad('Unknown registration');
+  const key = process.env.STRIPE_SECRET_KEY; if (!key) throw bad('Stripe is not connected', 503);
+  const u = 'https://api.stripe.com/v1/checkout/sessions/' + sid + '?expand[]=line_items.data.price.product&expand[]=total_details.breakdown&expand[]=payment_intent.latest_charge';
+  const r = await fetch(u, { headers: { Authorization: 'Bearer ' + key } });
+  const s = await r.json();
+  if (!r.ok) throw bad(((s.error || {}).message) || 'Could not load that checkout', 502);
+  const md = s.metadata || {};
+  const kids = Object.keys(md).filter((k) => /^(student|suite)_\d+$/.test(k)).sort().map((k) => {
+    const p = String(md[k]).split('|').map((x) => x.trim());
+    const get = (pre) => { const f = p.find((x) => x.toLowerCase().startsWith(pre)); return f ? f.slice(pre.length).replace(/^:\s*/, '').trim() : ''; };
+    return k.startsWith('suite_') ? { student: p[0], grade: p[1] || '', suites: p[2] || '' }
+      : { student: p[0], grade: p[1] || '', club: p[2] || '', missing: get('missing'), skipped: get('suites skipped'), lichess: get('lichess') };
+  });
+  const ch = s.payment_intent && s.payment_intent.latest_charge;
+  return {
+    sid, kind: md.kind || '', session: md.session || '', n: parseInt(b.n, 10) || 0,
+    paid: s.payment_status === 'paid', created: s.created,
+    total: s.amount_total || 0, subtotal: s.amount_subtotal || 0, discount: ((s.total_details || {}).amount_discount) || 0,
+    discounts: (((s.total_details || {}).breakdown || {}).discounts || []).map((d) => ({ name: (d.discount && d.discount.coupon && d.discount.coupon.name) || 'Discount', amount: d.amount })),
+    host: !!md.host_family, pricing: md.pricing || '',
+    refunded: ch ? (ch.amount_refunded || 0) : 0, card: ch && ch.payment_method_details && ch.payment_method_details.card ? (ch.payment_method_details.card.wallet ? ch.payment_method_details.card.wallet.type.replace('_', ' ') + ' · ' : '') + ch.payment_method_details.card.brand + ' ' + ch.payment_method_details.card.last4 : '',
+    parent: (s.customer_details || {}).name || md.parent || '', email: (s.customer_details || {}).email || '', phone: (s.customer_details || {}).phone || '',
+    kids,
+    lines: ((s.line_items || {}).data || []).map((l) => ({ name: (l.price && l.price.product && l.price.product.name) || l.description || '', detail: (l.price && l.price.product && l.price.product.description) || '', qty: l.quantity || 1, amount: l.amount_total || 0, gross: l.amount_subtotal || 0 })),
+  };
+}
+module.exports._regDetail = regDetail;
+
+// Every paid online checkout since Winter registration opened, newest first, numbered like Squarespace orders
+let ordersCache = null;
+async function orders(force) {
+  if (!force && ordersCache && Date.now() - ordersCache.at < 3 * 60 * 1000) return ordersCache.d;
+  const key = process.env.STRIPE_SECRET_KEY; if (!key) return { orders: [] };
+  const since = Math.floor(Date.UTC(2026, 10, 15) / 1000); const all = []; let after = '';
+  for (let page = 0; page < 10; page++) {
+    const u = 'https://api.stripe.com/v1/checkout/sessions?limit=100&status=complete&created[gte]=' + since + (after ? '&starting_after=' + after : '');
+    const r = await fetch(u, { headers: { Authorization: 'Bearer ' + key } }); const j = await r.json().catch(() => ({}));
+    if (!r.ok || !Array.isArray(j.data)) break;
+    all.push(...j.data); if (!j.has_more || !j.data.length) break; after = j.data[j.data.length - 1].id;
+  }
+  const list = all.filter((s) => s.payment_status === 'paid' && s.metadata && /^(session|suites)$/.test(s.metadata.kind || '')).sort((a, b) => a.created - b.created).map((s, i) => {
+    const md = s.metadata;
+    const kids = Object.keys(md).filter((k) => /^(student|suite)_\d+$/.test(k)).sort().map((k) => {
+      const p = String(md[k]).split('|').map((x) => x.trim());
+      const get = (pre) => { const f = p.find((x) => x.toLowerCase().startsWith(pre)); const v = f ? f.slice(pre.length).replace(/^:\s*/, '').trim() : ''; return v.toLowerCase() === 'none' || v === '-' ? '' : v; };
+      return k.startsWith('suite_') ? { student: p[0], grade: p[1] || '', suites: p[2] || '' } : { student: p[0], grade: p[1] || '', club: p[2] || '', missing: get('missing'), skipped: get('suites skipped') };
+    });
+    return { no: i + 1, sid: s.id, created: s.created, kind: md.kind, session: md.session || '', pricing: md.pricing || '', host: !!md.host_family,
+      parent: (s.customer_details || {}).name || md.parent || '', email: (s.customer_details || {}).email || '',
+      total: s.amount_total || 0, subtotal: s.amount_subtotal || 0, discount: ((s.total_details || {}).amount_discount) || 0, kids };
+  }).reverse();
+  ordersCache = { at: Date.now(), d: { orders: list } };
+  return ordersCache.d;
+}
