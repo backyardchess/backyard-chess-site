@@ -9,7 +9,7 @@ async function importSession(s) {
   try { await require('./_credits').markUsed(s); } catch (e) { console.error('credit mark failed', e && e.message); }
   const md = s.metadata || {};
   if (String(md.kind || '').indexOf('session') < 0) return 0;
-  const session = clean(md.session || 'Winter 2026', 60);
+  const session = clean(md.session || 'Backyard Chess Club · Winter 2026', 60);
   const email = clean((s.customer_details && s.customer_details.email) || s.customer_email || '', 120).toLowerCase();
   const phone = clean(s.customer_details && s.customer_details.phone, 30);
   const parent = clean(md.parent || (s.customer_details && s.customer_details.name) || '', 80);
