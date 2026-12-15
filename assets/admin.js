@@ -284,7 +284,7 @@
     ['Windermere', 'Kasparov', 'Thursday', 3, 'Durga', 'Karim', 'Nihaal', '9135 Balmoral Mews Sq'],
     ['Dr. Phillips', 'Karpov', 'Sunday', 1, 'Sunil', 'Karim', 'Nihaal', '8059 Chilton Dr']];
   // registered without an online checkout
-  var MANUAL = [[/^charlotte$/i, /^a/i, 'Dental trade'], [/^sawyer$/i, /^a/i, 'Dental trade'], [/^nico$/i, /^ar/i, 'Prepaid last session']];
+  var MANUAL = [[/^charlotte$/i, /^a/i, 'Paid through dental'], [/^sawyer$/i, /^a/i, 'Paid through dental'], [/^nico$/i, /^ar/i, 'Prepaid last session']];
   var C = { open: '', only: false };
   function norm(s) { return String(s || '').toLowerCase().replace(/[^a-z ]/g, '').replace(/\s+/g, ' ').trim(); }
   function status(p, regs) {

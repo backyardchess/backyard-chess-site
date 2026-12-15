@@ -104,6 +104,11 @@ create table if not exists timesheets (coach_id int not null, period_end date no
 create index if not exists site_events_ts on site_events (ts);
 create index if not exists site_events_type_ts on site_events (type, ts);
 update registrations set session = 'Backyard Chess Club · Winter 2026' where session = 'Winter 2026';
+update players set club = 'Winter Park', active = true where lower(first) = 'charlotte' and last ilike 'a%' and not exists (select 1 from settings where k = 'fix-anderson-1');
+update players set club = 'Audubon Park', active = true where lower(first) = 'sawyer' and last ilike 'a%' and not exists (select 1 from settings where k = 'fix-anderson-1');
+insert into players (first, last, club, grade) select 'Charlotte', 'Anderson', 'Winter Park', '4th' where not exists (select 1 from players where lower(first) = 'charlotte' and last ilike 'a%') and not exists (select 1 from settings where k = 'fix-anderson-1');
+insert into players (first, last, club, grade) select 'Sawyer', 'Anderson', 'Audubon Park', '6th' where not exists (select 1 from players where lower(first) = 'sawyer' and last ilike 'a%') and not exists (select 1 from settings where k = 'fix-anderson-1');
+insert into settings (k, v) values ('fix-anderson-1', '1') on conflict (k) do nothing;
 update coaches d set active = false where d.active and lower(trim(d.name)) = 'vikram srivastava'
   and not exists (select 1 from hours h where h.coach_id = d.id) and not exists (select 1 from timesheets t where t.coach_id = d.id)
   and exists (select 1 from coaches k where k.id <> d.id and k.active and lower(trim(k.name)) = lower(trim(d.name)) and exists (select 1 from timesheets t2 where t2.coach_id = k.id));
