@@ -7,7 +7,7 @@
 <title>Tournament Results | Backyard Chess Club</title>
 <meta name="description" content="Hall of Crows: our players’ most notable finishes, from OCPS regionals to the Florida State Championship and Nationals.">
 <meta name="theme-color" content="#07060A">
-<meta name="byc-build" content="6b224338">
+<meta name="byc-build" content="6b2243bd">
 <meta name="color-scheme" content="dark">
 
 <link rel="icon" href="/assets/favicon.svg?v=7" type="image/svg+xml">
@@ -413,7 +413,14 @@ class Component extends DCLogic {
     const year = (this.state && this.state.year) || 'All';
     const tabs = ['All', '$$$', '2026', '2025', '2024', '2023', '2021', '2020', '2019'].map((y) => ({
       label: y === 'All' ? 'All years' : y, on: y === year ? 'true' : 'false',
-      pick: () => this.setState({ year: y, flip: !(this.state && this.state.flip) }),
+      pick: () => { this.setState({ year: y, flip: !(this.state && this.state.flip) }); if (y === '$$$' && typeof window !== 'undefined') setTimeout(() => {
+        const bar = document.querySelector('.subbar'), prev = bar && bar.previousElementSibling; if (!prev) return;
+        const tgt = () => prev.getBoundingClientRect().bottom + window.scrollY, y0 = window.scrollY;
+        if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { window.scrollTo(0, tgt()); return; }
+        const t0 = performance.now(), dur = 1100, ease = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        const stepF = (now) => { const t = Math.min(1, (now - t0) / dur); window.scrollTo(0, y0 + (tgt() - y0) * ease(t)); if (t < 1) requestAnimationFrame(stepF); };
+        requestAnimationFrame(stepF);
+      }, 60); },
       style: 'min-height:44px;padding:0 18px;font-size:15px;transition:all .35s ease;' + (y === year ? 'background:#FFC83D;color:#0A0806;border-color:#FFC83D;box-shadow:0 0 26px rgba(255,200,61,0.45)' : '')
     }));
     const label = (p) => p === 'Top' || p === 'Prizes' ? 'Top Placement' : /(st|nd|rd|th)$/.test(p) ? p + ' Place' : p;
