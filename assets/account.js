@@ -312,7 +312,6 @@
       { x: r.right - r.width * 0.1 - pw, y: r.top + 2 - pw * 0.803, w: pw, sit: true, flip: true },
       { x: Math.max(6, r.left - (sm ? 60 : 170)), y: r.top + r.height * 0.22, w: sm ? 80 : 136, flip: false },
       { x: Math.min(vw - (sm ? 70 : 120), r.right + (sm ? 4 : 50)), y: r.top + r.height * 0.4, w: sm ? 78 : 128, flip: true },
-      { x: r.left + r.width * 0.5 - 22, y: Math.max(6, r.top - ph - (sm ? 30 : 60)), w: sm ? 70 : 116, flip: Math.random() < 0.5 },
       { x: Math.max(6, r.left - (sm ? 54 : 130)), y: r.top + r.height * 0.62, w: sm ? 70 : 110, flip: false }
     ];
   }
