@@ -199,3 +199,5 @@ details.card summary{cursor:pointer;font-weight:700}
 .scell{padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.03)}
 .scell .srow{margin-top:8px}.scell .sname{font-size:14px}
 .sct{display:flex;align-items:center;gap:8px}.sct .dot{width:12px;height:12px;border-radius:50%;background:var(--gem);box-shadow:0 0 10px var(--glow)}.sct b{font-size:15px}.sct small{color:rgba(255,255,255,0.5);font-size:12px}
+
+#app.wide{max-width:none;padding:0}#app.wide iframe.centre{display:block;width:100%;height:calc(100vh - 67px);height:calc(100dvh - 67px);border:0;background:transparent}body:has(#app.wide){padding-bottom:0;overflow:hidden}

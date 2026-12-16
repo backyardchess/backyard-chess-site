@@ -62,17 +62,28 @@
   }
 
   // ---------- shell ----------
-  var TABS = [['club', '♟', 'Club day'], ['hours', '⏱', 'Hours'], ['subs', '⇄', 'Subs'], ['reports', '✎', 'Reports'], ['stats', '📈', 'Stats'], ['admin', '⚙', 'Admin']];
+  var TABS = [['club', '♟', 'Club day'], ['hours', '⏱', 'Hours'], ['subs', '⇄', 'Subs'], ['reports', '✎', 'Reports'], ['stats', '📈', 'Stats'], ['admin', '⚙', 'Team'], ['centre', '◈', 'Admin']];
   function shell() {
     var rc = regCount(); whoEl.innerHTML = '<span class="regc pop" title="Students registered this session"><b>' + rc + '</b>registered</span><span class="name">' + esc(S.me.name) + '</span><button data-act="logout">Sign out</button>';
     tabsEl.hidden = false;
-    tabsEl.innerHTML = TABS.filter(function (t) { return t[0] === 'stats' ? !!S.me.owner : (t[0] !== 'admin' || S.me.role === 'admin'); })
+    tabsEl.innerHTML = TABS.filter(function (t) { return t[0] === 'centre' ? !!(window.BYC_ADMIN && S.me.owner) : t[0] === 'stats' ? !!S.me.owner : (t[0] !== 'admin' || S.me.role === 'admin'); })
       .map(function (t) { return '<button data-act="tab" data-v="' + t[0] + '" class="' + (S.tab === t[0] ? 'on' : '') + '"><span>' + t[1] + '</span>' + t[2] + '</button>'; }).join('');
     render();
   }
+  function centreView() {
+    return '<iframe class="centre" src="/admin/centre" title="BYC command centre"></iframe>';
+  }
+  function centreFit() {
+    var f = app.querySelector('iframe.centre'); if (!f) return;
+    var fit = function () { try { var d = f.contentDocument; if (d && d.documentElement) f.style.height = Math.max(600, d.documentElement.scrollHeight) + 'px'; } catch (e) {} };
+    f.addEventListener('load', function () { fit(); try { new ResizeObserver(fit).observe(f.contentDocument.documentElement); } catch (e) { setInterval(fit, 1000); } });
+  }
   function render() {
-    var v = { club: clubView, hours: hoursView, subs: subsView, reports: reportsView, lessons: lessonsView, stats: statsView, admin: adminView }[S.tab] || clubView;
+    app.classList.toggle('wide', S.tab === 'centre');
+    if (S.tab === 'centre' && app.querySelector('iframe.centre')) { [].forEach.call(tabsEl.children, function (b) { b.classList.toggle('on', b.dataset.v === S.tab); }); return; }
+    var v = { club: clubView, hours: hoursView, subs: subsView, reports: reportsView, lessons: lessonsView, stats: statsView, admin: adminView, centre: centreView }[S.tab] || clubView;
     app.innerHTML = v();
+
     [].forEach.call(tabsEl.children, function (b) { b.classList.toggle('on', b.dataset.v === S.tab); });
   }
   function load() {
