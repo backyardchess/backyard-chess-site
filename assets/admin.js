@@ -186,7 +186,7 @@
     var ctx = canvas.getContext('2d'), W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2), raf = 0, alive = true;
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     var m = d.money, f = d.families, w = d.web, t = d.team;
-    var GOLD = '255,200,61', SAND = '225,204,190', GOOD = '126,226,168', WARN = '255,138,107';
+    var GOLD = '199,155,255', SAND = '225,204,190', GOOD = '126,226,168', WARN = '255,138,107';
     // satellites: [label, value, health colour, weight, section]
     var sats = [
       ['Revenue', m ? short$(m.this_month) + ' this mo' : '–', m && m.prev_ytd && m.ytd < m.prev_ytd ? WARN : GOLD, 1.1, 'money'],
@@ -228,10 +228,10 @@
       if (!alive) return;
       var dt = Math.min(50, ts - (last || ts)); last = ts;
       ctx.clearRect(0, 0, W, H);
-      var g = ctx.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, Math.max(W, H) * 0.6); g.addColorStop(0, 'rgba(255,200,61,0.07)'); g.addColorStop(1, 'rgba(7,6,10,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      var g = ctx.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, Math.max(W, H) * 0.6); g.addColorStop(0, 'rgba(199,155,255,0.07)'); g.addColorStop(1, 'rgba(7,6,10,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
       dust.forEach(function (p) { p.y -= p.v * dt * 0.06; if (p.y < -4) { p.y = H + 4; p.x = Math.random() * W; } ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fillRect(p.x, p.y, p.s, p.s); });
       var tt = ts / 1000;
-      links.forEach(function (l) { var A = nodes[l[0]], B = nodes[l[1]]; ctx.strokeStyle = 'rgba(255,200,61,' + (l[0] === 0 ? 0.16 : 0.08) + ')'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke(); });
+      links.forEach(function (l) { var A = nodes[l[0]], B = nodes[l[1]]; ctx.strokeStyle = 'rgba(199,155,255,' + (l[0] === 0 ? 0.16 : 0.08) + ')'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke(); });
       // ambient firing plus queued real events
       spawn += dt;
       if (spawn > (queue.length ? 380 : 1400)) { spawn = 0; if (queue.length) fire(queue.shift()); else { var i = 1 + Math.floor(Math.random() * sats.length); pulses.push({ a: i, b: Math.random() < 0.6 ? 0 : i % sats.length + 1, t: 0, sp: 0.004 + Math.random() * 0.004, c: GOLD, big: false }); } }
@@ -243,9 +243,9 @@
       });
       // core: progress ring toward 700
       var c = nodes[0], fl = c.flash || 0; c.flash = Math.max(0, fl - dt / 600);
-      ctx.beginPath(); ctx.arc(c.x, c.y, c.r + 14, 0, 7); ctx.fillStyle = 'rgba(255,200,61,' + (0.05 + fl * 0.12) + ')'; ctx.fill();
+      ctx.beginPath(); ctx.arc(c.x, c.y, c.r + 14, 0, 7); ctx.fillStyle = 'rgba(199,155,255,' + (0.05 + fl * 0.12) + ')'; ctx.fill();
       ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.beginPath(); ctx.arc(c.x, c.y, c.r + 6, 0, 7); ctx.stroke();
-      ctx.strokeStyle = 'rgba(255,200,61,0.95)'; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(c.x, c.y, c.r + 6, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, d.students / d.goal)); ctx.stroke();
+      ctx.strokeStyle = 'rgba(199,155,255,0.95)'; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(c.x, c.y, c.r + 6, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, d.students / d.goal)); ctx.stroke();
       ctx.fillStyle = 'rgba(7,6,10,0.85)'; ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, 7); ctx.fill();
       // satellites and club neurons
       for (var n = 1; n < nodes.length; n++) {
@@ -311,7 +311,7 @@
       '<div class="ofil" style="margin-top:12px"><button class="ofb' + (!C.only ? ' on' : '') + '" data-cl-only="0">Everyone</button><button class="ofb' + (C.only ? ' on' : '') + '" data-cl-only="1">Only not registered <i>' + (total - reg) + '</i></button></div>';
     h += '<div class="cgrid">' + groups.map(function (g) {
       var ci = g.ci, pct = g.ps.length ? g.reg / g.ps.length : 0, open = C.open === ci[0], miss = g.ps.length - g.reg;
-      var ring = 'background:conic-gradient(' + (pct === 1 ? '#7FE3A8' : '#FFC83D') + ' ' + Math.round(pct * 360) + 'deg, rgba(255,255,255,0.08) 0)';
+      var ring = 'background:conic-gradient(' + (pct === 1 ? '#7FE3A8' : '#C79BFF') + ' ' + Math.round(pct * 360) + 'deg, rgba(255,255,255,0.08) 0)';
       var tile = '<button class="ctile' + (open ? ' on' : '') + (miss ? '' : ' full') + '" data-cl="' + esc(ci[0]) + '"><div class="ctop"><div><b>' + esc(ci[1]) + '</b><small>' + esc(ci[2]) + ' · Level ' + ci[3] + '</small></div>' +
         '<span class="cring" style="' + ring + '"><span>' + g.reg + '<i>/' + g.ps.length + '</i></span></span></div>' +
         '<div class="cmeta"><span>🏠 ' + esc(ci[4]) + '</span><span>♟ ' + esc(ci[5]) + '</span>' + (g.avg ? '<span>USCF avg ' + g.avg + '</span>' : '') + '</div>' +
