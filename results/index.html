@@ -7,7 +7,7 @@
 <title>Tournament Results | Backyard Chess Club</title>
 <meta name="description" content="Hall of Crows: our players’ most notable finishes, from OCPS regionals to the Florida State Championship and Nationals.">
 <meta name="theme-color" content="#07060A">
-<meta name="byc-build" content="6b223e18">
+<meta name="byc-build" content="6b223e59">
 <meta name="color-scheme" content="dark">
 
 <link rel="icon" href="/assets/favicon.svg?v=7" type="image/svg+xml">
@@ -417,7 +417,7 @@ class Component extends DCLogic {
     const label = (p) => p === 'Top' || p === 'Prizes' ? 'Top Placement' : /(st|nd|rd|th)$/.test(p) ? p + ' Place' : p;
     const anim = (this.state && this.state.flip) ? 'popA' : 'popB';
     const amt = (r) => parseFloat(String(r.prize || '0').replace(/,/g, '')) || 0;
-    const items = (year === '$$$' ? all.filter((r) => amt(r) > 0).sort((a, b) => amt(b) - amt(a)) : year === 'All' ? [...all].sort((a, b) => a.pri - b.pri) : all.filter((r) => r.year === year).sort((a, b) => a.ypri - b.ypri)).map((r, i) => ({ ...r, zcls: /^(Tie )?1st$/.test(r.place) ? 'z1' : '', place: label(r.place), anim: 'margin:0 0 20px;break-inside:avoid;padding:10px;display:flex;flex-direction:column;gap:12px;animation:' + anim + ' .75s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:' + Math.min(i * 45, 900) + 'ms' }));
+    const items = (year === '$$$' ? all.filter((r) => amt(r) > 0).sort((a, b) => amt(b) - amt(a)) : year === 'All' ? [...all].sort((a, b) => a.pri - b.pri) : all.filter((r) => r.year === year).sort((a, b) => a.ypri - b.ypri)).map((r, i) => ({ ...r, zcls: /^((Tie )?1st|Champion)$/.test(r.place) ? 'z1' : '', place: label(r.place), anim: 'margin:0 0 20px;break-inside:avoid;padding:10px;display:flex;flex-direction:column;gap:12px;animation:' + anim + ' .75s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:' + Math.min(i * 45, 900) + 'ms' }));
     const vw = (typeof window !== 'undefined' && window.innerWidth) || 1440;
     if (!this._rs && typeof window !== 'undefined') { this._rs = 1; let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => this.setState({ vw: window.innerWidth }), 150); }); }
     const ncol = vw <= 760 ? 2 : vw < 1000 ? 3 : 4;
