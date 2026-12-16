@@ -245,8 +245,8 @@
     '@keyframes rlbWing{from{transform:scaleY(1)}to{transform:scaleY(-.6)}}' +
     '#rlb .rlb-w .lg{opacity:0;transition:opacity .25s ease .15s}' +
     '#rlb .rlb-w .bd,#rlb .rlb-w .hd{transform-box:view-box;transition:transform .4s ease}#rlb .rlb-w .bd{transform-origin:120px 72px}#rlb .rlb-w .hd{transform-origin:146px 60px}' +
-    '#rlb .rlb-w.landed .wf,#rlb .rlb-w.landed .wn{animation:none;transform:scaleY(.16) translateX(6px)}' +
-    '#rlb .rlb-w.landed .lg{opacity:1}#rlb .rlb-w.landed .bd{transform:rotate(-14deg)}' +
+    '#rlb .rlb-w .wfold{opacity:0;transition:opacity .2s ease}#rlb .rlb-w.landed .wfold{opacity:1}#rlb .rlb-w.landed .wf,#rlb .rlb-w.landed .wn{opacity:0;animation:none}' +
+    '#rlb .rlb-w.landed .lg{opacity:1}#rlb .rlb-w.landed .bd{transform:rotate(-12deg)}' +
     '#rlb .rlb-w.landed .hd{animation:rlbLook 3.6s ease-in-out .6s infinite}' +
     '@keyframes rlbBob{0%{transform:translate(0,0)}50%{transform:translate(var(--dx),calc(var(--dy) * -1))}100%{transform:translate(calc(var(--dx) * -1),var(--dy))}}' +
     '@keyframes rlbLook{0%,55%,100%{transform:rotate(0)}65%{transform:rotate(-12deg)}78%{transform:rotate(10deg) translateY(1px)}90%{transform:rotate(0)}}' +
@@ -296,7 +296,7 @@
     fx.innerHTML = h.slice(cut); box.insertBefore(fx, box.querySelector('.rlb-fr'));
     setTimeout(function () { fx.remove(); crows.forEach(function (c) { c.remove(); }); }, 3600);
   }
-  var BIRD = '<svg viewBox="40 0 150 100" aria-hidden="true" style="overflow:visible"><g class="wf"><path transform="translate(10 -3)" d="M128 62 C118 40 100 22 76 10 L80 18 L68 14 L74 22 L60 20 L68 28 L56 28 L66 35 L56 38 L70 42 C82 50 92 58 98 66Z" fill="#B8871C"/></g><g class="lg" fill="none" stroke="#FFC83D" stroke-width="3.2" stroke-linecap="round"><path d="M118 76 L114 88 L108 90 M114 88 L119 90"/><path d="M130 75 L131 88 L125 90 M131 88 L136 89"/></g><g class="bd"><path d="M104 66 L60 60 L74 68 L48 70 L70 75 L52 82 L78 80 L66 88 L104 78Z" fill="#FFC83D"/><path d="M98 70 C106 58 128 52 148 54 C156 58 158 66 150 70 C138 78 118 80 98 76Z" fill="#FFC83D"/><g class="hd"><path d="M136 56 C138 46 146 40 155 41 C162 42 165 47 165 52 C164 60 158 66 150 67 C144 67 139 63 136 56Z" fill="#FFC83D"/><path d="M141 63 L137 74 L144 68 L143 78 L150 69 L152 76 L155 66Z" fill="#FFC83D"/><path d="M162 47 C170 45 178 48 184 55 C177 53 171 54 164 57Z" fill="#FFC83D"/><circle cx="155" cy="49" r="2.6" fill="#0A0806"/></g></g><g class="wn"><path d="M128 62 C118 40 100 22 76 10 L80 18 L68 14 L74 22 L60 20 L68 28 L56 28 L66 35 L56 38 L70 42 C82 50 92 58 98 66Z" fill="#FFC83D" stroke="#D9A22C" stroke-width="1"/></g></svg>';
+  var BIRD = '<svg viewBox="40 0 155 100" aria-hidden="true" style="overflow:visible"><g class="wf"><g transform="translate(10 -3)"><path d="M130 60 C120 36 100 16 72 4 L77 14 L63 9 L70 19 L54 16 L63 26 L49 26 L60 34 L48 38 L64 43 C80 52 92 60 98 66Z" fill="#C9962A" stroke="#C9962A" stroke-width="3" stroke-linejoin="round"/><path d="M130 60 C120 36 100 16 72 4 L77 14 L63 9 L70 19 L54 16 L63 26 L49 26 L60 34 L48 38 L64 43 C80 52 92 60 98 66Z" fill="#17120C"/></g></g><g class="lg" fill="none" stroke="#FFC83D" stroke-width="3.4" stroke-linecap="round"><path d="M116 78 L113 90 L107 92 M113 90 L119 92"/><path d="M131 78 L132 90 L126 92 M132 90 L138 91"/></g><g class="bd"><g fill="#FFC83D" stroke="#FFC83D" stroke-width="3.4" stroke-linejoin="round"><path d="M102 64 L56 56 L70 65 L42 67 L66 73 L46 82 L74 79 L60 90 L102 80Z"/><path d="M94 72 C100 56 126 48 148 51 C160 55 162 68 152 73 C140 82 116 84 96 79Z"/></g><g class="hd"><g fill="#FFC83D" stroke="#FFC83D" stroke-width="3.4" stroke-linejoin="round"><path d="M140 64 L135 76 L143 69 L142 80 L150 70 L153 78 L157 67Z"/><path d="M134 56 C135 42 145 34 156 35 C166 36 170 43 170 50 C169 60 162 67 152 68 C144 68 137 64 134 56Z"/><path d="M167 44 C176 42 185 46 191 54 C183 51 176 52 168 56Z"/></g><g fill="#0A0806"><path d="M140 64 L135 76 L143 69 L142 80 L150 70 L153 78 L157 67Z"/><path d="M134 56 C135 42 145 34 156 35 C166 36 170 43 170 50 C169 60 162 67 152 68 C144 68 137 64 134 56Z"/><path d="M167 44 C176 42 185 46 191 54 C183 51 176 52 168 56Z"/></g><circle cx="157" cy="46" r="3.2" fill="#FFC83D"/></g><g fill="#0A0806"><path d="M102 64 L56 56 L70 65 L42 67 L66 73 L46 82 L74 79 L60 90 L102 80Z"/><path d="M94 72 C100 56 126 48 148 51 C160 55 162 68 152 73 C140 82 116 84 96 79Z"/></g></g><g class="wfold"><path d="M150 58 C134 54 112 56 96 64 L60 70 L84 74 L66 79 L96 76 C116 74 136 68 150 58Z" fill="#FFC83D" stroke="#FFC83D" stroke-width="3.4" stroke-linejoin="round"/><path d="M150 58 C134 54 112 56 96 64 L60 70 L84 74 L66 79 L96 76 C116 74 136 68 150 58Z" fill="#0A0806"/></g><g class="wn"><path d="M130 60 C120 36 100 16 72 4 L77 14 L63 9 L70 19 L54 16 L63 26 L49 26 L60 34 L48 38 L64 43 C80 52 92 60 98 66Z" fill="#FFC83D" stroke="#FFC83D" stroke-width="3.4" stroke-linejoin="round"/><path d="M130 60 C120 36 100 16 72 4 L77 14 L63 9 L70 19 L54 16 L63 26 L49 26 L60 34 L48 38 L64 43 C80 52 92 60 98 66Z" fill="#0A0806"/></g></svg>';
   var crowsOn = [];
   function crowEl(w, sit, flip) {
     var e = document.createElement('div'); e.className = 'rlb-w'; e.style.width = w + 'px';
@@ -307,14 +307,14 @@
   // where each crow ends up, measured from the photo's frame
   function crowSpots() {
     var r = box.querySelector('.rlb-fr').getBoundingClientRect(), vw = innerWidth, sm = vw < 640;
-    var pw = Math.max(64, Math.min(110, r.width * 0.18)), ph = pw * 0.667;
+    var pw = Math.max(80, Math.min(130, r.width * 0.2)), ph = pw * 0.645;
     return [
-      { x: r.left + r.width * 0.06, y: r.top + 2 - pw * 0.587, w: pw, sit: true, flip: false },
-      { x: r.right - r.width * 0.06 - pw, y: r.top + 2 - pw * 0.587, w: pw, sit: true, flip: true },
-      { x: Math.max(6, r.left - (sm ? 40 : 110)), y: r.top + r.height * 0.22, w: sm ? 40 : 58, flip: false },
-      { x: Math.min(vw - (sm ? 46 : 70), r.right + (sm ? 4 : 50)), y: r.top + r.height * 0.4, w: sm ? 40 : 56, flip: true },
-      { x: r.left + r.width * 0.5 - 22, y: Math.max(6, r.top - ph - (sm ? 30 : 60)), w: sm ? 34 : 46, flip: Math.random() < 0.5 },
-      { x: Math.max(6, r.left - (sm ? 30 : 70)), y: r.top + r.height * 0.62, w: sm ? 32 : 44, flip: false }
+      { x: r.left + r.width * 0.1, y: r.top + 3 - pw * 0.605, w: pw, sit: true, flip: false },
+      { x: r.right - r.width * 0.1 - pw, y: r.top + 3 - pw * 0.605, w: pw, sit: true, flip: true },
+      { x: Math.max(6, r.left - (sm ? 50 : 140)), y: r.top + r.height * 0.22, w: sm ? 54 : 86, flip: false },
+      { x: Math.min(vw - (sm ? 58 : 96), r.right + (sm ? 4 : 50)), y: r.top + r.height * 0.4, w: sm ? 54 : 82, flip: true },
+      { x: r.left + r.width * 0.5 - 22, y: Math.max(6, r.top - ph - (sm ? 30 : 60)), w: sm ? 46 : 70, flip: Math.random() < 0.5 },
+      { x: Math.max(6, r.left - (sm ? 44 : 100)), y: r.top + r.height * 0.62, w: sm ? 46 : 66, flip: false }
     ];
   }
   function crowsIn() {
