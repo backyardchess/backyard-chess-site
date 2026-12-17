@@ -4,7 +4,7 @@
 import { Chess } from './lib/chess.js';
 import { posKey, openingName, PIECE_VAL } from './lib/core.js';
 
-const BASE = '/leaderboard/fischer/';
+const BASE = new URL('./', import.meta.url).href; // works at /leaderboard/fischer and when hosted elsewhere
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const START = new Chess().fen();
