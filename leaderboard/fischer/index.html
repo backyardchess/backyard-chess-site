@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play Bobby Bot: Fischer-Style Chess | Backyard Chess Club</title>
+<meta name="description" content="Play and analyze against Bobby Bot, a chess engine tuned to Bobby Fischer's openings and style, built from 346 of his games. Browse his games and see how he played.">
+<meta name="theme-color" content="#07060A">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/assets/favicon.svg?v=7" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-32.png?v=7" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=7">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Backyard Chess Club">
+<meta property="og:title" content="Play Bobby Bot: Fischer-Style Chess">
+<meta property="og:description" content="A chess bot tuned to Bobby Fischer's openings and style. Play it, analyze your game, and study his games.">
+<meta property="og:url" content="https://www.backyardchessclub.com/leaderboard/fischer">
+<meta property="og:image" content="https://www.backyardchessclub.com/assets/og/leaderboard.jpg?v=10">
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Urbanist:ital,wght@0,600;0,700;0,800;1,700&amp;display=swap" rel="stylesheet">
+<link rel="modulepreload" href="/leaderboard/fischer/lib/chess.js">
+<link rel="preload" href="/leaderboard/fischer/data/fischer.json" as="fetch" crossorigin>
+<style>
+:root{--gold:#FFC83D;--bg:#07060A;--panel:#0E0C12;--line:rgba(255,255,255,0.09);--mute:rgba(255,255,255,0.62);--light:#EEDDB8;--dark:#B0884F}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:#FFF;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+a{color:var(--gold)}a:hover{color:#FFE08A}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+.top{position:relative;z-index:20;background:rgba(7,6,10,0.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,0.07)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;padding-top:12px;padding-bottom:12px}
+.nav{display:flex;gap:4px;flex-wrap:wrap}
+.nav a{color:#FFF;text-decoration:none;font-size:15px;font-weight:500;padding:10px 14px;border-radius:999px}
+.nav a:hover,.nav a.on{color:var(--gold);background:rgba(255,200,61,0.09)}
+.h{font-family:'Urbanist',sans-serif;font-weight:800;letter-spacing:-0.025em;line-height:1.04;margin:0}
+.g{color:var(--gold);font-style:italic;text-shadow:0 0 32px rgba(255,200,61,0.55)}
+.eb{font-size:12px;font-weight:700;letter-spacing:0.28em;text-transform:uppercase;color:var(--gold)}
+.mute{color:var(--mute)}
+.hero{padding:34px 0 18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px}
+.hero p{margin:10px 0 0;max-width:640px;line-height:1.55;color:var(--mute)}
+.main{display:grid;grid-template-columns:minmax(0,600px) minmax(0,1fr);gap:28px;align-items:start;padding-bottom:60px}
+@media (max-width:980px){.main{grid-template-columns:minmax(0,1fr)}}
+
+/* board */
+.boardwrap{display:flex;gap:10px;align-items:stretch;width:100%}
+.evalbar{width:16px;border-radius:8px;overflow:hidden;background:#222;position:relative;flex:0 0 16px;border:1px solid var(--line)}
+.evalbar .w{position:absolute;left:0;right:0;bottom:0;background:#F4F1EA;transition:height .35s ease}
+.evalbar.flip .w{bottom:auto;top:0}
+.evalbar .t{position:absolute;left:0;right:0;font-size:9px;font-weight:800;text-align:center;color:#111;bottom:3px;z-index:1}
+.evalbar.flip .t{bottom:auto;top:3px}
+.evalbar.neg .t{color:#F4F1EA;bottom:auto;top:3px}
+.evalbar.flip.neg .t{top:auto;bottom:3px}
+.board{position:relative;flex:1;aspect-ratio:1;border-radius:10px;overflow:hidden;box-shadow:0 30px 90px -30px rgba(255,200,61,0.35),0 0 0 1px rgba(255,200,61,0.25);touch-action:none;user-select:none;-webkit-user-select:none}
+.grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr)}
+.sq{position:relative}
+.sq.l{background:var(--light)}.sq.d{background:var(--dark)}
+.sq.last::before{content:"";position:absolute;inset:0;background:rgba(255,200,61,0.42)}
+.sq.sel::before{content:"";position:absolute;inset:0;background:rgba(80,170,255,0.45)}
+.sq.chk::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(255,40,40,0.9) 0%,rgba(255,40,40,0.35) 45%,transparent 72%)}
+.sq .dot{position:absolute;left:50%;top:50%;width:28%;height:28%;margin:-14% 0 0 -14%;border-radius:50%;background:rgba(20,20,20,0.28);pointer-events:none}
+.sq .ring{position:absolute;inset:4%;border-radius:50%;border:5px solid rgba(20,20,20,0.28);pointer-events:none}
+.pc{position:absolute;inset:0;background-size:100% 100%;cursor:grab;z-index:2}
+.pc.drag{opacity:0.25}
+.ghost{position:fixed;pointer-events:none;z-index:100;background-size:100% 100%;transform:translate(-50%,-50%)}
+.coord{position:absolute;font-size:10px;font-weight:800;pointer-events:none;z-index:1}
+.coord.f{right:3px;bottom:1px}.coord.r{left:3px;top:1px}
+.sq.l .coord{color:var(--dark)}.sq.d .coord{color:var(--light)}
+svg.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.promo{position:absolute;inset:0;z-index:5;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;gap:8px}
+.promo button{width:19%;aspect-ratio:1;border-radius:12px;border:2px solid var(--gold);background:#1a1720 center/86% no-repeat;cursor:pointer}
+.banner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;background:rgba(14,12,18,0.94);border:1px solid var(--gold);border-radius:18px;padding:18px 22px;text-align:center;min-width:60%;box-shadow:0 20px 60px rgba(0,0,0,0.6)}
+.banner b{display:block;font-family:Urbanist;font-size:26px;margin-bottom:6px}
+.under{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.who{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;font-weight:700;padding:8px 2px 8px 26px}
+.who .tag{font-size:12px;color:var(--mute);font-weight:600}
+.think{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-left:8px;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:0.2}}
+
+/* panel */
+.panel{background:var(--panel);border:1px solid rgba(255,200,61,0.22);border-radius:20px;overflow:hidden}
+.tabs{display:flex;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{flex:1;background:none;border:0;padding:14px 10px;font-weight:700;font-size:14px;color:var(--mute);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--gold);border-bottom-color:var(--gold)}
+.pane{padding:18px;display:none}
+.pane.on{display:block}
+.btn,.btn2,.chip{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:999px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.btn{background:var(--gold);color:#0A0806;border:0;box-shadow:0 0 22px rgba(255,200,61,0.35)}
+.btn:hover{background:#FFD766}
+.btn2{background:rgba(255,255,255,0.04);color:#FFF;border:1px solid rgba(255,255,255,0.22)}
+.btn2:hover{border-color:var(--gold);color:var(--gold)}
+.btn2[disabled],.btn[disabled]{opacity:0.4;cursor:default}
+.chip{min-height:34px;padding:0 12px;font-size:13px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.18);color:#FFF}
+.chip.on{border-color:var(--gold);color:var(--gold);background:rgba(255,200,61,0.1)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lbl{font-size:12px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:var(--mute);margin:16px 0 8px}
+.lbl:first-child{margin-top:0}
+.levels{display:grid;gap:8px}
+.lv{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:10px 14px;border-radius:14px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.03);cursor:pointer;color:#FFF}
+.lv small{display:block;color:var(--mute);font-weight:500;font-size:12px;margin-top:2px}
+.lv.on{border-color:var(--gold);background:rgba(255,200,61,0.08)}
+.lv .st{font-size:12px;color:var(--gold);font-weight:800;white-space:nowrap}
+.say{margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(255,200,61,0.07);border:1px solid rgba(255,200,61,0.25);font-size:14px;line-height:1.5;min-height:48px}
+.say b{color:var(--gold)}
+.moves{margin-top:14px;max-height:230px;overflow:auto;font-size:14px;line-height:1.9;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-variant-numeric:tabular-nums}
+.moves .n{color:var(--mute);margin-right:4px}
+.moves .mv{display:inline-block;white-space:nowrap;padding:0 5px;border-radius:6px;cursor:pointer;margin-right:4px}
+.moves .n{display:inline-block}
+.moves .mv:hover{background:rgba(255,255,255,0.08)}
+.moves .mv.cur{background:var(--gold);color:#0A0806}
+.moves .mv.bk{text-decoration:underline dotted rgba(255,200,61,0.8);text-underline-offset:3px}
+.ann{font-weight:800;margin-left:1px}.ann.b{color:#FF5A5A}.ann.m{color:#FF9A3D}.ann.i{color:#F6D365}
+.nav2{display:flex;gap:6px;margin-top:10px}
+.nav2 button{flex:1;min-height:38px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.03);color:#FFF;cursor:pointer;font-size:16px}
+.lines{font-size:13px;line-height:1.5;display:grid;gap:6px}
+.lines div{padding:7px 10px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--line);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lines b{display:inline-block;min-width:52px;color:var(--gold)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--mute);font-weight:700;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;padding:6px 6px;border-bottom:1px solid var(--line)}
+td{padding:7px 6px;border-bottom:1px solid rgba(255,255,255,0.05)}
+tr.click{cursor:pointer}tr.click:hover td{background:rgba(255,200,61,0.06)}
+.fld{width:100%;min-height:40px;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.18);background:rgba(255,255,255,0.04)}
+.fld:focus{outline:none;border-color:var(--gold)}
+select.fld option{background:#0E0C12}
+textarea.fld{min-height:90px;font-family:ui-monospace,monospace;font-size:12px}
+.glist{max-height:420px;overflow:auto;margin-top:10px;border:1px solid var(--line);border-radius:12px}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat div{padding:12px;border-radius:14px;background:rgba(255,255,255,0.03);border:1px solid var(--line)}
+.stat b{display:block;font-family:Urbanist;font-size:24px;color:var(--gold)}
+.stat span{font-size:12px;color:var(--mute)}
+.bar{display:grid;grid-template-columns:150px 1fr 54px;gap:8px;align-items:center;font-size:13px;margin:5px 0}
+.bar i{display:block;height:10px;border-radius:6px;background:linear-gradient(90deg,#FFC83D,#FF9A3D)}
+.bar em{font-style:normal;text-align:right;color:var(--mute)}
+.prin{display:grid;gap:8px;font-size:14px;line-height:1.5}
+.prin div{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid var(--line)}
+.prin b{color:var(--gold)}
+.graph{width:100%;height:110px;display:block;margin-top:10px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--line);cursor:pointer}
+.small{font-size:12px;color:var(--mute);line-height:1.5}
+.feat{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.toggle{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.toggle input{accent-color:var(--gold);width:18px;height:18px}
+footer{border-top:1px solid rgba(255,255,255,0.08);padding:28px 0 36px;font-size:12px;color:rgba(255,255,255,0.45);line-height:1.6}
+.loading{padding:40px;text-align:center;color:var(--mute)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a href="/" style="display:flex;align-items:center"><img decoding="async" src="/assets/fbed770f423c.png?v=15cab6" alt="Backyard Chess Club home" style="height:42px;width:auto;display:block"></a>
+    <nav class="nav" aria-label="Main"><a href="/clubs">Programs</a><a href="/our-story">Our story</a><a href="/results">Results</a><a href="/faq">FAQ</a><a href="/shop">Shop</a><a href="/leaderboard" class="on">Leaderboard</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <div class="eb">Kids' Zone · Legends</div>
+      <h1 class="h" style="font-size:clamp(34px,5vw,56px);margin-top:10px">Play <span class="g">Bobby Bot</span></h1>
+      <p>A chess bot tuned to Bobby Fischer's openings and habits. It plays the moves he played in <span id="nGames">his</span> recorded games, then thinks the way he liked to: keep the bishops, grab open files, trade down when ahead. Play it, then analyze your game.</p>
+    </div>
+    <a class="btn2" href="/leaderboard">← Leaderboard</a>
+  </section>
+
+  <section class="main">
+    <div>
+      <div class="who" id="whoTop"></div>
+      <div class="boardwrap">
+        <div class="evalbar" id="evalbar" title="Engine evaluation"><div class="w" id="evalW" style="height:50%"></div><div class="t" id="evalT"></div></div>
+        <div class="board" id="board">
+          <div class="grid" id="grid"></div>
+          <svg class="arrows" id="arrows" viewBox="0 0 8 8"></svg>
+        </div>
+      </div>
+      <div class="who" id="whoBot"></div>
+      <div class="nav2" aria-label="Move navigation">
+        <button id="navStart" title="Start (Home)">⏮</button><button id="navPrev" title="Back (←)">◀</button><button id="navNext" title="Forward (→)">▶</button><button id="navEnd" title="Latest (End)">⏭</button><button id="flip" title="Flip board (F)">⇅</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="tabs" role="tablist">
+        <button data-tab="play" class="on">Play</button>
+        <button data-tab="analyze">Analyze</button>
+        <button data-tab="games">His games</button>
+        <button data-tab="style">His style</button>
+      </div>
+
+      <!-- PLAY -->
+      <div class="pane on" id="pane-play">
+        <div class="lbl">Which Bobby?</div>
+        <div class="levels" id="levels"></div>
+        <div class="lbl">You play</div>
+        <div class="row" id="colorPick">
+          <button class="chip on" data-color="w">White</button><button class="chip" data-color="b">Black</button><button class="chip" data-color="r">Random</button>
+        </div>
+        <div class="row" style="margin-top:12px;gap:16px">
+          <label class="toggle"><input type="checkbox" id="optBook" checked> Use Fischer's openings</label>
+          <label class="toggle"><input type="checkbox" id="optEval"> Show eval while playing</label>
+        </div>
+        <div class="row" style="margin-top:14px">
+          <button class="btn" id="newGame">New game</button>
+          <button class="btn2" id="takeback">Take back</button>
+          <button class="btn2" id="hint">Hint</button>
+          <button class="btn2" id="resign">Resign</button>
+        </div>
+        <div class="say" id="say">Pick a Bobby and press <b>New game</b>. Bobby opens 1.e4 as White and answers with the Sicilian Najdorf or King's Indian as Black, just like the real one.</div>
+        <div class="moves" id="moves1"></div>
+      </div>
+
+      <!-- ANALYZE -->
+      <div class="pane" id="pane-analyze">
+        <div class="row">
+          <label class="toggle"><input type="checkbox" id="optLive"> Engine lines</label>
+          <button class="btn2" id="bobbyPick">What would Bobby play?</button>
+          <button class="btn" id="review">Review game</button>
+        </div>
+        <div id="liveBox" style="display:none;margin-top:12px">
+          <div class="small" id="liveInfo"></div>
+          <div class="lines" id="liveLines" style="margin-top:6px"></div>
+        </div>
+        <div class="say" id="say2">Make moves on the board for either side, or load one of Fischer's games. The engine checks every move; Bobby's pick shows what he'd choose and why.</div>
+        <div id="reviewBox" style="display:none">
+          <svg class="graph" id="graph" viewBox="0 0 400 110" preserveAspectRatio="none"></svg>
+          <div class="small" id="reviewSum" style="margin-top:8px"></div>
+        </div>
+        <div class="lbl">In Fischer's games from this position</div>
+        <div id="bookHere" class="small"></div>
+        <div class="moves" id="moves2"></div>
+        <div class="lbl">Import / export</div>
+        <textarea class="fld" id="pgnBox" placeholder="Paste a PGN or a FEN here, then press Load."></textarea>
+        <div class="row" style="margin-top:8px">
+          <button class="btn2" id="loadPgn">Load</button>
+          <button class="btn2" id="copyPgn">Copy PGN</button>
+          <button class="btn2" id="copyFen">Copy FEN</button>
+          <button class="btn2" id="restoreGame" style="display:none">Restore game moves</button>
+          <button class="btn" id="playFromHere">Play Bobby from here</button>
+        </div>
+      </div>
+
+      <!-- GAMES -->
+      <div class="pane" id="pane-games">
+        <div class="small">Famous games</div>
+        <div class="feat" id="famous"></div>
+        <div class="row" style="margin-top:14px;gap:8px">
+          <input class="fld" id="gq" placeholder="Search opponent, event, year or opening" style="flex:1 1 220px">
+          <select class="fld" id="gcol" style="flex:0 0 130px"><option value="">Any colour</option><option value="w">Fischer White</option><option value="b">Fischer Black</option></select>
+          <select class="fld" id="gres" style="flex:0 0 120px"><option value="">Any result</option><option value="1">Fischer won</option><option value="h">Draw</option><option value="0">Fischer lost</option></select>
+        </div>
+        <div class="small" id="gcount" style="margin-top:8px"></div>
+        <div class="glist"><table><thead><tr><th>Year</th><th>White</th><th>Black</th><th>Res.</th><th>Opening</th></tr></thead><tbody id="gbody"></tbody></table></div>
+      </div>
+
+      <!-- STYLE -->
+      <div class="pane" id="pane-style"><div class="loading">Loading Fischer's games…</div></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    Bobby Bot is a Backyard Chess Club training tool. It imitates Bobby Fischer's openings and playing preferences using a public collection of his games; it is not Fischer, and its moves and notes are the program's, not his.
+    Engine: <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a> (GPLv3, <a href="/leaderboard/fischer/engine/COPYING.txt">license</a>). Rules: <a href="https://github.com/jhlywa/chess.js">chess.js</a> (BSD-2). Pieces: Colin M.L. Burnett (GPLv2+).
+  </div>
+</footer>
+
+<script type="module" src="/leaderboard/fischer/app.js?v=1"></script>
+</body>
+</html>
