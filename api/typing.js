@@ -22,8 +22,8 @@ async function kids(req) {
 }
 const bad = (m, status = 400) => Object.assign(new Error(m), { status });
 
-// names shown on the board: coaches by override, kids by the name on their BYC registration (first name + last initial)
-const NAME_OVERRIDE = { xxnarcissus: 'Coach Kiani', jrimo: 'Ziv' };
+// names shown on the board (the Coach tag shows after a coach's name): coaches by override, kids by the name on their BYC registration (first name + last initial)
+const NAME_OVERRIDE = { xxnarcissus: 'Kiani', ihaveamoose: 'Nyle', jrimo: 'Ziv' };
 let namesCache = { at: 0, map: null };
 const lich = (v) => String(v || '').trim().replace(/^https?:\/\/(www\.)?lichess\.org\/(@\/)?/i, '').replace(/^@/, '').split(/[\/?#\s]/)[0].toLowerCase();
 const short = (full) => { const p = String(full || '').trim().split(/\s+/).filter(Boolean); if (!p.length) return ''; const f = p[0][0].toUpperCase() + p[0].slice(1); return p.length > 1 ? f + ' ' + p[p.length - 1][0].toUpperCase() + '.' : f; };
