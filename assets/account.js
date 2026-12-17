@@ -378,8 +378,13 @@
       if (e.target.closest('.rlb-x') || e.target.classList.contains('rlb-bg')) close();
       else if (e.target.closest('.rlb-p')) step(-1); else if (e.target.closest('.rlb-n')) step(1);
     });
-    var x0 = null; box.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
-    box.addEventListener('touchend', function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1); x0 = null; });
+    // swipe to the next result only on a clear one-finger horizontal swipe: never while pinching,
+    // while the photo or the page is zoomed in, or while panning around a zoomed photo
+    var x0 = null, y0 = null, multi = false, pz = function () { return !!(window.visualViewport && window.visualViewport.scale > 1.01); };
+    box.addEventListener('touchstart', function (e) { if (e.touches.length > 1) { multi = true; x0 = null; return; } if (multi) return; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    box.addEventListener('touchmove', function (e) { if (e.touches.length > 1) { multi = true; x0 = null; } }, { passive: true });
+    box.addEventListener('touchend', function (e) { if (e.touches.length === 0) { var wasMulti = multi; multi = false; if (wasMulti) { x0 = null; return; } } if (x0 === null) return; var p = e.changedTouches[0], dx = p.clientX - x0, dy = p.clientY - y0; x0 = null; if (pz() || box.querySelector('.rlb-fr.zoom')) return; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1); });
+    box.addEventListener('touchcancel', function () { x0 = null; multi = false; }, { passive: true });
     box.querySelector('.rlb-x').focus({ preventScroll: true });
   }
   function step(d) {
