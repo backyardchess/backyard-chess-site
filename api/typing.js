@@ -22,10 +22,28 @@ async function kids(req) {
 }
 const bad = (m, status = 400) => Object.assign(new Error(m), { status });
 
+// names shown on the board: coaches by override, kids by the name on their BYC registration (first name + last initial)
+const NAME_OVERRIDE = { xxnarcissus: 'Coach Kiani', jrimo: 'Ziv' };
+let namesCache = { at: 0, map: null };
+const lich = (v) => String(v || '').trim().replace(/^https?:\/\/(www\.)?lichess\.org\/(@\/)?/i, '').replace(/^@/, '').split(/[\/?#\s]/)[0].toLowerCase();
+const short = (full) => { const p = String(full || '').trim().split(/\s+/).filter(Boolean); if (!p.length) return ''; const f = p[0][0].toUpperCase() + p[0].slice(1); return p.length > 1 ? f + ' ' + p[p.length - 1][0].toUpperCase() + '.' : f; };
+async function names() {
+  if (namesCache.map && Date.now() - namesCache.at < 5 * 60 * 1000) return namesCache.map;
+  const map = new Map();
+  try {
+    const rows = await q("select lichess, student from family_kids where lichess <> '' union all select lichess, student from registrations where lichess <> ''");
+    for (const r of rows) { const k = lich(r.lichess); if (k && !map.has(k)) map.set(k, short(r.student)); }
+  } catch (e) {}
+  for (const [k, v] of Object.entries(NAME_OVERRIDE)) map.set(k, v);
+  namesCache = { at: Date.now(), map };
+  return map;
+}
+
 async function board() {
   const best = await q(`select distinct on (u) u, wpm, acc, grade from typing_scores where acc >= $1 order by u, wpm desc, acc desc, created`, [MIN_ACC]);
   const latestGrade = new Map((await q('select distinct on (u) u, grade from typing_scores order by u, created desc')).map((r) => [r.u, r.grade]));
-  const rows = best.map((r) => ({ u: r.u, wpm: r.wpm, acc: r.acc, grade: latestGrade.get(r.u) || r.grade })).sort((a, b) => b.wpm - a.wpm || b.acc - a.acc);
+  const nm = await names();
+  const rows = best.map((r) => ({ u: r.u, n: nm.get(String(r.u).toLowerCase()) || r.u, wpm: r.wpm, acc: r.acc, grade: latestGrade.get(r.u) || r.grade })).sort((a, b) => b.wpm - a.wpm || b.acc - a.acc);
   return { rows, top: rows.slice(0, 10) };
 }
 
