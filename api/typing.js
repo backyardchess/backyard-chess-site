@@ -2,7 +2,7 @@
 // POST {action:'start', u, grade}  -> {run, words}      the server picks a fixed passage and starts its clock
 // POST {action:'finish', run, typed:[...], errors, ms} -> {wpm, acc, best, rank, of}   typed must be the whole passage
 // GET                                -> {top:[...10]}   best score per player (kids and coaches), runs at 80%+ accuracy
-// Only Lichess usernames on the BYC team (assets/lichess-live.json) can post. WPM is worked out on the server
+// Players type their first name (older scores used Lichess usernames and still link to their player card). WPM is worked out on the server
 // from the words it handed out and the time it measured, so a page can't just send a number.
 const crypto = require('crypto');
 const { q, migrate, connected } = require('./_db');
@@ -39,11 +39,12 @@ async function names() {
   return map;
 }
 
-async function board() {
+async function board(req) {
+  let team = new Map(); try { if (req) team = await kids(req); } catch (e) {}
   const best = await q(`select distinct on (u) u, wpm, acc, grade from typing_scores where acc >= $1 order by u, wpm desc, acc desc, created`, [MIN_ACC]);
   const latestGrade = new Map((await q('select distinct on (u) u, grade from typing_scores order by u, created desc')).map((r) => [r.u, r.grade]));
   const nm = await names();
-  const rows = best.map((r) => ({ u: r.u, n: nm.get(String(r.u).toLowerCase()) || r.u, wpm: r.wpm, acc: r.acc, grade: latestGrade.get(r.u) || r.grade })).sort((a, b) => b.wpm - a.wpm || b.acc - a.acc);
+  const rows = best.map((r) => ({ u: r.u, n: nm.get(String(r.u).toLowerCase()) || r.u, l: team.has(String(r.u).toLowerCase()) ? 1 : 0, wpm: r.wpm, acc: r.acc, grade: latestGrade.get(r.u) || r.grade })).sort((a, b) => b.wpm - a.wpm || b.acc - a.acc);
   return { rows, top: rows.slice(0, 10) };
 }
 
@@ -53,7 +54,7 @@ module.exports = async (req, res) => {
   if (!connected()) return send(503, { error: 'TypePhoon is warming up. Try again in a minute.' });
   try {
     await migrate();
-    if (req.method === 'GET') { const b = await board(); return send(200, { top: b.top, players: b.rows.length }); }
+    if (req.method === 'GET') { const b = await board(req); return send(200, { top: b.top, players: b.rows.length }); }
     if (req.method !== 'POST') return send(405, { error: 'POST only' });
     const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
 
@@ -63,12 +64,14 @@ module.exports = async (req, res) => {
       const [ban] = await q('select extract(epoch from until - now()) as left from typing_bans where k = $1 and until > now()', [who]);
       if (ban) return send(403, { banned: true, left: Math.ceil(Number(ban.left)), error: 'TypePhoon is locked on this device for a few minutes.' });
       const raw = String(b.u || '').trim().slice(0, 60);
-      const u = (await kids(req)).get(raw.toLowerCase());
-      if (!u && isBad(raw)) {
+      // first name only: letters (plus a space, hyphen or apostrophe), shown on the board as typed with a capital first letter
+      const clean = raw.replace(/\s+/g, ' ').slice(0, 20);
+      if (isBad(clean)) {
         await q("insert into typing_bans (k, until) values ($1, now() + interval '10 minutes') on conflict (k) do update set until = excluded.until", [who]);
         return send(403, { banned: true, left: 600, error: 'That name isn’t allowed at Backyard Chess. TypePhoon is locked for 10 minutes.' });
       }
-      if (!u) throw bad('That Lichess username isn’t on the BYC team yet. Check the spelling, or ask your coach to add you.');
+      if (!/^[A-Za-z][A-Za-z '\-]{0,19}$/.test(clean)) throw bad('Type your first name using letters only.');
+      const u = clean.split(' ').map((w) => w ? w[0].toUpperCase() + w.slice(1) : w).join(' ');
       const grade = GRADES.includes(b.grade) ? b.grade : '';
       if (!grade) throw bad('Pick your grade first.');
       const [busy] = await q("select 1 from typing_runs where u = $1 and started > now() - interval '2 seconds'", [u]);
@@ -95,7 +98,7 @@ module.exports = async (req, res) => {
       const errors = Math.max(0, Math.min(5000, parseInt(b.errors, 10) || 0));
       const acc = Math.round((chars / (chars + errors)) * 100);
       if (chars) await q('insert into typing_scores (u, grade, wpm, acc) values ($1,$2,$3,$4)', [r.u, r.grade, wpm, acc]);
-      const bd = await board();
+      const bd = await board(req);
       const me = bd.rows.findIndex((x) => x.u === r.u);
       return send(200, { u: r.u, grade: r.grade, wpm, acc, counted: acc >= MIN_ACC, minAcc: MIN_ACC, best: me >= 0 ? bd.rows[me].wpm : 0,
         rank: me >= 0 ? me + 1 : 0, of: bd.rows.length });

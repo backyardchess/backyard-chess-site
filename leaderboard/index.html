@@ -7,7 +7,7 @@
 <title>Leaderboard &amp; Player Stats | Backyard Chess Club</title>
 <meta name="description" content="Type a Lichess username to see a BYC player card, club leaderboards, badges and achievements.">
 <meta name="theme-color" content="#07060A">
-<meta name="byc-build" content="6b241d76">
+<meta name="byc-build" content="6b242250">
 <meta name="color-scheme" content="dark">
 
 <link rel="icon" href="/assets/favicon.svg?v=7" type="image/svg+xml">
@@ -1045,9 +1045,9 @@ class Component extends DCLogic {
       const u = ((this._tsU && this._tsU.value) || T.who || '').trim(); const grade = (this._tsG && this._tsG.value) || T.grade || '';
       let banUntil = 0; try { banUntil = +localStorage.getItem('byc_ts_ban') || 0; } catch (e) {}
       if (banUntil > Date.now()) { const m = Math.ceil((banUntil - Date.now()) / 60000); tsSet({ err: 'TypePhoon is locked for ' + m + ' more minute' + (m === 1 ? '' : 's') + '.' }); return; }
-      if (!u) { tsSet({ err: 'Type your Lichess username.' }); return; }
+      if (!u) { tsSet({ err: 'Type your first name.' }); return; }
       if (!grade) { tsSet({ err: 'Pick your grade.' }); return; }
-      try { localStorage.setItem('byc_ts', JSON.stringify({ u, grade })); } catch (e) {}
+      try { localStorage.setItem('byc_ts', JSON.stringify({ n: u, grade })); } catch (e) {}
       clearInterval(T.iv); tsSet({ busy: true, err: '' });
       try {
         const r = await fetch('/api/typing', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'start', u, grade, seen: (() => { try { return JSON.parse(localStorage.getItem('byc_ts_seen') || '[]'); } catch (e) { return []; } })() }) });
@@ -1095,7 +1095,7 @@ class Component extends DCLogic {
       hasRes: T.phase === 'done' && !!T.res, idle: T.phase === 'idle', racing: T.phase !== 'idle', done: T.phase === 'done', notDone: T.phase !== 'done',
       err: T.err || '', busy: !!T.busy, startLabel: T.busy ? 'Getting a passage…' : 'Start 🌪️',
       gradeOpts: TSG.map((g) => ({ v: g, t: g === 'K' ? 'Kindergarten' : g === 'Coach' ? 'I’m a coach' : g + ' grade' })),
-      refUser: (el) => { if (!el || el.__ts) return; el.__ts = 1; this._tsU = el; el.value = saved.u || (me0 ? me0.u : '') || ''; el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); tsStart(); } }); },
+      refUser: (el) => { if (!el || el.__ts) return; el.__ts = 1; this._tsU = el; el.value = saved.n || ''; el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); tsStart(); } }); },
       refGrade: (el) => { if (!el || el.__ts) return; el.__ts = 1; this._tsG = el; if (saved.grade) el.value = saved.grade; },
       refType: (el) => { if (!el || el.__ts) return; el.__ts = 1; this._tsI = el; el.addEventListener('input', () => tsKey(el)); el.addEventListener('paste', (e) => e.preventDefault());
         el.addEventListener('keydown', (e) => { if (e.key !== 'Backspace') return; const before = el.value; setTimeout(() => { if (el.value === before && before) { el.value = before.slice(0, -1); tsKey(el); } }, 0); });
@@ -1106,7 +1106,7 @@ class Component extends DCLogic {
       hint: T.phase === 'ready' ? 'Start typing when you’re ready. The clock starts on your first key.' : T.phase === 'sending' ? 'Finished! Saving your score…' : '',
       res: { wpm: R.wpm || 0, acc: R.acc || 0, time: clock, rankTxt: R.rank ? '#' + R.rank : '—', best: R.best ? R.best + ' WPM' : '—',
         note: !R.counted ? 'Scores count on the board at ' + (R.minAcc || 80) + '% accuracy or higher.' : R.best > R.wpm ? 'Your best is ' + R.best + ' WPM. Keep going!' : 'New personal best! 🎉' },
-      top: (TB.top || []).map((r, i) => ({ pos: i + 1, name: r.n || r.u, grade: r.grade, wpm: r.wpm, url: card(r.u), medal: medal(i) })),
+      top: (TB.top || []).map((r, i) => ({ pos: i + 1, name: r.n || r.u, grade: r.grade, wpm: r.wpm, url: r.l ? card(r.u) : '#typephoon', medal: medal(i) })),
       noTop: !(TB.top || []).length,
     };
     return { ts, asof: asofTxt, showAll: !!st.showAll, openAll, closeAll, filterAll, allGroups, allNone: allGroups.length === 0, allCount: K.length + ' students and ' + (D.coaches || []).length + ' coaches', guide, openGuide, closeGuide, showGuide: !!st.showGuide && !!me0, openTiers, closeTiers, showTiers: !!st.showTiers && !!me0, champYears: [...new Set(CH.map((c) => c.year))].sort((a, b) => b - a).map((yr) => { const rs = CH.filter((c) => c.year === yr).sort((a, b) => (a.place || 1) - (b.place || 1)); return { year: String(yr), event: rs[0].event, rows: rs.map((c) => ({ ...TC(c.place || 1), icon: '', name: c.name || c.u, label: (c.section && c.section !== 'Overall' ? c.section + ' · ' : '') + ((c.place || 1) === 1 ? '1st place' : c.place === 2 ? '2nd place' : '3rd place'), url: c.u ? card(c.u) : '#' })) }; }), hasChamps: CH.length > 0, stats, setStats, boards, halls, active, hasActive: active.length > 0, years, race, wr, setCard, shareCard, downloadCard, shareMsg: st.shareMsg || '', hasShareMsg: !!st.shareMsg, setInput, lookup, sugg, hasSugg: sugg.length > 0, q, found: !!me0, notFound: !!q && !me0, me, coach, resStyle };
