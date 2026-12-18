@@ -487,6 +487,8 @@ i.cw{background:#fff;border:1px solid rgba(0,0,0,0.3)}i.cb{background:#000;borde
 .nt-medals .h{font-size:clamp(26px,3vw,36px)}
 .pg{background:linear-gradient(90deg,#FFE9A8,#FFB800,#FFFFFF,#7FE7FF,#C79BFF,#FF8FDA,#FFD36B,#FFE9A8);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:pgShift 6s linear infinite}
 @keyframes pgShift{to{background-position:-200% 0}}
+.md-photo{margin:0;border-radius:18px;overflow:hidden;aspect-ratio:16/9;border:1px solid rgba(255,255,255,0.1);box-shadow:0 20px 50px -24px rgba(255,215,120,0.55)}.md-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 62%;display:block}
+@media (max-width:760px){.md-photo{aspect-ratio:3/2;border-radius:14px}}
 .md-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(176px,1fr));gap:12px}
 .md{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:18px 12px;border-radius:18px;background:rgba(255,255,255,0.035);border:1px solid rgba(255,255,255,0.08);min-width:0}
 .md-ring{width:70px;height:70px;border-radius:50%;padding:3px;margin-bottom:4px;background:conic-gradient(from var(--ra,0deg),#FFE9A8,#FFB800,#FFFFFF,#7FE7FF,#C79BFF,#FF8FDA,#FFD36B,#FFE9A8);box-shadow:0 0 24px -3px rgba(255,215,120,0.75),0 0 34px -8px rgba(127,231,255,0.6);animation:raspin 4.5s linear infinite}
@@ -615,6 +617,7 @@ document.addEventListener('click', function (e) {
   var medalOf = function (k) { for (var i = 0; i < MEDALS.length; i++) { var m = MEDALS[i]; if (m.id === k.id || (m.n === k.name && m.g === k.grade)) return m; } return null; };
   function medalsHTML() {
     return '<div class="nt-medals"><div style="display:flex;flex-direction:column;gap:8px"><span class="eb">Medal winners</span><h3 class="h">' + MEDALS.length + ' BYC <span class="pg">medals.</span></h3></div>' +
+      '<figure class="md-photo"><img decoding="async" src="/assets/170b9f4c9388.jpg?v=96d4cb" alt="BYC medal winners at 2026 Nationals: Myron, Lucas, Sean, Dylan and Bodhi" width="1200" height="800"></figure>' +
       '<div class="md-grid">' + MEDALS.map(function (m) { return '<div class="md"><span class="md-ring"><span><i class="pg">' + esc(m.r) + '</i></span></span><div><b>' + esc(m.n) + '</b><span class="md-g">' + gshort(m.g) + ' grade</span><span class="md-a">' + esc(m.a) + '</span><span class="md-c">' + esc(m.a.replace(/^\S+ in /, '')) + '</span><span class="md-k pg">' + esc(m.k) + '</span></div></div>'; }).join('') + '</div></div>';
   }
 
