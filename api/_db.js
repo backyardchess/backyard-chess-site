@@ -160,6 +160,10 @@ update players set rating = 675 where id = (select id from players where lower(f
 update players set rating = 647 where id = (select id from players where lower(first) = 'maverick' and upper(left(last, 1)) = 'L' order by active desc, (grade ilike '6%') desc, id limit 1) and not exists (select 1 from settings where k = 'nat2026-ratings');
 update players set rating = 1070 where id = (select id from players where lower(first) = 'alex' and upper(left(last, 1)) = 'J' order by active desc, (grade ilike '7%') desc, id limit 1) and not exists (select 1 from settings where k = 'nat2026-ratings');
 insert into settings (k, v) values ('nat2026-ratings', '1') on conflict (k) do nothing;
+update players set club = 'Fischer', active = true where id in (select player_id from registrations where student ilike 'joseph highfield' and session = 'Backyard Chess Club · Winter 2026' and player_id is not null) and not exists (select 1 from settings where k = 'joseph-fischer-1');
+update players set club = 'Fischer', active = true where lower(first) = 'joseph' and last ilike 'highfield%' and not exists (select 1 from settings where k = 'joseph-fischer-1');
+update registrations set club = 'Baldwin Park', day_name = 'Thursday' where student ilike 'joseph highfield' and session = 'Backyard Chess Club · Winter 2026' and not exists (select 1 from settings where k = 'joseph-fischer-1');
+insert into settings (k, v) values ('joseph-fischer-1', '1') on conflict (k) do nothing;
 update coaches d set active = false where d.active and lower(trim(d.name)) = 'vikram srivastava'
   and not exists (select 1 from hours h where h.coach_id = d.id) and not exists (select 1 from timesheets t where t.coach_id = d.id)
   and exists (select 1 from coaches k where k.id <> d.id and k.active and lower(trim(k.name)) = lower(trim(d.name)) and exists (select 1 from timesheets t2 where t2.coach_id = k.id));
