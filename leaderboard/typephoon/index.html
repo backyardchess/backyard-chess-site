@@ -7,7 +7,7 @@
 <title>TypePhoon Typing Race | Backyard Chess Club</title>
 <meta name="description" content="A typing race for BYC kids and coaches. Type the passage fast and climb the club Top 10.">
 <meta name="theme-color" content="#07060A">
-<meta name="byc-build" content="6b2acee1">
+<meta name="byc-build" content="6b2acf10">
 <meta name="color-scheme" content="dark">
 
 <link rel="icon" href="/assets/favicon.svg?v=7" type="image/svg+xml">
@@ -935,7 +935,7 @@ class Component extends DCLogic {
       noTop: !(TB.top || []).length,
     };
     const dnb = (() => {
-      const DN = D.dnb || {}, byId = new Map(K.map((k) => [k.id, k.u]));
+      const CO = new Set((D.coaches || []).map((c) => c.id).concat(['jrimo'])), DN = D.dnb || {}, byId = new Map(K.filter((k) => !CO.has(k.id)).map((k) => [k.id, k.u]));
       const all = Object.entries(DN.best || {}).filter(([id]) => byId.has(id)).map(([id, b]) => ({ id, u: byId.get(id), s: b[0] || 0, t: b[1] || 0 })).sort((a, b) => b.s - a.s || a.t - b.t);
       const full = !!st.dnbAll, show = full ? all : all.slice(0, 6);
       const end = DN.end || Date.parse('2027-01-16T05:00:00Z'), ms = end - Date.now(), days = Math.ceil(ms / 86400000);

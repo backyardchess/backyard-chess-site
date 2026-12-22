@@ -35,6 +35,12 @@ const now = Date.now(), day = now - (now % 86400000);
 // 1. team members (newest first), with the date each joined
 const team = (await (await get(`https://lichess.org/api/team/${TEAM}/users`)).text()).trim().split('\n').filter(Boolean).map((l) => JSON.parse(l));
 const joined = new Map(team.map((m) => [String(m.id || m.name).toLowerCase(), m.joinedTeamAt || null]));
+// Coaches who joined the team as players (move them out of the kids board)
+for (const id of ['jrimo']) {
+  const i = (live.kids || []).findIndex((k) => k.id === id);
+  if (i >= 0) { (live.coaches || (live.coaches = [])).push(live.kids[i]); live.kids.splice(i, 1); }
+  if (live.dnb) for (const f of ['base', 'runs', 'best']) if (live.dnb[f]) delete live.dnb[f][id];
+}
 const coachIds = new Set((live.coaches || []).map((c) => c.id));
 const ids = [...new Set([...joined.keys(), ...coachIds])];
 
@@ -78,6 +84,7 @@ const dnb = live.dnb || (live.dnb = { start: DNB_START, end: DNB_END, base: {}, 
 dnb.start = DNB_START; dnb.end = DNB_END;
 if (now <= DNB_END + 2 * 3600000) {
   for (const k of kids) {
+    if (coachIds.has(k.id)) continue;
     const s = k.p && k.p.streak; const score = s ? s[0] : 0, runs = s ? s[1] : 0;
     if (!dnb.base[k.id]) { dnb.base[k.id] = [score, runs]; dnb.runs[k.id] = runs; continue; }
     const prev = dnb.runs[k.id] || 0;
