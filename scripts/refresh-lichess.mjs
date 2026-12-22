@@ -70,6 +70,35 @@ for (const [id, at] of joined) {
   refresh(k); kids.push(k); added.push(k.u);
 }
 
+// 3. Do-Nut Blunder challenge (Puzzle Streak, Dec 22 – Jan 15): only streak runs played during the challenge count.
+// Baseline each player's runs the first time we see them; when runs go up, read their daily activity and keep the best
+// streak score from challenge days. A new all-time best seen on the profile also counts.
+const DNB_START = Date.parse('2026-12-22T05:00:00Z'), DNB_END = Date.parse('2027-01-16T05:00:00Z');
+const dnb = live.dnb || (live.dnb = { start: DNB_START, end: DNB_END, base: {}, runs: {}, best: {} });
+dnb.start = DNB_START; dnb.end = DNB_END;
+if (now <= DNB_END + 2 * 3600000) {
+  for (const k of kids) {
+    const s = k.p && k.p.streak; const score = s ? s[0] : 0, runs = s ? s[1] : 0;
+    if (!dnb.base[k.id]) { dnb.base[k.id] = [score, runs]; dnb.runs[k.id] = runs; continue; }
+    const prev = dnb.runs[k.id] || 0;
+    if (runs <= prev) continue;
+    let best = (dnb.best[k.id] || [0])[0];
+    if (score > dnb.base[k.id][0]) best = Math.max(best, score);
+    try {
+      const acts = await (await get(`https://lichess.org/api/user/${k.id}/activity`)).json();
+      for (const a of acts || []) {
+        const t = a && a.interval && a.interval.start;
+        const v = a && a.streak && (a.streak.score || a.streak.best);
+        if (t && v && t >= DNB_START - 6 * 3600000 && t < DNB_END) best = Math.max(best, v);
+      }
+    } catch (e) { console.log('activity failed for ' + k.id + ': ' + e.message); }
+    dnb.runs[k.id] = runs;
+    // everyone who tries is listed (best 0 until a run's score is known); the time is when their best was set
+    const had = dnb.best[k.id]; if (!had || best > had[0]) dnb.best[k.id] = [best, now];
+    await sleep(1200);
+  }
+}
+
 live.kids = kids; live.gen = now;
 fs.writeFileSync(FILE, JSON.stringify(live));
 console.log(`players ${kids.length}, coaches ${(live.coaches || []).length}, added ${added.join(', ') || 'none'}, left ${known - (kids.length - added.length)}`);
