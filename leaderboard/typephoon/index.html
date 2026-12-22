@@ -7,7 +7,7 @@
 <title>TypePhoon Typing Race | Backyard Chess Club</title>
 <meta name="description" content="A typing race for BYC kids and coaches. Type the passage fast and climb the club Top 10.">
 <meta name="theme-color" content="#07060A">
-<meta name="byc-build" content="6b2acd77">
+<meta name="byc-build" content="6b2ace47">
 <meta name="color-scheme" content="dark">
 
 <link rel="icon" href="/assets/favicon.svg?v=7" type="image/svg+xml">
@@ -939,7 +939,8 @@ class Component extends DCLogic {
       const all = Object.entries(DN.best || {}).filter(([id]) => byId.has(id)).map(([id, b]) => ({ id, u: byId.get(id), s: b[0] || 0, t: b[1] || 0 })).sort((a, b) => b.s - a.s || a.t - b.t);
       const full = !!st.dnbAll, show = full ? all : all.slice(0, 6);
       const end = DN.end || Date.parse('2027-01-16T05:00:00Z'), ms = end - Date.now(), days = Math.ceil(ms / 86400000);
-      return { none: all.length === 0, tried: all.length, donuts: all.filter((x) => x.s >= 10).length,
+      const att = Object.keys(DN.runs || {}).filter((k) => byId.has(k)).reduce((t, k) => t + Math.max(0, (DN.runs[k] || 0) - ((DN.base || {})[k] || [0, 0])[1]), 0);
+      return { none: all.length === 0, tried: all.length, attempts: att.toLocaleString(), donuts: all.filter((x) => x.s >= 10).length, donutsTxt: ((n) => n + (n === 1 ? ' donut' : ' donuts'))(all.filter((x) => x.s >= 10).length),
         left: ms <= 0 ? 'Challenge over' : days <= 1 ? 'Last day' : days + ' days left',
         list: show.map((x, i) => ({ pos: i + 1, name: x.u, score: x.s, url: card(x.u), donut: x.s >= 10 ? '🍩' : '', cls: 'row' + (i < 6 ? ' top' : '') })),
         more: all.length > 6, toggleLabel: full ? 'Show top 6' : 'View all (' + all.length + ')', toggle: () => this.setState({ dnbAll: !full }) };
