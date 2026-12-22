@@ -35,11 +35,10 @@ const now = Date.now(), day = now - (now % 86400000);
 // 1. team members (newest first), with the date each joined
 const team = (await (await get(`https://lichess.org/api/team/${TEAM}/users`)).text()).trim().split('\n').filter(Boolean).map((l) => JSON.parse(l));
 const joined = new Map(team.map((m) => [String(m.id || m.name).toLowerCase(), m.joinedTeamAt || null]));
-// Coaches who joined the team as players (move them out of the kids board)
-for (const id of ['jrimo']) {
-  const i = (live.kids || []).findIndex((k) => k.id === id);
-  if (i >= 0) { (live.coaches || (live.coaches = [])).push(live.kids[i]); live.kids.splice(i, 1); }
-  if (live.dnb) for (const f of ['base', 'runs', 'best']) if (live.dnb[f]) delete live.dnb[f][id];
+// Ziv (jrimo) is a student: move him back to the kids board if he was listed as a coach
+{
+  const i = (live.coaches || []).findIndex((c) => c.id === 'jrimo');
+  if (i >= 0) { (live.kids || (live.kids = [])).push(live.coaches[i]); live.coaches.splice(i, 1); }
 }
 const coachIds = new Set((live.coaches || []).map((c) => c.id));
 const ids = [...new Set([...joined.keys(), ...coachIds])];
