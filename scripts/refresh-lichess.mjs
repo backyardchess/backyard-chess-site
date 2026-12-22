@@ -107,4 +107,10 @@ if (now <= DNB_END + 2 * 3600000) {
 
 live.kids = kids; live.gen = now;
 fs.writeFileSync(FILE, JSON.stringify(live));
+
+// After the challenge ends, put the regular leaderboard link image back
+if (now > DNB_END) {
+  const f = 'leaderboard/index.html';
+  try { const h = fs.readFileSync(f, 'utf8'); if (h.includes('og/leaderboard-dnb.jpg')) fs.writeFileSync(f, h.split('og/leaderboard-dnb.jpg').join('og/leaderboard.jpg')); } catch {}
+}
 console.log(`players ${kids.length}, coaches ${(live.coaches || []).length}, added ${added.join(', ') || 'none'}, left ${known - (kids.length - added.length)}`);
