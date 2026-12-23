@@ -45,7 +45,10 @@ async function board(req) {
   const latestGrade = new Map((await q('select distinct on (u) u, grade from typing_scores order by u, created desc')).map((r) => [r.u, r.grade]));
   const nm = await names();
   const rows = best.map((r) => ({ u: r.u, n: nm.get(String(r.u).toLowerCase()) || r.u, l: team.has(String(r.u).toLowerCase()) ? 1 : 0, wpm: r.wpm, acc: r.acc, grade: latestGrade.get(r.u) || r.grade })).sort((a, b) => b.wpm - a.wpm || b.acc - a.acc);
-  return { rows, top: rows.slice(0, 10) };
+  // one row per player: an old Lichess-username entry and a first-name entry with the same name keep only the best score
+  const seen = new Map(), uniq = [];
+  for (const r of rows) { const k = String(r.n).trim().toLowerCase(); const prev = seen.get(k); if (prev) { if (r.l) prev.l = 1; continue; } seen.set(k, r); uniq.push(r); }
+  return { rows: uniq, top: uniq.slice(0, 10) };
 }
 
 module.exports = async (req, res) => {
