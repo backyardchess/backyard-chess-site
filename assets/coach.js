@@ -93,7 +93,7 @@
       S.d = d; S.me = d.me;
       if (!S.club) S.club = (d.me.clubs && d.me.clubs[0]) || d.clubs[0];
       // a past-due Clubs worked sheet opens first so it gets done
-      if (!S.pdSeen) { S.pdSeen = true; if (pastDue()) { S.tab = 'hours'; S.ts = null; } }
+      // (the current sheet is always shown first; a late one stays as a second option)
       shell(); if (S.tab === 'club') loadClub();
     });
   }
@@ -239,7 +239,8 @@
   var DOW = { 'Winter Park': 1, 'Audubon Park': 2, 'Fischer': 4, 'Magnus': 4, 'Windermere': 4, 'Dr. Phillips': 0 };
   var PAY0 = Date.UTC(2026, 11, 11), DMS = 86400000;
   function iso(t) { return new Date(t).toISOString().slice(0, 10); }
-  function periodEnd(dstr) { var t = Date.parse(dstr + 'T00:00:00Z'); var k = Math.ceil((t - PAY0) / DMS / 14); return iso(PAY0 + k * 14 * DMS); }
+  // the sheet a day belongs to: each period runs through the Sunday after its Friday payday, so a new sheet takes over on that Monday
+  function periodEnd(dstr) { var t = Date.parse(dstr + 'T00:00:00Z') - 2 * DMS; var k = Math.ceil((t - PAY0) / DMS / 14); return iso(PAY0 + k * 14 * DMS); }
   function shortDay(d) { return new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }); }
   function onBreak(d) { return d >= '2026-12-21' && d <= '2027-01-03'; }
   // the last pay period stays up until 6 days after its payday (the Dec 11 sheet clears on Dec 17), then only the current one shows
@@ -259,15 +260,15 @@
   function hoursView() {
     var cur = periodEnd(today()), prev = prevLive();
     var pd = pastDue();
-    if (!S.ts || (S.ts.end !== cur && (!prev || S.ts.end !== prev))) tsInit(pd || cur);
+    if (!S.ts || (S.ts.end !== cur && (!prev || S.ts.end !== prev))) tsInit(cur);
     var T = S.ts, sub = (S.d.timesheets || []).filter(function (x) { return x.period_end === T.end; })[0];
     var days = [], t0 = Date.parse(T.start + 'T00:00:00Z');
     for (var i = 0; i < 14; i++) { var d = iso(t0 + i * DMS), w = new Date(d + 'T00:00:00Z').getUTCDay();
       var cl = S.d.clubs.filter(function (c) { return DOW[c] === w; }); if (cl.length && !onBreak(d)) days.push([d, cl]); }
     var picked = Object.keys(T.ticks).filter(function (k) { return T.ticks[k]; }).map(function (k) { var p = k.split('|'); return { day: p[0], club: p[1] }; });
     var h = '<span class="eb">Due every other Friday</span><h1>Clubs <span class="g">worked</span></h1>' +
-      '<div class="gems" style="grid-template-columns:repeat(' + (prev ? 2 : 1) + ',1fr)">' + (!prev ? [cur] : pd ? [prev, cur] : [cur, prev]).map(function (e) { var s2 = (S.d.timesheets || []).some(function (x) { return x.period_end === e; });
-        return '<button class="pchip' + (e === T.end ? ' on' : '') + (e === pd ? ' late' : '') + '" data-act="tsper" data-v="' + e + '"><b>' + (e === cur ? 'Due ' : e === pd ? 'Past due ' : 'Was due ') + esc(shortDay(e)) + '</b><small>' + (s2 ? 'Submitted ✓' : 'Not submitted') + '</small></button>'; }).join('') + '</div>' +
+      '<div class="gems" style="grid-template-columns:repeat(' + (prev ? 2 : 1) + ',1fr)">' + (!prev ? [cur] : [cur, prev]).map(function (e) { var s2 = (S.d.timesheets || []).some(function (x) { return x.period_end === e; });
+        return '<button class="pchip' + (e === T.end ? ' on' : '') + (e === pd ? ' late' : '') + '" data-act="tsper" data-v="' + e + '"><b>' + (e === cur ? 'Due ' : e === pd ? 'Late · was due ' : 'Was due ') + esc(shortDay(e)) + '</b><small>' + (s2 ? 'Submitted ✓' : 'Not submitted') + '</small></button>'; }).join('') + '</div>' +
       '<div class="card"><div class="row sb"><h3>Select clubs you coached</h3><span class="muted small">' + esc(shortDay(T.start)) + ' – ' + esc(shortDay(T.last)) + '</span></div>' +
       days.map(function (x) { return '<div class="tsday"><div class="tsd">' + esc(shortDay(x[0])) + '</div><div class="tsrow">' + x[1].map(function (c) { var k = x[0] + '|' + c, on = !!T.ticks[k];
         return '<button class="tick gem-' + gemOf(c) + (on ? ' on' : '') + '" data-act="tstick" data-v="' + esc(k) + '"><span class="tbox">' + (on ? '✓' : '') + '</span>' + esc(cname(c)) + '</button>'; }).join('') + '</div></div>'; }).join('') +
@@ -281,8 +282,13 @@
       (other.length ? '<div class="scroll" style="margin-top:10px"><table><tbody>' + other.map(function (x) { return '<tr><td>' + esc(nice(x.day)) + '</td><td>' + esc(x.club) + (x.note ? '<div class="muted small">' + esc(x.note) + '</div>' : '') + '</td><td class="num">' + fmt(x.hours) + ' h</td><td class="num"><button class="btn2 sm" data-act="delhours" data-v="' + x.id + '">✕</button></td></tr>'; }).join('') + '</tbody></table></div>' : '') + '</details>';
     if (OWN()) {
       var R = S.tr || {};
-      h += '<div class="card"><div class="row sb"><h3>Team timesheets</h3><span class="muted small">' + esc(shortDay(T.end)) + ' payday</span></div>';
-      if (!R.d || R.d.period_end !== T.end) { if (!R.loading) { S.tr = { loading: true }; api('timesheet.report', { period_end: T.end }).then(function (r) { S.tr = { d: r }; if (S.tab === 'hours') render(); }).catch(fail); } h += '<p class="muted">Loading…</p>'; }
+      // archive: every earlier payday since Dec 11, 2026 that has rotated off the coaches' view
+      var arch = []; for (var a = Date.parse((prev || cur) + 'T00:00:00Z') - (prev ? 14 : 14) * DMS; a >= PAY0; a -= 14 * DMS) arch.push(iso(a));
+      if (prev) arch = arch.filter(function (e) { return e !== prev; });
+      var RE = S.trEnd && arch.indexOf(S.trEnd) >= 0 ? S.trEnd : T.end;
+      h += '<div class="card"><div class="row sb"><h3>Team timesheets</h3><span class="muted small">' + esc(shortDay(RE)) + ' payday' + (RE !== T.end ? ' · archive' : '') + '</span></div>';
+      if (arch.length) h += '<div class="row" style="flex-wrap:wrap;gap:6px;margin:6px 0 12px"><span class="muted small">Archive</span>' + [T.end].concat(arch).map(function (e) { return '<button class="btn2 sm' + (e === RE ? ' on' : '') + '" data-act="trarch" data-v="' + e + '">' + (e === T.end ? 'This sheet' : esc(shortDay(e))) + '</button>'; }).join('') + '</div>';
+      if (!R.d || R.d.period_end !== RE) { if (!R.loading) { S.tr = { loading: true }; api('timesheet.report', { period_end: RE }).then(function (r) { S.tr = { d: r }; if (S.tab === 'hours') render(); }).catch(fail); } h += '<p class="muted">Loading…</p>'; }
       else h += R.d.coaches.map(function (c) { var cl = c.entries.filter(function (e) { return DOW[e.club] != null; }), ot = c.entries.filter(function (e) { return DOW[e.club] == null; });
         return '<div class="tsteam"><div class="row sb"><b>' + esc(c.name) + '</b><span class="muted small">' + (c.submitted_at ? 'Submitted ' + esc(nice(c.submitted_at.slice(0, 10))) : 'Not submitted') + '</span></div>' +
           '<div class="tsum" style="margin-top:6px">' + (cl.length ? tsSummary(cl) + '<span class="tchip tot">' + cl.length + ' clubs</span>' : '<span class="muted small">No clubs ticked</span>') + '</div>' +
@@ -496,7 +502,8 @@
     if (a === 'tab') { S.tab = v; render(); window.scrollTo(0, 0); if (v === 'club') loadClub(); if (v === 'admin') admLoad(); if (v === 'stats') statsLoad(); return; }
     if (a === 'logout') { api('logout').finally(function () { S.me = null; loginView(); }); return; }
     if (a === 'relogin') { loginView(); return; }
-    if (a === 'tsper') { tsInit(v); render(); return; }
+    if (a === 'tsper') { tsInit(v); S.trEnd = null; render(); return; }
+    if (a === 'trarch') { S.trEnd = v; S.tr = null; render(); return; }
     if (a === 'tstick') { S.ts.ticks[v] = !S.ts.ticks[v]; S.ts.dirty = true; render(); return; }
     if (a === 'tssubmit') { var tk = Object.keys(S.ts.ticks).filter(function (k) { return S.ts.ticks[k]; }).map(function (k) { var p = k.split('|'); return { day: p[0], club: p[1] }; });
       var keepEnd = S.ts.end; api('timesheet.save', { period_end: keepEnd, ticks: tk, submit: true }).then(function (d) { S.d = d; tsInit(keepEnd); S.tr = null; toast('Submitted. Thanks!'); render(); }).catch(fail); return; }
