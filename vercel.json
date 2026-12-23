@@ -101,6 +101,16 @@
       "source": "/typephoon",
       "destination": "/leaderboard/typephoon",
       "permanent": true
+    },
+    {
+      "source": "/admin",
+      "destination": "/kiani",
+      "permanent": true
+    },
+    {
+      "source": "/admin/centre",
+      "destination": "/kiani/centre",
+      "permanent": true
     }
   ],
   "rewrites": [],
