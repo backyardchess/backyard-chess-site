@@ -94,6 +94,8 @@ alter table coaches add column if not exists shirt text not null default '';
 alter table coaches add column if not exists hoodie text not null default '';
 alter table coaches add column if not exists club_roles text not null default '{}';
 create table if not exists settings (k text primary key, v text not null);
+create table if not exists open_players (id serial primary key, created timestamptz not null default now(), event text not null default '', kid boolean not null default true, first text not null, last text not null default '', lichess text not null, city text not null default '', grade text not null default '', parent text not null default '', email text not null);
+create unique index if not exists open_players_ev_li on open_players (event, lower(lichess));
 create table if not exists typing_runs (id text primary key, u text not null, grade text not null, words text not null, started timestamptz not null default now(), done boolean not null default false);
 create table if not exists typing_scores (id bigserial primary key, u text not null, grade text not null, wpm int not null, acc int not null, created timestamptz not null default now());
 create index if not exists typing_scores_u on typing_scores (u);

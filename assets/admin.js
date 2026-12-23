@@ -100,6 +100,11 @@
     h += '<section class="sec" id="orders"><div class="sh"><h2>Orders</h2><small id="ordsum"></small></div><div id="ordbody">' + ordersHTML() + '</div></section>';
     if (!O.d && !O.loading) { O.loading = true; api('orders').then(function (r) { O.d = r.orders; O.loading = false; drawOrders(); }, function (e) { O.loading = false; O.err = e.message; drawOrders(); }); }
 
+    // online prize events: who registered to be prize-eligible
+    h += '<section class="sec" id="openreg"><div class="sh"><h2>Online arena <span class="g">sign-ups</span></h2><small id="opsum"></small></div><div id="opbody"><div class="card"><p class="empty">Loading…</p></div></div></section>';
+    if (!OP.d && !OP.loading) { OP.loading = true; api('open.players').then(function (r) { OP.d = r.players; OP.loading = false; drawOpen(); }, function (e) { OP.loading = false; OP.err = e.message; drawOpen(); }); }
+    else setTimeout(drawOpen, 0);
+
     // registered students, A–Z
     if (d.registered && d.registered.length) {
       h += '<section class="sec" id="registered"><div class="sh"><h2>Registered <span class="g">A–Z</span></h2><small>' + esc(d.session) + ' · ' + d.registered.length + ' students</small></div><div class="card"><div class="reglist">' +
@@ -349,6 +354,18 @@
   }
   function oMatch(o) { var q = O.q.trim().toLowerCase(); if (!q) return true;
     return (o.parent + ' ' + o.email + ' #' + o.no + ' ' + o.kids.map(function (k) { return k.student + ' ' + (k.club || ''); }).join(' ')).toLowerCase().indexOf(q) > -1; }
+  var OP = { d: null, loading: false, err: '' };
+  function drawOpen() {
+    var el = document.getElementById('opbody'), sm = document.getElementById('opsum'); if (!el) return;
+    if (OP.err) { el.innerHTML = '<div class="card"><p class="empty">' + esc(OP.err) + '</p></div>'; return; }
+    if (!OP.d) return;
+    var kids = OP.d.filter(function (p) { return p.kid; }).length;
+    if (sm) sm.textContent = OP.d.length + ' players · ' + kids + ' under 18';
+    el.innerHTML = '<div class="card">' + (OP.d.length ? OP.d.map(function (p) {
+      return '<div class="src" style="flex-wrap:wrap;gap:4px 12px"><b>' + esc(p.first + ' ' + p.last) + (p.kid ? ' · ' + esc(p.grade) : '') + '</b><span>@' + esc(p.lichess) + '</span>' +
+        '<small style="flex-basis:100%;opacity:.75">' + esc([p.city, p.kid ? 'Parent: ' + p.parent : '', p.email].filter(Boolean).join(' · ')) + '</small></div>';
+    }).join('') : '<p class="empty">No sign-ups yet.</p>') + '</div>';
+  }
   function ordersHTML() {
     if (O.err) return '<div class="card"><p class="muted">' + esc(O.err) + '</p></div>';
     if (!O.d) return '<div class="card"><p class="muted">Loading orders from Stripe…</p></div>';

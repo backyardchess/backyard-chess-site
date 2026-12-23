@@ -238,6 +238,7 @@ module.exports = async (req, res) => {
     if (action === 'reg.detail') return send(200, await regDetail(b));
     if (action === 'orders') return send(200, await orders(!!b.refresh));
     if (action === 'clubs') return send(200, await clubs());
+    if (action === 'open.players') return send(200, { players: await q("select created, event, kid, first, last, lichess, city, grade, parent, email from open_players order by created desc limit 1000") });
     return send(400, { error: 'Unknown action' });
   } catch (e) {
     send(e.status || 500, { error: e.status ? e.message : 'Something went wrong. Try again.' });
