@@ -12,7 +12,7 @@ const hostOf = (code) => { const c = clean(code, 40); return !!c && HOST_HASHES.
 
 const PICKUP = [['Audubon Park', 'audubon'], ['Baldwin Park', 'baldwin'], ['Dr. Phillips', 'drphillips'], ['Windermere', 'windermere']];
 const WAIVER_REQUIRED = false; // paused Dec 6, 2026 while the attorney reviews it (also regpages.py WAIVER_ON)
-const CAMP_OPEN = false; // camp registration closed until Dec 11
+const CAMP_OPEN = true;
 const CLUBS = ['Winter Park · Monday', 'Audubon Park · Tuesday', 'Baldwin Park · Thursday', 'Windermere · Thursday', 'Dr. Phillips · Sunday'];
 // club days with no class (e.g. coaches at Nationals): taken off automatically
 const NO_CLASS = { 'Dr. Phillips · Sunday': ['Dec 13'] };

@@ -138,8 +138,7 @@
     if (!empty) {
       var links = [];
       if (!r.session) links.push('<a href="/register/winter">+ Winter session</a>');
-      // camp registration closed until Dec 11
-      // if (!r.camp) links.push('<a href="/register/camp">+ Summer camp</a>');
+      if (!r.camp) links.push('<a href="/register/camp">+ Summer camp</a>');
       links.push('<a href="/shop">+ Apparel</a>');
       add = '<span class="bc-eb">Add more</span><div class="bc-shop">' + links.join('') + '</div>';
     }
