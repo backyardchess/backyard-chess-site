@@ -142,9 +142,11 @@ module.exports = async (req, res) => {
       if (missedDates.length > 3) fail('Each student can miss up to 3 classes.');
       const missed = missedDates.length;
       const offTxt = off.length ? ` · no class ${off.join(', ')} (Nationals, −$${off.length * s.per_missed})` : '';
-      const skips = [k.skipNationals === true ? 'Nationals' : '', k.skipStates === true ? 'States' : ''].filter(Boolean);
+      const natsOver = Date.now() > Date.parse('2026-12-14T05:00:00Z'); // Nationals (Dec 11-13) has passed: no Nationals Suite charge
+      const skipN = natsOver || k.skipNationals === true;
+      const skips = [skipN && !natsOver ? 'Nationals' : '', k.skipStates === true ? 'States' : ''].filter(Boolean);
       // lessons, Suites, late fee and items are priced separately; only lessons can be discounted (see _pricing.js)
-      const P = PRICING.winterChild({ cfg: s, early, host, index: n, classes: classDates.length + off.length, off: off.length, missed, skipN: k.skipNationals === true, skipS: k.skipStates === true, items: [] });
+      const P = PRICING.winterChild({ cfg: s, early, host, index: n, classes: classDates.length + off.length, off: off.length, missed, skipN, skipS: k.skipStates === true, items: [] });
       const money = (c) => '$' + (c / 100).toFixed(2).replace('.00', '');
       line(li++, s.name, `${student} · ${grade} · ${club}${missed ? ` · missing ${missedDates.join(', ')} (−$${P.missedAmt})` : ''}${offTxt}${skips.length ? ` · no ${skips.join(' or ')} Suite (−$${skips.length * PRICING.SUITE})` : ''}${P.sibPct ? ` · sibling discount ${P.sibPct}% on lessons (−${money(P.sibCents)})` : ''}${P.hostOff ? ` · host family 50% off ${P.attended} lessons (−$${P.hostOff.toFixed(2).replace('.00', '')})` : ''}${host ? ' · late fee waived' : early ? ' · early bird' : ` · late fee $${P.lateFee}`}`, P.totalCents, 1);
       meta(`student_${n + 1}`, `${student} | ${grade} | ${club} | missing: ${missedDates.join(', ') || 'none'} | suites skipped: ${skips.join(', ') || 'none'} | lichess: ${clean(k.lichess, 40) || '-'}`);
