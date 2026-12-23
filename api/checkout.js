@@ -165,17 +165,21 @@ module.exports = async (req, res) => {
     const names = [];
     for (let n = 0; n < kids.length; n++) {
       const k = kids[n];
-      const week = k.week === 'july' ? 'july' : k.week === 'june' ? 'june' : '';
+      // one or both weeks per camper (older carts send a single week)
+      const raw = Array.isArray(k.weeks) && k.weeks.length ? k.weeks : [k.week];
+      const weeks = ['june', 'july'].filter((w) => raw.includes(w));
       const care = CARE[k.care] ? k.care : '';
       const lunch = k.lunch === true;
-      const c = CAT.camps[week];
       const student = clean(k.student, 80), grade = clean(k.grade, 10);
-      if (!c || !care) fail('Please choose a camp week and schedule.');
+      if (!weeks.length || !care) fail('Please choose a camp week and schedule.');
       if (student.length < 3 || !GRADES.includes(grade)) fail('Please fill in every required field for camp.');
-      line(li++, c.name, `${student} · ${grade} · ${c.dates}`, c.base * 100, 1);
-      if (CARE[care][1]) line(li++, 'Camp · ' + CARE[care][0], `${student} · ${c.dates}`, CARE[care][1] * 100, 1);
-      if (lunch) line(li++, 'Camp · Lunch all week', `${student} · ${c.dates}`, c.lunch * 100, 1);
-      meta(`camper_${n + 1}`, `${student} | ${grade} | ${c.dates} | ${CARE[care][0]} | lunch: ${lunch ? 'yes' : 'no'}`);
+      for (const week of weeks) {
+        const c = CAT.camps[week];
+        line(li++, c.name, `${student} · ${grade} · ${c.dates}`, c.base * 100, 1);
+        if (CARE[care][1]) line(li++, 'Camp · ' + CARE[care][0], `${student} · ${c.dates}`, CARE[care][1] * 100, 1);
+        if (lunch) line(li++, 'Camp · Lunch all week', `${student} · ${c.dates}`, c.lunch * 100, 1);
+      }
+      meta(`camper_${n + 1}`, `${student} | ${grade} | ${weeks.map((w) => CAT.camps[w].dates).join(' + ')} | ${CARE[care][0]} | lunch: ${lunch ? 'yes' : 'no'}`);
       names.push(student); famKids.push({ student, grade });
     }
     parentName = parentName || parent;
