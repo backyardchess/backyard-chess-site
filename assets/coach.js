@@ -62,16 +62,18 @@
   }
 
   // ---------- shell ----------
+  // owner-only things (stats, revenue, invites, team timesheets, parent emails) show only on /kiani, never on /coach
+  function OWN() { return !!(window.BYC_ADMIN && S.me && S.me.owner); }
   var TABS = [['club', '♟', 'Club day'], ['hours', '⏱', 'Hours'], ['subs', '⇄', 'Subs'], ['reports', '✎', 'Reports'], ['stats', '📈', 'Stats'], ['admin', '⚙', 'Team'], ['centre', '◈', 'Admin']];
   function shell() {
     var rc = regCount(); whoEl.innerHTML = '<span class="regc pop" title="Students registered this session"><b>' + rc + '</b>registered</span><span class="name">' + esc(S.me.name) + '</span><button data-act="logout">Sign out</button>';
     tabsEl.hidden = false;
-    tabsEl.innerHTML = TABS.filter(function (t) { return t[0] === 'centre' ? !!(window.BYC_ADMIN && S.me.owner) : t[0] === 'stats' ? !!S.me.owner : (t[0] !== 'admin' || S.me.role === 'admin'); })
+    tabsEl.innerHTML = TABS.filter(function (t) { return t[0] === 'centre' ? OWN() : t[0] === 'stats' ? OWN() : (t[0] !== 'admin' || (S.me.role === 'admin' && (!S.me.owner || !!window.BYC_ADMIN))); })
       .map(function (t) { return '<button data-act="tab" data-v="' + t[0] + '" class="' + (S.tab === t[0] ? 'on' : '') + '"><span>' + t[1] + '</span>' + t[2] + '</button>'; }).join('');
     render();
   }
   function centreView() {
-    return '<iframe class="centre" src="/admin/centre" title="BYC command centre"></iframe>';
+    return '<iframe class="centre" src="/kiani/centre" title="BYC command centre"></iframe>';
   }
   function centreFit() {
     var f = app.querySelector('iframe.centre'); if (!f) return;
@@ -135,14 +137,14 @@
     var reg = (S.d.roster || []).filter(function (r) { return r.club === S.club; });
     var sessName = reg.length ? reg[0].session : 'Winter 2026';
     h += '<div class="card"><div class="row sb"><h3 class="clubhead"><span class="dot gem-' + gemOf(S.club) + '"></span>' + esc(cname(S.club)) + ' · ' + esc(sessName) + ' roster <span class="muted small">' + reg.length + ' registered</span></h3>' +
-      (reg.length && S.me.owner ? '<a class="btn2 sm" href="mailto:?bcc=' + encodeURIComponent(reg.map(function (r) { return r.email; }).filter(function (e, i, a) { return e && a.indexOf(e) === i; }).join(',')) + '">Email parents</a>' : '') + '</div>' +
-      (reg.length ? '<p class="muted small" style="margin:6px 0 10px">' + (S.me.owner ? 'Paid registrations land here automatically.' : 'Parent phone numbers are for emergencies only.') + '</p>' + reg.map(function (r) {
+      (reg.length && OWN() ? '<a class="btn2 sm" href="mailto:?bcc=' + encodeURIComponent(reg.map(function (r) { return r.email; }).filter(function (e, i, a) { return e && a.indexOf(e) === i; }).join(',')) + '">Email parents</a>' : '') + '</div>' +
+      (reg.length ? '<p class="muted small" style="margin:6px 0 10px">' + (OWN() ? 'Paid registrations land here automatically.' : 'Parent phone numbers are for emergencies only.') + '</p>' + reg.map(function (r) {
         var other = r.player_id && S.me.role === 'admin' ? { Fischer: 'Magnus', Magnus: 'Fischer' }[S.club] : '';
         return '<div style="padding:10px 0;border-top:1px solid rgba(255,255,255,0.08)"><div class="rrow"><div class="rkid"><strong>' + esc(r.student) + '</strong>' + (r.grade ? '<span class="rgrade">' + esc(r.grade) + '</span>' : '') + (other ? '<button class="btn2 sm rmove" data-act="movekid" data-v="' + r.player_id + '" data-c="' + other + '">Move to ' + other + '</button>' : '') + '</div>' +
           '<div class="rpar"><span class="rpn">' + esc(r.parent || 'Parent') + '</span>' +
           (r.phone ? '<a href="tel:' + esc(r.phone.replace(/[^0-9+]/g, '')) + '">' + esc(fphone(r.phone)) + '</a>' : '') +
           (r.email ? '<a href="mailto:' + esc(r.email) + '">' + esc(r.email) + '</a>' : '') + '</div></div>' +
-          (S.me.owner && r.missing && r.missing !== 'none' ? '<div class="muted small" style="margin-top:4px">Missing: ' + esc(r.missing) + '</div>' : '') + '</div>';
+          (OWN() && r.missing && r.missing !== 'none' ? '<div class="muted small" style="margin-top:4px">Missing: ' + esc(r.missing) + '</div>' : '') + '</div>';
       }).join('') : '<p class="muted" style="margin-top:8px">No paid registrations for ' + esc(cname(S.club)) + ' yet.</p>') + '</div>';
     h += '<div class="card"><div class="row sb"><h3>Attendance <span class="muted small">' + here + ' of ' + kids.length + ' here</span></h3><button class="btn2 sm" data-act="allhere">Everyone’s here</button></div>' +
       '<p class="muted small" style="margin:6px 0 12px">Tap once for here, twice for absent, three times to clear.</p><div class="kids">' +
@@ -277,7 +279,7 @@
       '<label>What<select name="club"><option>Camp</option><option>Event</option><option>Other</option></select></label>' +
       '<label>Hours<input type="number" name="hours" value="2" min="0.25" max="12" step="0.25" required></label><label>Note<input name="note" placeholder="e.g. Nationals"></label><button class="btn" type="submit">Add it</button></form>' +
       (other.length ? '<div class="scroll" style="margin-top:10px"><table><tbody>' + other.map(function (x) { return '<tr><td>' + esc(nice(x.day)) + '</td><td>' + esc(x.club) + (x.note ? '<div class="muted small">' + esc(x.note) + '</div>' : '') + '</td><td class="num">' + fmt(x.hours) + ' h</td><td class="num"><button class="btn2 sm" data-act="delhours" data-v="' + x.id + '">✕</button></td></tr>'; }).join('') + '</tbody></table></div>' : '') + '</details>';
-    if (S.me.owner) {
+    if (OWN()) {
       var R = S.tr || {};
       h += '<div class="card"><div class="row sb"><h3>Team timesheets</h3><span class="muted small">' + esc(shortDay(T.end)) + ' payday</span></div>';
       if (!R.d || R.d.period_end !== T.end) { if (!R.loading) { S.tr = { loading: true }; api('timesheet.report', { period_end: T.end }).then(function (r) { S.tr = { d: r }; if (S.tab === 'hours') render(); }).catch(fail); } h += '<p class="muted">Loading…</p>'; }
@@ -345,7 +347,7 @@
     var A = S.A;
     if (S.adm === 'coaches') {
       var cs = A.coaches || [], ed = A.editCoach || {};
-      if (S.me.owner) {
+      if (OWN()) {
         if (!A.invite && !A.invLoading) { A.invLoading = true; api('invite.get').then(function (r) { A.invite = r.link; A.invLoading = false; if (S.tab === 'admin') render(); }).catch(fail); }
         h += '<div class="card gold"><h3>Invite coaches</h3><p class="muted small" style="margin:6px 0 12px">Send this link to a coach. They sign up with their email, phone, Venmo and shirt sizes, then get a sign-in link by email.</p>' +
           '<div class="invbox"><input readonly value="' + esc(A.invite || 'Loading…') + '" onclick="this.select()"><button class="btn sm" data-act="copyinv">Copy link</button></div>' +

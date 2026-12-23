@@ -42,7 +42,7 @@ async function login(b) {
   if (!c.active) return { ok: true };
   const t = token();
   await q("insert into logins (token_hash, coach_id, expires) values ($1, $2, now() + interval '20 minutes')", [sha(t), c.id]);
-  const link = SITE + '/admin/centre#t=' + t;
+  const link = SITE + '/kiani/centre#t=' + t;
   await mail(email, 'Your BYC command centre sign-in link',
     `<p>Hi Coach Kiani,</p><p><a href="${esc(link)}" style="display:inline-block;padding:12px 22px;background:#FFC83D;color:#0A0806;border-radius:999px;font-weight:700;text-decoration:none">Open the command centre</a></p><p style="color:#666;font-size:13px">This link works once and expires in 20 minutes.</p>`);
   return { ok: true };

@@ -3,4 +3,5 @@ Allow: /
 Disallow: /thank-you
 Disallow: /coach
 Disallow: /admin
+Disallow: /kiani
 Sitemap: https://www.backyardchessclub.com/sitemap.xml
