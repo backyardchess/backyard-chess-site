@@ -240,8 +240,10 @@
   function periodEnd(dstr) { var t = Date.parse(dstr + 'T00:00:00Z'); var k = Math.ceil((t - PAY0) / DMS / 14); return iso(PAY0 + k * 14 * DMS); }
   function shortDay(d) { return new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }); }
   function onBreak(d) { return d >= '2026-12-21' && d <= '2027-01-03'; }
+  // the last pay period stays up until 6 days after its payday (the Dec 11 sheet clears on Dec 17), then only the current one shows
+  function prevLive() { var prev = iso(Date.parse(periodEnd(today()) + 'T00:00:00Z') - 14 * DMS); return today() < iso(Date.parse(prev + 'T00:00:00Z') + 6 * DMS) ? prev : ''; }
   // last pay period's sheet, if this coach hasn't submitted it yet
-  function pastDue() { if (!S.d) return ''; var prev = iso(Date.parse(periodEnd(today()) + 'T00:00:00Z') - 14 * DMS);
+  function pastDue() { if (!S.d) return ''; var prev = prevLive(); if (!prev) return '';
     return (S.d.timesheets || []).some(function (x) { return x.period_end === prev; }) ? '' : prev; }
   function tsInit(end) {
     var st = iso(Date.parse(end + 'T00:00:00Z') - 11 * DMS), la = iso(Date.parse(end + 'T00:00:00Z') + 2 * DMS), t = {};
@@ -253,16 +255,16 @@
     return Object.keys(by).sort(function (a, b) { return by[b] - by[a]; }).map(function (c) { return '<span class="tchip gem-' + gemOf(c) + '">' + by[c] + ' ' + esc(cname(c)) + '</span>'; }).join('');
   }
   function hoursView() {
-    var cur = periodEnd(today()), prev = iso(Date.parse(cur + 'T00:00:00Z') - 14 * DMS);
+    var cur = periodEnd(today()), prev = prevLive();
     var pd = pastDue();
-    if (!S.ts || (S.ts.end !== cur && S.ts.end !== prev)) tsInit(pd || cur);
+    if (!S.ts || (S.ts.end !== cur && (!prev || S.ts.end !== prev))) tsInit(pd || cur);
     var T = S.ts, sub = (S.d.timesheets || []).filter(function (x) { return x.period_end === T.end; })[0];
     var days = [], t0 = Date.parse(T.start + 'T00:00:00Z');
     for (var i = 0; i < 14; i++) { var d = iso(t0 + i * DMS), w = new Date(d + 'T00:00:00Z').getUTCDay();
       var cl = S.d.clubs.filter(function (c) { return DOW[c] === w; }); if (cl.length && !onBreak(d)) days.push([d, cl]); }
     var picked = Object.keys(T.ticks).filter(function (k) { return T.ticks[k]; }).map(function (k) { var p = k.split('|'); return { day: p[0], club: p[1] }; });
     var h = '<span class="eb">Due every other Friday</span><h1>Clubs <span class="g">worked</span></h1>' +
-      '<div class="gems" style="grid-template-columns:repeat(2,1fr)">' + (pd ? [prev, cur] : [cur, prev]).map(function (e) { var s2 = (S.d.timesheets || []).some(function (x) { return x.period_end === e; });
+      '<div class="gems" style="grid-template-columns:repeat(' + (prev ? 2 : 1) + ',1fr)">' + (!prev ? [cur] : pd ? [prev, cur] : [cur, prev]).map(function (e) { var s2 = (S.d.timesheets || []).some(function (x) { return x.period_end === e; });
         return '<button class="pchip' + (e === T.end ? ' on' : '') + (e === pd ? ' late' : '') + '" data-act="tsper" data-v="' + e + '"><b>' + (e === cur ? 'Due ' : e === pd ? 'Past due ' : 'Was due ') + esc(shortDay(e)) + '</b><small>' + (s2 ? 'Submitted ✓' : 'Not submitted') + '</small></button>'; }).join('') + '</div>' +
       '<div class="card"><div class="row sb"><h3>Select clubs you coached</h3><span class="muted small">' + esc(shortDay(T.start)) + ' – ' + esc(shortDay(T.last)) + '</span></div>' +
       days.map(function (x) { return '<div class="tsday"><div class="tsd">' + esc(shortDay(x[0])) + '</div><div class="tsrow">' + x[1].map(function (c) { var k = x[0] + '|' + c, on = !!T.ticks[k];
