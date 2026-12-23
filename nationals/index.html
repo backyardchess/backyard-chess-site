@@ -619,7 +619,7 @@ document.addEventListener('click', function (e) {
   var medalOf = function (k) { for (var i = 0; i < MEDALS.length; i++) { var m = MEDALS[i]; if (m.id === k.id || (m.n === k.name && m.g === k.grade)) return m; } return null; };
   function medalsHTML() {
     return '<div class="nt-medals"><div style="display:flex;flex-direction:column;gap:8px"><span class="eb">Medal winners</span><h3 class="h">' + MEDALS.length + ' BYC <span class="pg">medals.</span></h3></div>' +
-      '<figure class="md-photo"><img decoding="async" src="/assets/170b9f4c9388.jpg?v=96d4cb" alt="BYC medal winners at 2026 Nationals: Myron, Lucas, Sean, Dylan and Bodhi" width="1200" height="800"></figure>' +
+      '<figure class="md-photo"><img decoding="async" src="/assets/medals-2026-c.jpg?v=1" alt="BYC medal winners at 2026 Nationals: Myron, Lucas, Sean, Dylan and Bodhi" width="1200" height="800"></figure>' +
       '<div class="md-grid">' + MEDALS.map(function (m) { return '<div class="md"><span class="md-ring"><span><i class="pg">' + esc(m.r) + '</i></span></span><div><b>' + esc(m.n) + '</b><span class="md-g">' + gshort(m.g) + ' grade</span><span class="md-a">' + esc(m.a) + '</span><span class="md-c">' + esc(m.a.replace(/^\S+ in /, '')) + '</span><span class="md-k pg">' + esc(m.k) + '</span></div></div>'; }).join('') + '</div></div>';
   }
 
