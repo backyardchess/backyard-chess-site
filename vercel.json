@@ -13,7 +13,7 @@
       "permanent": true
     },
     {
-      "source": "/schedule",
+      "source": "/clubs#schedule",
       "destination": "/clubs",
       "permanent": true
     },
