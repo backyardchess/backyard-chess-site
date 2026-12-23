@@ -349,6 +349,7 @@ A['lesson.delete'] = async (b, req, res, me) => {
 
 // ---------- admin ----------
 const ADMIN = {};
+const OWNER_ONLY = new Set(['stats.get', 'invite.get', 'invite.reset', 'coach.list', 'coach.save', 'coach.delete', 'timesheet.report', 'hours.report', 'feedback.list', 'feedback.read', 'incident.list']);
 ADMIN['stats.get'] = async (b, req, res, me) => {
   if (!me || String(me.email || '').toLowerCase() !== OWNER) throw bad('Only Coach Kiani can see stats', 403);
   const days = [1, 7, 30, 90, 365].includes(int(b.days)) ? int(b.days) : 30;
@@ -491,7 +492,12 @@ module.exports = async (req, res) => {
     if (!me) return send(401, { error: 'Please sign in' });
     if (action === 'me') return send(200, { me: pub(me) });
     if (A[action]) return send(200, await A[action](b, req, res, me));
-    if (ADMIN[action]) { if (me.role !== 'admin') return send(403, { error: 'Only Coach Kiani can do that' }); return send(200, await ADMIN[action](b, req, res, me)); }
+    if (ADMIN[action]) {
+      if (me.role !== 'admin') return send(403, { error: 'Only Coach Kiani can do that' });
+      // business and team info (stats, revenue, hours, coach contacts, invites, feedback, incidents) is for Coach Kiani's own account only, even for other admins
+      if (OWNER_ONLY.has(action) && String(me.email || '').toLowerCase() !== OWNER) return send(403, { error: 'Only Coach Kiani can do that' });
+      return send(200, await ADMIN[action](b, req, res, me));
+    }
     return send(400, { error: 'Unknown action' });
   } catch (e) {
     send(e.status || 500, { error: e.status ? e.message : 'Something went wrong. Try again.' });

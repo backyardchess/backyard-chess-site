@@ -348,8 +348,11 @@
 
   // ---------- admin ----------
   var ADM = [['coaches', 'Coaches'], ['sections', 'Sections'], ['players', 'Players'], ['hrs', 'Hours'], ['fb', 'Feedback'], ['inc', 'Incidents']];
+  // admins other than Coach Kiani only manage sections and players; coaches, hours, feedback and incidents stay with Coach Kiani
+  function admList() { return OWN() ? ADM : ADM.filter(function (x) { return x[0] === 'sections' || x[0] === 'players'; }); }
   function adminView() {
-    var h = '<span class="eb">Coach Kiani only</span><h1>Ad<span class="g">min</span></h1><div class="chips" style="margin:14px 0">' + ADM.map(function (a) { return '<button class="chip' + (S.adm === a[0] ? ' on' : '') + '" data-act="adm" data-v="' + a[0] + '">' + a[1] + '</button>'; }).join('') + '</div>';
+    if (!admList().some(function (x) { return x[0] === S.adm; })) S.adm = admList()[0][0];
+    var h = '<span class="eb">Coach Kiani only</span><h1>Ad<span class="g">min</span></h1><div class="chips" style="margin:14px 0">' + admList().map(function (a) { return '<button class="chip' + (S.adm === a[0] ? ' on' : '') + '" data-act="adm" data-v="' + a[0] + '">' + a[1] + '</button>'; }).join('') + '</div>';
     var A = S.A;
     if (S.adm === 'coaches') {
       var cs = A.coaches || [], ed = A.editCoach || {};
@@ -446,6 +449,7 @@
     return h;
   }
   function admLoad() {
+    if (!admList().some(function (x) { return x[0] === S.adm; })) S.adm = admList()[0][0];
     var A = S.A, k = S.adm;
     var p = k === 'coaches' ? api('coach.list').then(function (r) { A.coaches = r.coaches; })
       : k === 'sections' ? Promise.all([api('section.list'), api('player.list')]).then(function (r) { A.sections = r[0].sections; A.players = r[1].players; })
