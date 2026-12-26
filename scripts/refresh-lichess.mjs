@@ -9,7 +9,7 @@ const TEAM = 'backyard-club';
 const UA = { 'User-Agent': 'BackyardChessClub-leaderboard (info@backyardchessclub.com)' };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function get(url, opts = {}, tries = 4) {
+async function get(url, opts = {}, tries = 3) {
   for (let i = 0; i < tries; i++) {
     const r = await fetch(url, { ...opts, headers: { ...UA, ...(opts.headers || {}) } });
     if (r.status === 429) { await sleep(61000); continue; }
@@ -52,7 +52,7 @@ const users = new Map();
 for (let i = 0; i < ids.length; i += 300) {
   const r = await get('https://lichess.org/api/users', { method: 'POST', body: ids.slice(i, i + 300).join(','), headers: { 'Content-Type': 'text/plain' } });
   for (const u of await r.json()) if (u && u.id && !u.disabled && !u.closed) users.set(u.id, u);
-  await sleep(1500);
+  await sleep(4000);
 }
 
 function refresh(k) {
@@ -101,7 +101,7 @@ if (now <= DNB_END + 2 * 3600000) {
     dnb.runs[k.id] = runs;
     // everyone who tries is listed (best 0 until a run's score is known); the time is when their best was set
     const had = dnb.best[k.id]; if (!had || best > had[0]) dnb.best[k.id] = [best, now];
-    await sleep(1200);
+    await sleep(2500);
   }
 }
 

@@ -17,7 +17,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: node scripts/refresh-lichess.mjs
+      # Lichess sometimes rate-limits us; never fail the run (no failure emails). The site keeps the last good data and tries again next hour.
+      - run: node scripts/refresh-lichess.mjs || echo "::notice::Lichess was busy; kept the last leaderboard data"
       - name: Commit the new numbers
         run: |
           git config user.name "BYC leaderboard bot"
@@ -25,5 +26,5 @@ jobs:
           git add assets/lichess-live.json leaderboard/index.html
           if git diff --cached --quiet; then echo "No change"; exit 0; fi
           git commit -m "Leaderboard: hourly Lichess refresh"
-          git pull --rebase origin main
-          git push origin HEAD:main
+          git pull --rebase origin main || { git rebase --abort; echo "::notice::Site changed during refresh; will retry next hour"; exit 0; }
+          git push origin HEAD:main || echo "::notice::Push skipped; will retry next hour"
