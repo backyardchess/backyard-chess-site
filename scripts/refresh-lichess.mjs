@@ -33,7 +33,8 @@ const live = JSON.parse(fs.readFileSync(FILE, 'utf8'));
 const now = Date.now(), day = now - (now % 86400000);
 
 // 1. team members (newest first), with the date each joined
-const team = (await (await get(`https://lichess.org/api/team/${TEAM}/users`)).text()).trim().split('\n').filter(Boolean).map((l) => JSON.parse(l));
+// full=true returns each member's whole profile (ratings included) in this one request, so we rarely need the batch call below
+const team = (await (await get(`https://lichess.org/api/team/${TEAM}/users?full=true`)).text()).trim().split('\n').filter(Boolean).map((l) => JSON.parse(l));
 const joined = new Map(team.map((m) => [String(m.id || m.name).toLowerCase(), m.joinedTeamAt || null]));
 // Ziv (jrimo) is a student: move him back to the kids board if he was listed as a coach
 {
@@ -47,11 +48,15 @@ const ids = [...new Set([...joined.keys(), ...coachIds])];
 const known = (live.kids || []).length;
 if (joined.size < Math.max(20, Math.floor(known * 0.8))) throw new Error(`team list looks incomplete (${joined.size} vs ${known} known); not saving`);
 
-// 2. full profiles, 300 at a time
+// 2. full profiles: team members come with the team list; only others (e.g. coaches not on the team) need the batch call
 const users = new Map();
-for (let i = 0; i < ids.length; i += 300) {
-  const r = await get('https://lichess.org/api/users', { method: 'POST', body: ids.slice(i, i + 300).join(','), headers: { 'Content-Type': 'text/plain' } });
-  for (const u of await r.json()) if (u && u.id && !u.disabled && !u.closed) users.set(u.id, u);
+for (const u of team) if (u && u.id && u.perfs && !u.disabled && !u.closed) users.set(u.id, u);
+const missing = ids.filter((id) => !users.has(id));
+for (let i = 0; i < missing.length; i += 300) {
+  try {
+    const r = await get('https://lichess.org/api/users', { method: 'POST', body: missing.slice(i, i + 300).join(','), headers: { 'Content-Type': 'text/plain' } });
+    for (const u of await r.json()) if (u && u.id && !u.disabled && !u.closed) users.set(u.id, u);
+  } catch (e) { console.log('profiles batch skipped (Lichess busy); keeping last numbers for', missing.length, 'players'); }
   await sleep(4000);
 }
 
@@ -65,7 +70,8 @@ function refresh(k) {
   return true;
 }
 
-const kids = (live.kids || []).filter((k) => joined.has(k.id) && refresh(k)); // drop anyone who left the team
+const kids = (live.kids || []).filter((k) => joined.has(k.id)); // drop anyone who left the team
+for (const k of kids) refresh(k); // a player Lichess didn't return this hour keeps last hour's numbers
 for (const c of live.coaches || []) refresh(c);
 const have = new Set([...kids.map((k) => k.id), ...coachIds]);
 const added = [];
