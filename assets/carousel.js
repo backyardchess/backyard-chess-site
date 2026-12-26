@@ -270,3 +270,23 @@ document.addEventListener('click', function (e) {
     window.addEventListener('pageshow', function (e) { if (e.persisted) chk(); });
   } catch (e) {}
 })();
+
+/* Arriving on a #section link (e.g. /clubs#schedule): keep the section in place while the page
+   finishes loading, since images and cards above it change the layout after the first jump. */
+(function () {
+  var id = (location.hash || '').slice(1);
+  if (!/^[a-z][\w-]*$/i.test(id)) return;
+  var stop = false, t0 = Date.now();
+  ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (e) { window.addEventListener(e, function () { stop = true; }, { passive: true, once: true }); });
+  function fix() {
+    if (stop || Date.now() - t0 > 4000) return;
+    var el = document.getElementById(id); if (!el) return;
+    var top = document.querySelector('.top');
+    var hdr = top && getComputedStyle(top).position === 'sticky' ? top.getBoundingClientRect().height : 0;
+    var y = el.getBoundingClientRect().top + window.scrollY - hdr - 12;
+    if (Math.abs(window.scrollY - y) > 4) window.scrollTo({ top: y, behavior: 'instant' });
+  }
+  [0, 150, 400, 800, 1400, 2200, 3200].forEach(function (ms) { setTimeout(fix, ms); });
+  window.addEventListener('load', fix);
+  window.addEventListener('dc:render', fix);
+})();
