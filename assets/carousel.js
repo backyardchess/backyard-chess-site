@@ -310,3 +310,18 @@ document.addEventListener('click', function (e) {
   window.addEventListener('load', fix);
   window.addEventListener('dc:render', fix);
 })();
+
+// Lunch menu "i": keep the popup inside the screen, and close it on a tap anywhere else
+(function () {
+  document.addEventListener('toggle', function (e) {
+    var d = e.target;
+    if (!d.classList || !d.classList.contains('lunchi') || !d.open) return;
+    var lp = d.querySelector('.lp'); if (!lp) return;
+    lp.style.left = '-10px';
+    var r = lp.getBoundingClientRect(), pad = 16, over = r.right - (document.documentElement.clientWidth - pad);
+    if (over > 0) lp.style.left = (-10 - over) + 'px';
+  }, true);
+  document.addEventListener('click', function (e) {
+    document.querySelectorAll('details.lunchi[open]').forEach(function (d) { if (!d.contains(e.target)) d.open = false; });
+  });
+})();
