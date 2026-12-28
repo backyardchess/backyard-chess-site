@@ -120,6 +120,26 @@
     done = true;
     var top = document.querySelector('.top');
     var hdr = top && getComputedStyle(top).position === 'sticky' ? top.getBoundingClientRect().height : 0;
+    // Free lesson: show the "Book a free lesson" heading first, then glide softly down so "Parent name" sits at the top
+    var pn = /^\/free-lesson/.test(location.pathname) && document.querySelector('input[name=parent]');
+    if (pn) {
+      var lab = pn.closest('label') || pn;
+      var eb1 = document.querySelector('#dc-root .site section .eb');
+      var yA = eb1 ? Math.max(0, Math.min(140, window.scrollY + eb1.getBoundingClientRect().top - hdr - 28)) : 0;
+      if (yA > 8) window.scrollTo({ top: yA, behavior: 'instant' });
+      var stop = false;
+      ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (e) { window.addEventListener(e, function () { stop = true; }, { passive: true, once: true }); });
+      setTimeout(function () {
+        if (stop) return;
+        var from = window.scrollY, to = Math.max(0, window.scrollY + lab.getBoundingClientRect().top - hdr - 20), t0 = null, dur = 1500;
+        if (to - from < 8) return;
+        var ss = function (x) { return x * x * x * (x * (x * 6 - 15) + 10); }; // smootherstep: slow start, soft stop
+        (function step(ts) { if (stop) return; if (t0 === null) t0 = ts; var k = Math.min(1, (ts - t0) / dur);
+          window.scrollTo({ top: from + (to - from) * ss(k), behavior: 'instant' }); if (k < 1) { requestAnimationFrame(step); return; }
+          var off = lab.getBoundingClientRect().top - hdr - 20; if (Math.abs(off) > 4) window.scrollBy({ top: off, behavior: 'smooth' }); })(performance.now());
+      }, 700);
+      return;
+    }
     var r = el.getBoundingClientRect(), vh = window.innerHeight;
     var y;
     if (r.height + hdr + 32 <= vh) y = window.scrollY + r.bottom - vh + 24;
