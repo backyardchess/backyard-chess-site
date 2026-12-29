@@ -5,7 +5,7 @@ const sw = require('./_swiss');
 const SITE = 'https://www.backyardchessclub.com';
 const CLUBS = ['Winter Park', 'Audubon Park', 'Fischer', 'Magnus', 'Windermere', 'Dr. Phillips'];
 const OWNER = 'kwalker@backyardchessclub.com';
-// Baldwin Park Thursday is two groups: Fischer (4537 Anson Ln) and Magnus (4555 Anson Ln). One-time move of old 'Baldwin Park' rows.
+// Baldwin Park Thursday is two groups: Fischer and Magnus. One-time move of old 'Baldwin Park' rows.
 const MAGNUS_KIDS = ['gus', 'mihai', 'alex j', 'ethan h', 'maisie', 'panos', 'xander', 'myron', 'mabel', 'sebastian'];
 let splitDone = false;
 async function splitBaldwin() {
@@ -208,7 +208,7 @@ A.bootstrap = async (b, req, res, me) => {
   const rosterOut = full ? roster : roster.map((r) => ({ session: r.session, club: r.club, day_name: r.day_name, student: r.student, grade: r.grade, parent: r.parent, phone: r.phone, player_id: r.player_id }));
   // who coaches where (names only) so every coach can see the staff at a glance
   const staff = (await q("select name, clubs, club_roles from coaches where active and clubs <> '' order by name")).map((c) => ({ name: c.name, clubs: c.clubs.split('|').filter(Boolean), roles: (() => { try { return JSON.parse(c.club_roles || '{}'); } catch (e) { return {}; } })() }));
-  return { me: pub(me), clubs: CLUBS, sections, players, roster: rosterOut, subs, lessons, hours, timesheets, staff };
+  return { me: pub(me), clubs: CLUBS, sections, players, roster: rosterOut, subs, lessons, hours, timesheets, staff, venues: require('./_venues.js') };
 };
 
 A['attendance.get'] = async (b) => {

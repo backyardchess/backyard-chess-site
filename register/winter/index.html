@@ -533,13 +533,8 @@ class Component extends DCLogic {
     const DAYS = { Monday: ['Dec 7', 'Dec 14', 'Jan 4', 'Jan 11'], Tuesday: ['Dec 8', 'Dec 15', 'Jan 5', 'Jan 12'], Thursday: ['Dec 10', 'Dec 17', 'Jan 7', 'Jan 14'], Sunday: ['Dec 13', 'Dec 20', 'Jan 10', 'Jan 17'] };
     const listOf = (kid) => DAYS[(kid.club || '').split(' · ')[1]] || [];
     const WAIVER_VERSION = 'BYC-HV-2026-12-06';
-    const VENUES = {
-      'Winter Park · Monday': 'the owners and residents of the property at 1647 Barcelona Way, Winter Park, FL 32789',
-      'Audubon Park · Tuesday': 'the owners and residents of the property at 1935 Lakeside Drive, Orlando, FL 32803',
-      'Baldwin Park · Thursday': 'the owners and residents of the properties at 4537 Anson Lane and 4555 Anson Lane, Orlando, FL 32814',
-      'Windermere · Thursday': 'the owners and residents of the property at 9135 Balmoral Mews Square, Windermere, FL 34786',
-      'Dr. Phillips · Sunday': 'the owners and residents of the property at 8059 Chilton Drive, Orlando, FL 32836',
-    };
+    // Host home addresses never go in this public page. Before turning WAIVER_ON back on, load the venue text from the server (api/_waiver.js).
+    const VENUES = {};
     const joinNames = (a) => a.length <= 1 ? (a[0] || '') : a.length === 2 ? a[0] + ' & ' + a[1] : a.slice(0, -1).join(', ') + ' & ' + a[a.length - 1];
     function waiverText(parent, children, club) {
       const kids = joinNames(children), venue = VENUES[club] || '', many = children.length > 1;

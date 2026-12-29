@@ -3,7 +3,7 @@
   var S = { me: null, d: null, tab: 'club', club: '', day: today(), att: {}, secs: {}, open: {}, adm: 'coaches', A: {} };
   var app = document.getElementById('app'), tabsEl = document.getElementById('tabs'), whoEl = document.getElementById('who');
 
-  var GEMS = { 'Winter Park': ['Tal', 'ruby', 'Mon', '1647 Barcelona Wy'], 'Audubon Park': ['Capablanca', 'sapphire', 'Tue', '1935 Lakeside Dr'], 'Fischer': ['Fischer', 'platinum', 'Thu', '4537 Anson Ln'], 'Magnus': ['Magnus', 'diamond', 'Thu', '4555 Anson Ln'], 'Windermere': ['Kasparov', 'emerald', 'Thu', '9135 Balmoral Mews Sq'], 'Dr. Phillips': ['Karpov', 'opal', 'Sun', '8059 Chilton Dr'] };
+  var GEMS = { 'Winter Park': ['Tal', 'ruby', 'Mon', ''], 'Audubon Park': ['Capablanca', 'sapphire', 'Tue', ''], 'Fischer': ['Fischer', 'platinum', 'Thu', ''], 'Magnus': ['Magnus', 'diamond', 'Thu', ''], 'Windermere': ['Kasparov', 'emerald', 'Thu', ''], 'Dr. Phillips': ['Karpov', 'opal', 'Sun', ''] };
   var GEMICON = { ruby: '♦', sapphire: '♦', platinum: '◆', diamond: '◇', emerald: '♦', opal: '◈' };
   function cname(c) { return GEMS[c] ? GEMS[c][0] : c; }
   function gemOf(c) { return GEMS[c] ? GEMS[c][1] : 'ruby'; }
@@ -91,6 +91,7 @@
   function load() {
     return api('bootstrap').then(function (d) {
       S.d = d; S.me = d.me;
+      Object.keys(d.venues || {}).forEach(function (c) { if (GEMS[c]) GEMS[c][3] = d.venues[c]; }); // addresses come only after sign-in
       if (!S.club) S.club = (d.me.clubs && d.me.clubs[0]) || d.clubs[0];
       // a past-due Clubs worked sheet opens first so it gets done
       // (the current sheet is always shown first; a late one stays as a second option)
@@ -132,7 +133,7 @@
     var h = '<div class="row sb"><div class="stack" style="gap:6px"><span class="eb">' + esc(nice(S.day)) + '</span><h1>Club <span class="g">day</span></h1>' + dinnerChip(S.day) + '</div>' +
       '<label style="width:170px">Date<input type="date" data-act-change="day" value="' + S.day + '"></label></div>' +
       '<div class="gems">' + order.map(function (c) { var g = GEMS[c] || [c, 'ruby', '', c]; var n = (S.d.roster || []).filter(function (r) { return r.club === c; }).length;
-        return '<button class="gem gem-' + g[1] + (c === S.club ? ' on' : '') + '" data-act="club" data-v="' + esc(c) + '"><span class="gi">' + n + '</span><span class="gt"><b>' + esc(g[0]) + '</b><small>' + esc(g[3] + (g[2] ? ' · ' + g[2] : '')) + '</small></span>' + '</button>'; }).join('') + '</div>';
+        return '<button class="gem gem-' + g[1] + (c === S.club ? ' on' : '') + '" data-act="club" data-v="' + esc(c) + '"><span class="gi">' + n + '</span><span class="gt"><b>' + esc(g[0]) + '</b><small>' + esc([g[3], g[2]].filter(Boolean).join(' · ')) + '</small></span>' + '</button>'; }).join('') + '</div>';
     h += staffCard();
     var reg = (S.d.roster || []).filter(function (r) { return r.club === S.club; });
     var sessName = reg.length ? reg[0].session : 'Winter 2026';

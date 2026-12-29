@@ -283,7 +283,7 @@ async function clubs() {
   const players = await q('select id, first, last, club, grade, rating from players where active order by club, rating desc nulls last, first');
   const regs = sess ? await q("select r.student, r.player_id, r.session_id as sid, r.n, r.grade, coalesce(nullif(p.club, ''), r.club) as club from registrations r left join players p on p.id = r.player_id where r.session = $1", [sess.session]) : [];
   let hsuCreditUsed = false; try { hsuCreditUsed = !!(await q("select 1 from family_credit_uses where key = 'hsu-2026-12'"))[0]; } catch (e) {}
-  return { session: sess ? sess.session : '', players, regs, hsuCreditUsed };
+  return { session: sess ? sess.session : '', players, regs, hsuCreditUsed, venues: require('./_venues.js') };
 }
 
 // Every paid online checkout since Winter registration opened, newest first, numbered like Squarespace orders

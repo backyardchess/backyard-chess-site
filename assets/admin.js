@@ -282,12 +282,12 @@
   // ---------- clubs at a glance ----------
   // club details from the Winter 2026 sheet (database club name → what everyone calls it)
   var CLUBINFO = [
-    ['Winter Park', 'Tal', 'Monday', 2, 'Katie', 'Phil, Maroula', 'Cole, Knox', '1647 Barcelona Wy'],
-    ['Audubon Park', 'Capablanca', 'Tuesday', 2, 'Bronwyn', 'Kiani', '—', '1935 Lakeside Dr'],
-    ['Fischer', 'Fischer', 'Thursday', 3, 'Pooja', 'Vikram, Ki', 'Anson, Cole', '4537 Anson Ln'],
-    ['Magnus', 'Magnus', 'Thursday', 4, 'Grace', 'Nick, Maroula', 'Elijah, Cole', '4555 Anson Ln'],
-    ['Windermere', 'Kasparov', 'Thursday', 3, 'Durga', 'Karim', 'Nihaal', '9135 Balmoral Mews Sq'],
-    ['Dr. Phillips', 'Karpov', 'Sunday', 1, 'Sunil', 'Karim', 'Nihaal', '8059 Chilton Dr']];
+    ['Winter Park', 'Tal', 'Monday', 2, 'Katie', 'Phil, Maroula', 'Cole, Knox'],
+    ['Audubon Park', 'Capablanca', 'Tuesday', 2, 'Bronwyn', 'Kiani', '—'],
+    ['Fischer', 'Fischer', 'Thursday', 3, 'Pooja', 'Vikram, Ki', 'Anson, Cole'],
+    ['Magnus', 'Magnus', 'Thursday', 4, 'Grace', 'Nick, Maroula', 'Elijah, Cole'],
+    ['Windermere', 'Kasparov', 'Thursday', 3, 'Durga', 'Karim', 'Nihaal'],
+    ['Dr. Phillips', 'Karpov', 'Sunday', 1, 'Sunil', 'Karim', 'Nihaal']];
   var C = { open: '', only: false };
   // Registered = has a registration row, exactly like the coach portal roster
   function status(r) {
@@ -324,7 +324,7 @@
       if (!open) return tile;
       var rows = g.ps.filter(function (x) { return !C.only || x.s.k === 'no'; });
       var host = ci[4] === 'Grace' ? '<div class="cnote">Grace Hsu hosts here. ' + (d.hsuCreditUsed ? 'Her $157.50 credit has been used.' : 'Her $157.50 credit is waiting. She hasn’t checked out yet.') + '</div>' : '';
-      return tile + '<div class="cpanel"><div class="cinfo"><div><small>Host</small><b>' + esc(ci[4]) + '</b></div><div><small>Coaches</small><b>' + esc(ci[5]) + '</b></div><div><small>Helpers</small><b>' + esc(ci[6]) + '</b></div><div><small>Location</small><b>' + esc(ci[7]) + '</b></div></div>' + host +
+      return tile + '<div class="cpanel"><div class="cinfo"><div><small>Host</small><b>' + esc(ci[4]) + '</b></div><div><small>Coaches</small><b>' + esc(ci[5]) + '</b></div><div><small>Helpers</small><b>' + esc(ci[6]) + '</b></div><div><small>Location</small><b>' + esc((d.venues || {})[ci[0]] || '') + '</b></div></div>' + host +
         (rows.length ? rows.map(function (x) { var p = x.p, s = x.s, w = Math.max(4, Math.min(100, (p.rating || 0) / 18));
           return '<div class="crow ' + s.k + '"' + '><div class="cname"><b>' + esc(p.first + (p.last ? ' ' + p.last : '')) + '</b><small>' + esc(p.grade || '') + '</small></div>' +
             '<div class="crat"><span class="cr"><i style="width:' + w + '%"></i></span><em>' + (p.rating > 0 ? p.rating : 'unr') + '</em></div>' +
