@@ -389,6 +389,7 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
             </div></sc-if>
           </div>
         </div>
+        <label class="lab" style="grid-column:1 / -1">Interested in hosting a weekly club?<select class="fld fsel" name="host"><option value="">Select one</option><option>Yes, I’d love to host</option><option>Maybe, tell me more</option><option>Not right now</option></select></label>
         <label class="lab" style="grid-column:1 / -1">Anything we should know? (optional)<textarea class="fld" name="notes" rows="3" placeholder="e.g. I’d like Backyard Chess in my neighborhood!" style="padding:14px 16px;min-height:110px;resize:vertical"></textarea></label>
         <sc-if value="{{flErr}}"><span style="grid-column:1 / -1;color:#FF8A8A;font-size:14px">{{flErr}}</span></sc-if><sc-if value="{{flSent}}"><div style="grid-column:1 / -1;padding:18px 20px;border-radius:16px;border:1px solid rgba(255,200,61,0.55);background:rgba(255,200,61,0.08);font-size:16px;line-height:1.6"><strong style="color:#FFC83D">Request received!</strong><br>We’ll call or text you shortly to set up your free club day.</div></sc-if><span class="hl" style="grid-column:1 / -1;font-size:12px;line-height:1.5;margin-bottom:-6px">By sharing your phone number, you agree to get calls and texts from Backyard Chess Club about classes and events.<br>Reply STOP anytime to opt out.</span><button class="btn" type="button" onClick="{{flSubmit}}" style="grid-column:1 / -1">{{flBtn}}</button>
       </form>
@@ -449,7 +450,7 @@ class Component extends DCLogic {
       const v = (n) => { const el = f.querySelector('[name=' + n + ']'); return el ? String(el.value || '').trim() : ''; };
       const kids = [{ grade: v('grade'), school: v('school'), exp: v('exp') }]; for (let k = 2; k <= nk; k++) kids.push({ grade: v('grade_' + k), school: v('school_' + k), exp: v('exp_' + k) });
       const many = kids.length > 1;
-      const d = { parent: v('parent'), phone: v('phone'), email: v('email'), kids, children: kids.length, grade: many ? kids.map((x) => x.grade || '?').join(', ') : kids[0].grade, school: many ? kids.map((x) => x.school || '-').join(' / ') : kids[0].school, experience: kids.some((x) => x.exp) ? (many ? kids.map((x) => x.exp || '?').join(' / ') : kids[0].exp) : '', clubs: ordered, notes: v('notes'), page: location.href };
+      const d = { parent: v('parent'), phone: v('phone'), email: v('email'), kids, children: kids.length, grade: many ? kids.map((x) => x.grade || '?').join(', ') : kids[0].grade, school: many ? kids.map((x) => x.school || '-').join(' / ') : kids[0].school, hosting: v('host'), experience: kids.some((x) => x.exp) ? (many ? kids.map((x) => x.exp || '?').join(' / ') : kids[0].exp) : '', clubs: ordered, notes: v('notes'), page: location.href };
       if (!d.parent || (!d.phone && !d.email)) { this.setState({ err: 'Please add your name and a phone number or email.' }); return; }
       this.setState({ busy: true, err: '' });
       fetch('/api/free-lesson', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) })
