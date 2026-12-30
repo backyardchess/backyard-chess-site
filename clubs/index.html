@@ -338,6 +338,7 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
 .l3{display:block;white-space:nowrap}@media (max-width:360px){.l3{font-size:13px}}
 @keyframes zenithGlow{from{box-shadow:0 0 14px -4px rgba(180,107,255,0.7)}to{box-shadow:0 0 28px 2px rgba(255,110,199,0.75)}}
 .tipw{position:relative;display:inline-block;cursor:default;outline:none}.tipw:hover,.tipw:focus{z-index:60}.tipw .tipt{position:absolute;left:-4px;bottom:calc(100% + 8px);transform:translateY(4px);white-space:nowrap;background:#16131C;color:#FFFFFF;border:1px solid rgba(255,200,61,0.6);border-radius:10px;padding:6px 10px;font:600 12px 'Plus Jakarta Sans',sans-serif;letter-spacing:0;box-shadow:0 8px 24px rgba(0,0,0,0.6);opacity:0;pointer-events:none;transition:opacity .15s ease,transform .15s ease;z-index:60}.tipw:hover .tipt,.tipw:focus .tipt{opacity:1;transform:translateY(0)}
+.sesgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}@media (max-width:1100px){.sesgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:760px){.sesgrid{grid-template-columns:1fr}}
 </style>
 
 </head>
@@ -525,8 +526,19 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
       <div style="display:flex;flex-direction:column;gap:14px"><span class="eb">Schedule</span><h2 class="h" style="font-size:clamp(38px,4.6vw,60px)">2026–27 <span class="g">sessions</span></h2></div>
       <p class="hl" style="margin:0;max-width:420px;font-size:15px;line-height:1.6">Breaks follow the OCPS calendar.<br>Summer camp details below.</p>
     </div>
+    <div class="rv sesgrid">
+      <sc-for list="{{photoSessions}}" as="s" hint-placeholder-count="5">
+        <div class="gc" style="{{s.card}}">
+          <div class="pic"><img decoding="async" loading="lazy" src="{{s.img}}" alt="{{s.alt}}" style="aspect-ratio:3/4;height:auto;object-fit:cover"></div>
+          <span class="pill" style="{{s.chip}}">{{s.tag}}</span>
+          <strong class="h" style="font-size:24px">{{s.name}}</strong>
+          <span style="font-size:16px;font-weight:600">{{s.dates}}</span>
+          <span class="hl" style="font-size:15px;line-height:1.55"><sc-for list="{{s.lines}}" as="ln"><span style="display:block">{{ln}}</span></sc-for></span>
+        </div>
+      </sc-for>
+    </div>
     <div class="rv" style="display:flex;flex-direction:column;gap:12px">
-      <sc-for list="{{sessions}}" as="s" hint-placeholder-count="5">
+      <sc-for list="{{camps}}" as="s" hint-placeholder-count="2">
         <div class="gc" style="{{s.box}}">
           <span class="pill" style="{{s.pillStyle}}">{{s.tag}}</span>
           <strong class="h" style="font-size:24px;flex:1 1 180px">{{s.name}}</strong>
@@ -631,18 +643,21 @@ class Component extends DCLogic {
       href: '/free-lesson#club=' + encodeURIComponent(n),
       style: 'min-height:92px;padding:18px 22px;display:flex;flex-direction:column;gap:8px;justify-content:center;text-align:left;color:#FFFFFF;text-decoration:none;cursor:pointer;' + (soon ? 'border-style:dashed;opacity:0.85;' : '') }; });
     const sessions = [
-      { name: 'Back to School', dates: 'Aug 17 – Oct 11', done: true, note: 'No class Labor Day weekend, Sep 6 and 7.' },
-      { name: 'Fall', dates: 'Oct 12 – Dec 6', done: true, note: 'No class Nov 23–29. Includes a hoodie.' },
-      { name: 'Winter', dates: 'Dec 7 – Jan 15', note: 'Break Dec 21 – Jan 3.', now: true },
-      { name: 'Spring', dates: 'Jan 18 – Mar 14', note: 'No class on Presidents’ Day, Feb 15.' },
-      { name: 'School’s Out', dates: 'Mar 22 – May 16', note: 'No class on Mother’s Day, May 9.' },
+      { name: 'Back to School', img: '/assets/session-back-to-school.jpg?v=1', dates: 'Aug 17 – Oct 11', done: true, note: 'No class Labor Day weekend, Sep 6 and 7.' },
+      { name: 'Fall', img: '/assets/session-fall.jpg?v=1', dates: 'Oct 12 – Dec 6', done: true, note: 'No class Nov 23–29. Includes a hoodie.' },
+      { name: 'Winter', img: '/assets/session-winter.jpg?v=1', dates: 'Dec 7 – Jan 15', note: 'Break Dec 21 – Jan 3.', now: true },
+      { name: 'Spring', img: '/assets/session-spring.jpg?v=1', dates: 'Jan 18 – Mar 14', note: 'No class on Presidents’ Day, Feb 15.' },
+      { name: 'School’s Out', img: '/assets/session-schools-out.jpg?v=1', dates: 'Mar 22 – May 16', note: 'No class on Mother’s Day, May 9.' },
       { name: 'June Camp', dates: 'Jun 7 – 11', note: '9 AM – 4 PM, ages K–⁠8. Half day Friday.' },
       { name: 'July Camp', dates: 'Jul 26 – 30', note: '9 AM – 4 PM, ages K–⁠8. Half day Friday.' }
-    ].map((s) => ({ ...s, lines: s.note.split(/(?<=\.)\s+/), tag: s.now ? 'Open now' : s.done ? 'Complete' : 'Upcoming',
+    ].map((s) => ({ ...s, alt: 'Child at a chess board, ' + s.name + ' session', card: 'padding:12px 12px 18px;display:flex;flex-direction:column;gap:10px;' + (s.now ? 'border-color:rgba(255,200,61,0.6);box-shadow:0 0 40px -10px rgba(255,200,61,0.45)' : ''),
+      chip: 'align-self:flex-start;margin-top:4px;' + (s.now ? 'background:#FFC83D;color:#0A0806;border-color:#FFC83D' : s.done ? 'color:rgba(255,255,255,0.5);border-color:rgba(255,255,255,0.18);background:transparent' : 'opacity:0.85'),
+      lines: s.note.split(/(?<=\.)\s+/), tag: s.now ? 'Open now' : s.done ? 'Complete' : 'Upcoming',
       pillStyle: s.now ? 'background:#FFC83D;color:#0A0806;border-color:#FFC83D' : s.done ? 'color:rgba(255,255,255,0.5);border-color:rgba(255,255,255,0.18);background:transparent' : 'opacity:0.85',
       box: 'padding:20px 24px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;' + (s.now ? 'border-color:rgba(255,200,61,0.6);box-shadow:0 0 40px -10px rgba(255,200,61,0.45)' : '') }));
     const toggleRev = () => this.setState({ rev: !st.rev });
-    return { clubs, sessions, moreRev: !!st.rev, toggleRev, revLabel: st.rev ? 'Show fewer reviews' : 'More parent reviews (6)', soon, soonCount: SOON.length, openSoon, closeSoon, showSoon: !!st.soon };
+    const photoSessions = sessions.filter((s) => s.img), camps = sessions.filter((s) => !s.img);
+    return { clubs, photoSessions, camps, moreRev: !!st.rev, toggleRev, revLabel: st.rev ? 'Show fewer reviews' : 'More parent reviews (6)', soon, soonCount: SOON.length, openSoon, closeSoon, showSoon: !!st.soon };
   }
   renderVals() {
     const o = this._rv() || {};
