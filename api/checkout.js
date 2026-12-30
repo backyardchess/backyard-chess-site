@@ -13,6 +13,7 @@ const hostOf = (code) => { const c = clean(code, 40); return !!c && HOST_HASHES.
 const PICKUP = [['Audubon Park', 'audubon'], ['Baldwin Park', 'baldwin'], ['Dr. Phillips', 'drphillips'], ['Windermere', 'windermere']];
 const WAIVER_REQUIRED = false; // paused Dec 6, 2026 while the attorney reviews it (also regpages.py WAIVER_ON)
 const CAMP_OPEN = true;
+const WINTER_OPEN = false; // Kiani closed Winter 2026 registration on Dec 30, 2026
 const CLUBS = ['Winter Park · Monday', 'Audubon Park · Tuesday', 'Baldwin Park · Thursday', 'Windermere · Thursday', 'Dr. Phillips · Sunday'];
 // club days with no class (e.g. coaches at Nationals): taken off automatically
 const NO_CLASS = { 'Dr. Phillips · Sunday': ['Dec 13'] };
@@ -109,6 +110,7 @@ module.exports = async (req, res) => {
   const addSession = (b, key) => {
     if (!b) return;
     const spring = key === 'spring';
+    if (!spring && !WINTER_OPEN) fail('Winter registration is closed. Spring is open at backyardchessclub.com/register/spring.');
     if (spring && kinds.includes('session')) fail('Please check out Winter and Spring separately.');
     const s = spring ? CAT.spring : CAT.session;
     const label = spring ? 'Spring' : 'Winter';

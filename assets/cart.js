@@ -14,6 +14,9 @@
     if (/^\/thank-you/.test(location.pathname) && /session_id=/.test(location.search)) { localStorage.removeItem(KS); localStorage.removeItem(KR); }
   } catch (e) {}
 
+  // Winter 2026 registration is closed: take a leftover Winter registration out of the cart
+  try { var old = read(KR, {}); if (old && old.session) { delete old.session; localStorage.setItem(KR, JSON.stringify(old)); } } catch (e) {}
+
   var state = { open: false, busy: false, err: '' };
   function shop() { var c = read(KS, []); return Array.isArray(c) ? c : []; }
   function reg() { var r = read(KR, {}); return r && typeof r === 'object' ? r : {}; }
@@ -136,11 +139,10 @@
       body += '<div class="bc-row"><span>Free pickup at your club.</span></div></div>';
     }
     var empty = !body;
-    if (empty) body = '<div class="bc-empty">Your cart is empty.<br><a href="/register/winter">Register for Winter 2026 →</a></div>';
+    if (empty) body = '<div class="bc-empty">Your cart is empty.<br><a href="/register/spring">Register for Spring 2027 →</a></div>';
     var add = '';
     if (!empty) {
       var links = [];
-      if (!r.session && !r.spring) links.push('<a href="/register/winter">+ Winter session</a>');
       if (!r.spring && !r.session) links.push('<a href="/register/spring">+ Spring session</a>');
       if (!r.camp) links.push('<a href="/register/camp">+ Summer camp</a>');
       links.push('<a href="/shop">+ Apparel</a>');

@@ -3,7 +3,7 @@
 (function () {
   var idx = null, loading = null, ov, input, list, sel = 0, items = [];
   var QUICK = [
-    { t: 'Register for Winter 2026', u: '/register/winter', k: 'Page' },
+    { t: 'Register for Spring 2027', u: '/register/spring', k: 'Page' },
     { t: 'Book a free lesson', u: '/free-lesson', k: 'Page' },
     { t: '2026–27 schedule', u: '/clubs#schedule', k: 'Section' },
     { t: 'Summer camp 2027', u: '/clubs#camp', k: 'Section' },

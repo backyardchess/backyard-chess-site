@@ -111,9 +111,24 @@
       "source": "/admin/centre",
       "destination": "/kiani/centre",
       "permanent": true
+    },
+    {
+      "source": "/register/winter/host",
+      "destination": "/register/spring/host",
+      "permanent": false
+    },
+    {
+      "source": "/register/winter",
+      "destination": "/register/spring",
+      "permanent": false
     }
   ],
-  "rewrites": [],
+  "rewrites": [
+    {
+      "source": "/register/spring/host",
+      "destination": "/register/spring"
+    }
+  ],
   "headers": [
     {
       "source": "/assets/(.*)",
@@ -139,6 +154,15 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/register/spring/host",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
         }
       ]
     }
