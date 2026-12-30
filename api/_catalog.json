@@ -481,12 +481,16 @@
    "name": "Backyard Chess Camp · June 2027",
    "dates": "June 7–11, 2027",
    "base": 600,
+   "price": 650,
+   "early_until_utc": "2027-05-07T04:00:00Z",
    "lunch": 50
   },
   "july": {
    "name": "Backyard Chess Camp · July 2027",
    "dates": "July 26–30, 2027",
    "base": 600,
+   "price": 650,
+   "early_until_utc": "2027-05-07T04:00:00Z",
    "lunch": 50
   }
  }

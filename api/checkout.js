@@ -190,7 +190,8 @@ module.exports = async (req, res) => {
       if (student.length < 3 || !GRADES.includes(grade)) fail('Please fill in every required field for camp.');
       for (const week of weeks) {
         const c = CAT.camps[week];
-        line(li++, c.name, `${student} · ${grade} · ${c.dates}`, c.base * 100, 1);
+        const early = Date.now() < Date.parse(c.early_until_utc);
+        line(li++, c.name, `${student} · ${grade} · ${c.dates}${early ? ' · early bird' : ''}`, (early ? c.base : c.price) * 100, 1);
         if (CARE[care][1]) line(li++, 'Camp · ' + CARE[care][0], `${student} · ${c.dates}`, CARE[care][1] * 100, 1);
         if (lunch) line(li++, 'Camp · Lunch all week', `${student} · ${c.dates}`, c.lunch * 100, 1);
       }
