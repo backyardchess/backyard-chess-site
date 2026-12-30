@@ -143,7 +143,7 @@ module.exports = async (req, res) => {
     for (let n = 0; n < kids.length; n++) {
       const k = kids[n];
       const student = clean(k.student, 80), grade = clean(k.grade, 10), club = clean(k.club, 60).replace('Baldwin Park · Monday', 'Winter Park · Monday');
-      if (student.length < 3 || !GRADES.includes(grade) || !CLUBS.includes(club)) fail(`Please fill in every required field for the ${label} session.`);
+      if (student.length < 3 || !GRADES.includes(grade) || !CLUBS.includes(club) || (spring && club.startsWith('Windermere'))) fail(`Please fill in every required field for the ${label} session.`);
       const wed = spring && k.wednesday === true && WED_CLUBS.includes(club);
       const off = OFF[club] || [];
       const classDates = (DAYS[club.split(' · ')[1]] || []).filter((d) => !off.includes(d));
