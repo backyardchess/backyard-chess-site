@@ -14,6 +14,9 @@ const PICKUP = [['Audubon Park', 'audubon'], ['Baldwin Park', 'baldwin'], ['Dr. 
 const WAIVER_REQUIRED = false; // paused Dec 6, 2026 while the attorney reviews it (also regpages.py WAIVER_ON)
 const CAMP_OPEN = true;
 const CLUBS = ['Winter Park · Monday', 'Audubon Park · Tuesday', 'Baldwin Park · Thursday', 'Windermere · Thursday', 'Dr. Phillips · Sunday'];
+// Spring 2027 club days and class dates (no class Feb 15). Same list as register/spring/index.html
+const SPRING_CLUBS = ['Winter Park · Monday', 'Audubon Park · Tuesday', 'Baldwin Park · Thursday', 'Dr. Phillips · Sunday'];
+const SPRING_DAYS = { Monday: ['Jan 18', 'Jan 25', 'Feb 1', 'Feb 8', 'Feb 22', 'Mar 1', 'Mar 8'], Tuesday: ['Jan 19', 'Jan 26', 'Feb 2', 'Feb 9', 'Feb 16', 'Feb 23', 'Mar 2', 'Mar 9'], Thursday: ['Jan 21', 'Jan 28', 'Feb 4', 'Feb 11', 'Feb 18', 'Feb 25', 'Mar 4', 'Mar 11'], Sunday: ['Jan 24', 'Jan 31', 'Feb 7', 'Feb 14', 'Feb 21', 'Feb 28', 'Mar 7', 'Mar 14'] };
 // club days with no class (e.g. coaches at Nationals): taken off automatically
 const NO_CLASS = { 'Dr. Phillips · Sunday': ['Dec 13'] };
 const GRADES = ['K', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th', '11th', '12th'];
@@ -157,6 +160,40 @@ module.exports = async (req, res) => {
     meta('session_parent', parent); meta('students', String(kids.length)); meta('pricing', early ? 'early bird' : 'regular');
   };
 
+  const addSpring = (b) => {
+    if (!b) return;
+    if (kinds.includes('session')) fail('Please check out Winter and Spring separately. Remove one from your cart, then come back for the other.');
+    const s = CAT.spring;
+    const parent = clean(b.parent, 80);
+    const kids = Array.isArray(b.kids) ? b.kids : [];
+    if (!kids.length || kids.length > 6) fail('Please add between 1 and 6 students.');
+    if (parent.length < 2) fail('Please fill in every required field.');
+    if (WAIVER_REQUIRED) fail('Spring registration is paused while we update our waiver. Please call or text (407) 223-4466.'); // wire the waiver in before turning it back on
+    meta('waiver', 'not required (paused)');
+    const early = Date.now() < Date.parse(s.early_until_utc);
+    const host = hostOf(b.hostCode);
+    if (host && b.hostAgreed !== true) fail('Please read and agree to the Host Family Requirements.');
+    if (host) meta('host_family', 'yes, agreed to Host Family Requirements');
+    const names = [];
+    const money = (c) => '$' + (c / 100).toFixed(2).replace('.00', '');
+    for (let n = 0; n < kids.length; n++) {
+      const k = kids[n];
+      const student = clean(k.student, 80), grade = clean(k.grade, 10), club = clean(k.club, 60);
+      if (student.length < 3 || !GRADES.includes(grade) || !SPRING_CLUBS.includes(club)) fail('Please fill in every required field for the Spring session.');
+      const classDates = SPRING_DAYS[club.split(' · ')[1]];
+      const missedDates = classDates.filter((d) => Array.isArray(k.missedDates) && k.missedDates.includes(d));
+      if (missedDates.length > 3) fail('Each student can miss up to 3 classes.');
+      const P = PRICING.springChild({ cfg: s, early, host, index: n, classes: classDates.length, missed: missedDates.length });
+      line(li++, s.name, `${student} · ${grade} · ${club}${missedDates.length ? ` · missing ${missedDates.join(', ')} (−$${P.missedAmt})` : ''}${P.sibPct ? ` · sibling discount ${P.sibPct}% (−${money(P.sibCents)})` : ''}${P.hostOff ? ` · host family 50% off ${P.attended} lessons (−${money(P.hostOff * 100)})` : ''}${host ? ' · late fee waived' : early ? ' · early bird' : ` · late fee $${P.lateFee}`}`, P.totalCents, 1);
+      meta(`student_${n + 1}`, `${student} | ${grade} | ${club} | missing: ${missedDates.join(', ') || 'none'} | lichess: ${clean(k.lichess, 40) || '-'}`);
+      names.push(student); famKids.push({ student, grade, club, lichess: clean(k.lichess, 40) });
+    }
+    parentName = parentName || parent;
+    // kind stays 'session' so the coach roster, order emails and admin pages pick it up; the session name says which one
+    kinds.push('session'); desc.push(`${s.name}: ${names.join(', ')}`); meta('session', s.name);
+    meta('session_parent', parent); meta('students', String(kids.length)); meta('pricing', early ? 'early bird' : 'regular');
+  };
+
   const addCamp = (b) => {
     if (!b) return;
     if (!CAMP_OPEN) fail('Summer camp registration opens December 11.');
@@ -215,8 +252,9 @@ module.exports = async (req, res) => {
     if (body.type === 'suites') addSuites(body);
     else if (body.type === 'shop') { addShop(body.items); if (!li) fail('Your cart is empty.'); }
     else if (body.type === 'session') addSession(body);
+    else if (body.type === 'spring') addSpring(body);
     else if (body.type === 'camp') addCamp(body);
-    else if (body.type === 'cart') { addSession(body.session); addCamp(body.camp); addShop(body.items); if (!li) fail('Your cart is empty.'); }
+    else if (body.type === 'cart') { addSession(body.session); addSpring(body.spring); addCamp(body.camp); addShop(body.items); if (!li) fail('Your cart is empty.'); }
     else fail('Unknown checkout type.');
   } catch (e) {
     if (e && e.user) return bad(res, e.message);

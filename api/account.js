@@ -34,7 +34,7 @@ async function notifyOrder(s, md, email, phone) {
   const who = md.parent || (s.customer_details && s.customer_details.name) || email;
   const rows = Object.entries(md).filter(([k]) => /^(student_|camper_|suite_)/.test(k)).sort().map(([, v]) => {
     const p = String(v).split(' | '); return '<li><b>' + esc(p[0]) + '</b> · ' + esc(p.slice(1).join(' · ')) + '</li>'; }).join('');
-  const label = kind.indexOf('session') >= 0 ? 'Winter registration' : kind.indexOf('camp') >= 0 ? 'Camp registration' : kind.indexOf('suites') >= 0 ? 'Suites order' : 'Shop order';
+  const label = kind.indexOf('session') >= 0 ? (/Spring/.test(md.session || '') ? 'Spring registration' : 'Winter registration') : kind.indexOf('camp') >= 0 ? 'Camp registration' : kind.indexOf('suites') >= 0 ? 'Suites order' : 'Shop order';
   const pi = typeof s.payment_intent === 'string' ? s.payment_intent : '';
   // open the coach portal on the club this registration is for (Baldwin Park lands on Fischer, where new kids start)
   const firstClub = (Object.entries(md).filter(([k]) => /^student_\d+$/.test(k)).sort().map(([, v]) => (String(v).split(' | ')[2] || '').split(' · ')[0])[0]) || '';

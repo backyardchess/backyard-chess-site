@@ -30,5 +30,17 @@
       nationals: nationals, states: states, lateFee: lateFee, sibPct: pct, sibCents: sibCents, itemsCents: itemsCents, totalCents: totalCents };
   }
 
-  return { SUITE: SUITE, WINTER: WINTER, sibPct: sibPct, winterChild: winterChild };
+  // Spring 2027: no Suites, so the whole early bird price is lessons. Flat for every club day, including Monday's 7 classes.
+  var SPRING = { price: 500, price_early: 450, per_missed: 55 }; // the page uses this; checkout uses api/_catalog.json (same numbers)
+  function springChild(o) {
+    var cfg = o.cfg, per = cfg.per_missed;
+    var lateFee = (o.early || o.host) ? 0 : cfg.price - cfg.price_early;
+    var missedAmt = o.missed * per, attended = Math.max(0, o.classes - o.missed);
+    var hostOff = (o.host && o.index === 0) ? attended * per / 2 : 0;
+    var lessons = Math.max(0, cfg.price_early - missedAmt - hostOff);
+    var pct = sibPct(o.index, o.host), lessonCents = Math.round(lessons * 100), sibCents = Math.round(lessonCents * pct / 100);
+    return { lessons: lessons, missedAmt: missedAmt, hostOff: hostOff, attended: attended, lateFee: lateFee, sibPct: pct, sibCents: sibCents, totalCents: lessonCents - sibCents + lateFee * 100 };
+  }
+
+  return { SUITE: SUITE, WINTER: WINTER, SPRING: SPRING, sibPct: sibPct, winterChild: winterChild, springChild: springChild };
 });
