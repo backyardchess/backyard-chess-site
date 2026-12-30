@@ -16,6 +16,7 @@ const CAMP_OPEN = true;
 const CLUBS = ['Winter Park · Monday', 'Audubon Park · Tuesday', 'Baldwin Park · Thursday', 'Windermere · Thursday', 'Dr. Phillips · Sunday'];
 // club days with no class (e.g. coaches at Nationals): taken off automatically
 const NO_CLASS = { 'Dr. Phillips · Sunday': ['Dec 13'] };
+const WED_CLUBS = ['Winter Park · Monday', 'Audubon Park · Tuesday', 'Baldwin Park · Thursday']; // may say they are open to the planned Winter Park Wednesday group (interest only, no price change)
 const SPRING_NO_CLASS = { 'Winter Park · Monday': ['Feb 15'] }; // Presidents’ Day: no class, credited like a missed class
 const GRADES = ['K', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th', '11th', '12th'];
 const CARE = { regular: ['Regular 9:00–4:00', 0], early: ['Early drop-off 8:30', 35], late: ['Late pick-up 4:30', 35], extended: ['Extended 8:30–4:30', 60] };
@@ -121,7 +122,7 @@ module.exports = async (req, res) => {
     if (parent.length < 2) fail('Please fill in every required field.');
     const early = Date.now() < Date.parse(s.early_until_utc);
     const host = hostOf(b.hostCode);
-    const names = [];
+    const names = [], wedOpen = [];
     const nk = (v) => clean(v, 80).toLowerCase().replace(/\s+/g, ' ');
     const w = b.waiver || {};
     const onFile = w.onFile === true && onFileOk;
@@ -143,6 +144,7 @@ module.exports = async (req, res) => {
       const k = kids[n];
       const student = clean(k.student, 80), grade = clean(k.grade, 10), club = clean(k.club, 60).replace('Baldwin Park · Monday', 'Winter Park · Monday');
       if (student.length < 3 || !GRADES.includes(grade) || !CLUBS.includes(club)) fail(`Please fill in every required field for the ${label} session.`);
+      const wed = spring && k.wednesday === true && WED_CLUBS.includes(club);
       const off = OFF[club] || [];
       const classDates = (DAYS[club.split(' · ')[1]] || []).filter((d) => !off.includes(d));
       const missedDates = [...new Set((Array.isArray(k.missedDates) ? k.missedDates : []).map((d) => clean(d, 10)))].filter((d) => classDates.includes(d));
@@ -155,12 +157,14 @@ module.exports = async (req, res) => {
       // lessons, Suites, late fee and items are priced separately; only lessons can be discounted (see _pricing.js)
       const P = PRICING.winterChild({ cfg: s, early, host, index: n, classes: classDates.length + off.length, off: off.length, missed, skipN, skipS: spring || k.skipStates === true, items: [] });
       const money = (c) => '$' + (c / 100).toFixed(2).replace('.00', '');
-      line(li++, s.name, `${student} · ${grade} · ${club}${missed ? ` · missing ${missedDates.join(', ')} (−$${P.missedAmt})` : ''}${offTxt}${skips.length ? ` · no ${skips.join(' or ')} Suite (−$${skips.length * PRICING.SUITE})` : ''}${P.sibPct ? ` · sibling discount ${P.sibPct}% on lessons (−${money(P.sibCents)})` : ''}${P.hostOff ? ` · host family 50% off ${P.attended} lessons (−$${P.hostOff.toFixed(2).replace('.00', '')})` : ''}${host ? ' · late fee waived' : early ? ' · early bird' : ` · late fee $${P.lateFee}`}`, P.totalCents, 1);
+      line(li++, s.name, `${student} · ${grade} · ${club}${missed ? ` · missing ${missedDates.join(', ')} (−$${P.missedAmt})` : ''}${offTxt}${skips.length ? ` · no ${skips.join(' or ')} Suite (−$${skips.length * PRICING.SUITE})` : ''}${P.sibPct ? ` · sibling discount ${P.sibPct}% on lessons (−${money(P.sibCents)})` : ''}${P.hostOff ? ` · host family 50% off ${P.attended} lessons (−$${P.hostOff.toFixed(2).replace('.00', '')})` : ''}${host ? ' · late fee waived' : early ? ' · early bird' : ` · late fee $${P.lateFee}`}${wed ? ' · open to Winter Park Wednesdays' : ''}`, P.totalCents, 1);
+      if (wed) wedOpen.push(`${student} (${grade}, ${club})`);
       meta(`student_${n + 1}`, `${student} | ${grade} | ${club} | missing: ${missedDates.join(', ') || 'none'} | suites skipped: ${skips.join(', ') || 'none'} | lichess: ${clean(k.lichess, 40) || '-'}`);
       names.push(student); famKids.push({ student, grade, club, lichess: clean(k.lichess, 40) });
     }
     parentName = parentName || parent;
     kinds.push('session'); desc.push(`${s.name}: ${names.join(', ')}`); meta('session', s.name);
+    if (wedOpen.length) meta('wednesday_open', wedOpen.join('; '));
     meta('session_parent', parent); meta('students', String(kids.length)); meta('pricing', early ? 'early bird' : 'regular');
   };
 
