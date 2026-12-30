@@ -14,8 +14,11 @@ module.exports = async (req, res) => {
   const d = {
     parent: clean(b.parent, 80), phone: clean(b.phone, 40), email: clean(b.email, 120), grade: clean(b.grade, 60),
     school: clean(b.school, 300), children: Math.min(Math.max(parseInt(b.children, 10) || 1, 1), 4), clubs: (Array.isArray(b.clubs) ? b.clubs : []).map((c) => clean(c, 60)).slice(0, 12).join(', '),
+    experience: clean(b.experience, 200),
     notes: clean(b.notes, 1000), page: clean(b.page, 200), at: new Date().toISOString(), sms_consent: 'v1 free lesson form',
   };
+  // chess experience also leads the notes, so it shows in the info@ email and the sheet without changing the Apps Script
+  if (d.experience) d.notes = `Chess experience: ${d.experience}` + (d.notes ? ` | ${d.notes}` : '');
   if (!d.parent || (!d.phone && !d.email)) { res.statusCode = 400; return res.end(JSON.stringify({ error: 'Please add your name and a phone number or email.' })); }
   const hook = process.env.FREE_LESSON_HOOK;
   if (!hook) { res.statusCode = 503; return res.end(JSON.stringify({ error: 'not configured' })); }
