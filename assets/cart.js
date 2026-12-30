@@ -1,5 +1,5 @@
 /* Backyard Chess Club — one cart for the whole site.
-   Holds apparel (localStorage byc_cart), a Winter session registration and a camp registration (byc_reg).
+   Holds apparel (localStorage byc_cart), a Winter or Spring session registration and a camp registration (byc_reg).
    A floating cart button opens a drawer; one Stripe checkout covers everything.
    Prices shown here are for display; /api/checkout recomputes every price on the server. */
 (function () {
@@ -21,6 +21,7 @@
     var n = shop().reduce(function (s, l) { return s + (l.qty || 0); }, 0);
     var r = reg();
     if (r.session) n += (r.session.kids || []).length;
+    if (r.spring) n += (r.spring.kids || []).length;
     if (r.camp) n += (r.camp.kids || []).length;
     return n;
   }
@@ -28,6 +29,7 @@
     var t = shop().reduce(function (s, l) { return s + (l.price || 0) * (l.qty || 0); }, 0);
     var r = reg();
     if (r.session) t += r.session.total || 0;
+    if (r.spring) t += r.spring.total || 0;
     if (r.camp) t += r.camp.total || 0;
     return t;
   }
@@ -99,8 +101,8 @@
   }
 
   function regCard(kind, r) {
-    var title = kind === 'session' ? 'Winter 2026 session' : 'Summer Camp 2027';
-    var edit = kind === 'session' ? '/register/winter' : '/register/camp';
+    var title = kind === 'session' ? 'Winter 2026 session' : kind === 'spring' ? 'Spring 2027 session' : 'Summer Camp 2027';
+    var edit = kind === 'session' ? '/register/winter' : kind === 'spring' ? '/register/spring' : '/register/camp';
     var who = (r.kids || []).map(function (k) { return esc(k.student); }).join(', ');
     var rows = (r.lines || []).map(function (l) { return '<div class="bc-row"><span>' + esc(l.k) + '</span><b>' + esc(l.v) + '</b></div>'; }).join('');
     return '<div class="bc-card"><div class="bc-top"><strong>' + title + '</strong><b>' + money(r.total || 0) + '</b></div>' +
@@ -116,9 +118,10 @@
     fab.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1.2 11.2a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>Cart<span class="bc-n">' + n + '</span>' + (t ? money(t) : '');
     if (!state.open) return;
     var r = reg(), items = shop(), body = '';
-    if (r.session || r.camp) {
+    if (r.session || r.spring || r.camp) {
       body += '<span class="bc-eb">Registrations</span>';
       if (r.session) body += regCard('session', r.session);
+      if (r.spring) body += regCard('spring', r.spring);
       if (r.camp) body += regCard('camp', r.camp);
     }
     if (items.length) {
@@ -137,7 +140,8 @@
     var add = '';
     if (!empty) {
       var links = [];
-      if (!r.session) links.push('<a href="/register/winter">+ Winter session</a>');
+      if (!r.session && !r.spring) links.push('<a href="/register/winter">+ Winter session</a>');
+      if (!r.spring && !r.session) links.push('<a href="/register/spring">+ Spring session</a>');
       if (!r.camp) links.push('<a href="/register/camp">+ Summer camp</a>');
       links.push('<a href="/shop">+ Apparel</a>');
       add = '<span class="bc-eb">Add more</span><div class="bc-shop">' + links.join('') + '</div>';
@@ -185,10 +189,10 @@
     checkout: function () {
       if (state.busy) return;
       var r = reg(), items = shop();
-      if (!r.session && !r.camp && !items.length) return;
+      if (!r.session && !r.spring && !r.camp && !items.length) return;
       state.busy = true; state.err = ''; render();
       fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type: 'cart', items: items.map(function (l) { return { id: l.id, size: l.size, qty: l.qty }; }), session: r.session || null, camp: r.camp || null, back: location.pathname }) })
+        body: JSON.stringify({ type: 'cart', items: items.map(function (l) { return { id: l.id, size: l.size, qty: l.qty }; }), session: r.session || null, spring: r.spring || null, camp: r.camp || null, back: location.pathname }) })
         .then(function (res) { return res.json().catch(function () { return {}; }).then(function (d) { return { ok: res.ok, d: d }; }); })
         .then(function (x) {
           if (x.ok && x.d.url) { location.href = x.d.url; return; }

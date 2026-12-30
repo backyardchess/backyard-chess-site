@@ -6,7 +6,8 @@
   else window.BYCPricing = factory();
 })(function () {
   var SUITE = 110; // Nationals Suite and States Suite, each
-  var WINTER = { price: 500, price_early: 450, per_missed: 55 }; // the page uses this; checkout uses api/_catalog.json (same numbers, written by export.py)
+  var WINTER = { price: 500, price_early: 450, per_missed: 55 };
+  var SPRING = { price: 500, price_early: 450, per_missed: 55, noSuites: true }; // Spring 2027: lessons only, no Suites // the page uses this; checkout uses api/_catalog.json (same numbers, written by export.py)
 
   // sibling discount on lessons: 1st child 0%, 2nd 5%, 3rd and up 15%. Host link: none.
   function sibPct(index, host) { return (host || index < 1) ? 0 : (index === 1 ? 5 : 15); }
@@ -15,8 +16,8 @@
   function winterChild(o) {
     var cfg = o.cfg, per = cfg.per_missed;
     var lateFee = (o.early || o.host) ? 0 : cfg.price - cfg.price_early; // $50 after early bird; waived on the host link
-    var nationals = o.skipN ? 0 : SUITE, states = o.skipS ? 0 : SUITE;
-    var lessonsFull = cfg.price_early - 2 * SUITE; // lesson part of the session, before deductions
+    var nationals = (cfg.noSuites || o.skipN) ? 0 : SUITE, states = (cfg.noSuites || o.skipS) ? 0 : SUITE;
+    var lessonsFull = cfg.price_early - (cfg.noSuites ? 0 : 2 * SUITE); // lesson part of the session, before deductions
     var offAmt = o.off * per, missedAmt = o.missed * per;
     var attended = Math.max(0, o.classes - o.off - o.missed);
     var hostOff = (o.host && o.index === 0) ? attended * per / 2 : 0; // host family: 50% off each attended lesson, first child
@@ -30,5 +31,5 @@
       nationals: nationals, states: states, lateFee: lateFee, sibPct: pct, sibCents: sibCents, itemsCents: itemsCents, totalCents: totalCents };
   }
 
-  return { SUITE: SUITE, WINTER: WINTER, sibPct: sibPct, winterChild: winterChild };
+  return { SUITE: SUITE, WINTER: WINTER, SPRING: SPRING, sibPct: sibPct, winterChild: winterChild };
 });

@@ -16,6 +16,7 @@ const CAMP_OPEN = true;
 const CLUBS = ['Winter Park · Monday', 'Audubon Park · Tuesday', 'Baldwin Park · Thursday', 'Windermere · Thursday', 'Dr. Phillips · Sunday'];
 // club days with no class (e.g. coaches at Nationals): taken off automatically
 const NO_CLASS = { 'Dr. Phillips · Sunday': ['Dec 13'] };
+const SPRING_NO_CLASS = { 'Winter Park · Monday': ['Feb 15'] }; // Presidents’ Day: no class, credited like a missed class
 const GRADES = ['K', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th', '11th', '12th'];
 const CARE = { regular: ['Regular 9:00–4:00', 0], early: ['Early drop-off 8:30', 35], late: ['Late pick-up 4:30', 35], extended: ['Extended 8:30–4:30', 60] };
 
@@ -104,10 +105,16 @@ module.exports = async (req, res) => {
     kinds.push('shop'); desc.push('BYC shop order'); meta('order', summary.join('; '));
   };
 
-  const addSession = (b) => {
+  const addSession = (b, key) => {
     if (!b) return;
-    const s = CAT.session;
-    const DAYS = { Monday: ['Dec 7', 'Dec 14', 'Jan 4', 'Jan 11'], Tuesday: ['Dec 8', 'Dec 15', 'Jan 5', 'Jan 12'], Thursday: ['Dec 10', 'Dec 17', 'Jan 7', 'Jan 14'], Sunday: ['Dec 13', 'Dec 20', 'Jan 10', 'Jan 17'] };
+    const spring = key === 'spring';
+    if (spring && kinds.includes('session')) fail('Please check out Winter and Spring separately.');
+    const s = spring ? CAT.spring : CAT.session;
+    const label = spring ? 'Spring' : 'Winter';
+    const DAYS = spring
+      ? { Monday: ['Jan 18', 'Jan 25', 'Feb 1', 'Feb 8', 'Feb 15', 'Feb 22', 'Mar 1', 'Mar 8'], Tuesday: ['Jan 19', 'Jan 26', 'Feb 2', 'Feb 9', 'Feb 16', 'Feb 23', 'Mar 2', 'Mar 9'], Thursday: ['Jan 21', 'Jan 28', 'Feb 4', 'Feb 11', 'Feb 18', 'Feb 25', 'Mar 4', 'Mar 11'], Sunday: ['Jan 24', 'Jan 31', 'Feb 7', 'Feb 14', 'Feb 21', 'Feb 28', 'Mar 7', 'Mar 14'] }
+      : { Monday: ['Dec 7', 'Dec 14', 'Jan 4', 'Jan 11'], Tuesday: ['Dec 8', 'Dec 15', 'Jan 5', 'Jan 12'], Thursday: ['Dec 10', 'Dec 17', 'Jan 7', 'Jan 14'], Sunday: ['Dec 13', 'Dec 20', 'Jan 10', 'Jan 17'] };
+    const OFF = spring ? SPRING_NO_CLASS : NO_CLASS, offWhy = spring ? 'Presidents’ Day' : 'Nationals';
     const parent = clean(b.parent, 80);
     const kids = Array.isArray(b.kids) ? b.kids : [];
     if (!kids.length || kids.length > 6) fail('Please add between 1 and 6 students.');
@@ -135,18 +142,18 @@ module.exports = async (req, res) => {
     for (let n = 0; n < kids.length; n++) {
       const k = kids[n];
       const student = clean(k.student, 80), grade = clean(k.grade, 10), club = clean(k.club, 60).replace('Baldwin Park · Monday', 'Winter Park · Monday');
-      if (student.length < 3 || !GRADES.includes(grade) || !CLUBS.includes(club)) fail('Please fill in every required field for the Winter session.');
-      const off = NO_CLASS[club] || [];
+      if (student.length < 3 || !GRADES.includes(grade) || !CLUBS.includes(club)) fail(`Please fill in every required field for the ${label} session.`);
+      const off = OFF[club] || [];
       const classDates = (DAYS[club.split(' · ')[1]] || []).filter((d) => !off.includes(d));
       const missedDates = [...new Set((Array.isArray(k.missedDates) ? k.missedDates : []).map((d) => clean(d, 10)))].filter((d) => classDates.includes(d));
       if (missedDates.length > 3) fail('Each student can miss up to 3 classes.');
       const missed = missedDates.length;
-      const offTxt = off.length ? ` · no class ${off.join(', ')} (Nationals, −$${off.length * s.per_missed})` : '';
+      const offTxt = off.length ? ` · no class ${off.join(', ')} (${offWhy}, −$${off.length * s.per_missed})` : '';
       const natsOver = Date.now() > Date.parse('2026-12-14T05:00:00Z'); // Nationals (Dec 11-13) has passed: no Nationals Suite charge
-      const skipN = natsOver || k.skipNationals === true;
-      const skips = [skipN && !natsOver ? 'Nationals' : '', k.skipStates === true ? 'States' : ''].filter(Boolean);
+      const skipN = spring || natsOver || k.skipNationals === true;
+      const skips = spring ? [] : [skipN && !natsOver ? 'Nationals' : '', k.skipStates === true ? 'States' : ''].filter(Boolean);
       // lessons, Suites, late fee and items are priced separately; only lessons can be discounted (see _pricing.js)
-      const P = PRICING.winterChild({ cfg: s, early, host, index: n, classes: classDates.length + off.length, off: off.length, missed, skipN, skipS: k.skipStates === true, items: [] });
+      const P = PRICING.winterChild({ cfg: s, early, host, index: n, classes: classDates.length + off.length, off: off.length, missed, skipN, skipS: spring || k.skipStates === true, items: [] });
       const money = (c) => '$' + (c / 100).toFixed(2).replace('.00', '');
       line(li++, s.name, `${student} · ${grade} · ${club}${missed ? ` · missing ${missedDates.join(', ')} (−$${P.missedAmt})` : ''}${offTxt}${skips.length ? ` · no ${skips.join(' or ')} Suite (−$${skips.length * PRICING.SUITE})` : ''}${P.sibPct ? ` · sibling discount ${P.sibPct}% on lessons (−${money(P.sibCents)})` : ''}${P.hostOff ? ` · host family 50% off ${P.attended} lessons (−$${P.hostOff.toFixed(2).replace('.00', '')})` : ''}${host ? ' · late fee waived' : early ? ' · early bird' : ` · late fee $${P.lateFee}`}`, P.totalCents, 1);
       meta(`student_${n + 1}`, `${student} | ${grade} | ${club} | missing: ${missedDates.join(', ') || 'none'} | suites skipped: ${skips.join(', ') || 'none'} | lichess: ${clean(k.lichess, 40) || '-'}`);
@@ -215,8 +222,9 @@ module.exports = async (req, res) => {
     if (body.type === 'suites') addSuites(body);
     else if (body.type === 'shop') { addShop(body.items); if (!li) fail('Your cart is empty.'); }
     else if (body.type === 'session') addSession(body);
+    else if (body.type === 'spring') addSession(body, 'spring');
     else if (body.type === 'camp') addCamp(body);
-    else if (body.type === 'cart') { addSession(body.session); addCamp(body.camp); addShop(body.items); if (!li) fail('Your cart is empty.'); }
+    else if (body.type === 'cart') { addSession(body.session); addSession(body.spring, 'spring'); addCamp(body.camp); addShop(body.items); if (!li) fail('Your cart is empty.'); }
     else fail('Unknown checkout type.');
   } catch (e) {
     if (e && e.user) return bad(res, e.message);

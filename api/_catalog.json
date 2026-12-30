@@ -468,6 +468,14 @@
   "per_missed": 55,
   "early_until_utc": "2026-12-11T05:00:00Z"
  },
+ "spring": {
+  "name": "Backyard Chess Club · Spring 2027",
+  "price_early": 450,
+  "price": 500,
+  "per_missed": 55,
+  "early_until_utc": "2027-01-22T05:00:00Z",
+  "noSuites": true
+ },
  "camps": {
   "june": {
    "name": "Backyard Chess Camp · June 2027",

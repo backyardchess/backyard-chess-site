@@ -130,7 +130,7 @@ async function overview(force) {
   // students: active roster by club (coaches portal) + this session's paid registrations
   const roster = await safe(() => q("select club, count(*)::int as n from players where active group by club order by n desc"), []);
   const students = sum(roster, (r) => r.n);
-  const [sess] = await safe(() => q("select session from registrations where session <> '' group by session order by max(paid_at) desc limit 1"), []);
+  const [sess] = await safe(() => q("select session from registrations where session <> '' group by session order by (session = 'Backyard Chess Club · Winter 2026' and now() < timestamptz '2027-01-16 05:00:00+00') desc, max(paid_at) desc limit 1"), []);
   const regs = sess ? await safe(() => q('select club, day_name, count(*)::int as n, count(distinct lower(email))::int as fams, coalesce(sum(amount_cents),0)::int as cents from registrations where session = $1 group by club, day_name order by n desc', [sess.session]), []) : [];
 
   // every student registered for this session, A–Z (one row per student)
@@ -279,7 +279,7 @@ module.exports._regDetail = regDetail;
 
 // Clubs at a glance: every active player by club with rating, and whether they're registered for the current session
 async function clubs() {
-  const [sess] = await q("select session from registrations where session <> '' group by session order by max(paid_at) desc limit 1");
+  const [sess] = await q("select session from registrations where session <> '' group by session order by (session = 'Backyard Chess Club · Winter 2026' and now() < timestamptz '2027-01-16 05:00:00+00') desc, max(paid_at) desc limit 1");
   const players = await q('select id, first, last, club, grade, rating from players where active order by club, rating desc nulls last, first');
   const regs = sess ? await q("select r.student, r.player_id, r.session_id as sid, r.n, r.grade, coalesce(nullif(p.club, ''), r.club) as club from registrations r left join players p on p.id = r.player_id where r.session = $1", [sess.session]) : [];
   let hsuCreditUsed = false; try { hsuCreditUsed = !!(await q("select 1 from family_credit_uses where key = 'hsu-2026-12'"))[0]; } catch (e) {}
