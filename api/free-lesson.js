@@ -20,7 +20,7 @@ module.exports = async (req, res) => {
   // chess experience also leads the notes, so it shows in the info@ email and the sheet without changing the Apps Script
   if (d.hosting) d.notes = `Hosting a weekly club: ${d.hosting}` + (d.notes ? ` | ${d.notes}` : '');
   if (d.experience) d.notes = `Chess experience: ${d.experience}` + (d.notes ? ` | ${d.notes}` : '');
-  if (!d.parent || (!d.phone && !d.email)) { res.statusCode = 400; return res.end(JSON.stringify({ error: 'Please add your name and a phone number or email.' })); }
+  if (!d.parent || !d.phone || !d.email || !d.grade || !d.experience || !d.clubs || !d.hosting) { res.statusCode = 400; return res.end(JSON.stringify({ error: 'Please fill in every field except school.' })); }
   const hook = process.env.FREE_LESSON_HOOK;
   if (!hook) { res.statusCode = 503; return res.end(JSON.stringify({ error: 'not configured' })); }
   try {
