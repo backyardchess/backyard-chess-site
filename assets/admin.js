@@ -378,6 +378,9 @@
       '<div class="olist">' + (list.length ? list.map(orderCard).join('') : '<p class="muted" style="padding:18px 4px">No orders match.</p>') + '</div>';
     return h;
   }
+  var OB = { winter: 'Winter 2026 session', spring: 'Spring 2027 session', suites: 'Suite passes', camp: 'Summer camp', shop: 'Shop order' };
+  function obub(o) { var it = o.items || []; if (!it.length) return '';
+    return '<span class="obub">' + it.map(function (k) { return '<img src="/assets/thumbs/' + k + '.jpg" alt="' + OB[k] + '" title="' + OB[k] + '" loading="lazy">'; }).join('') + '</span>'; }
   function orderCard(o) {
     var dt = new Date(o.created * 1000), mon = dt.toLocaleDateString('en-US', { month: 'short', timeZone: 'America/New_York' }), day = dt.toLocaleDateString('en-US', { day: 'numeric', timeZone: 'America/New_York' }),
       tm = dt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' });
@@ -388,9 +391,9 @@
     if (o.pricing === 'regular') tags.push('<span class="rst late">Late</span>');
     return '<button class="ocard" data-sid="' + esc(o.sid) + '" data-name="' + esc((o.kids[0] || {}).student || o.parent) + '">' +
       '<div class="odate"><small>' + esc(mon) + '</small><b>' + esc(day) + '</b><i>#' + String(o.no).padStart(3, '0') + '</i></div>' +
-      '<div class="omain"><div class="otop"><b>' + esc(o.parent || 'Unknown') + '</b><span class="ototal">' + money(o.total) + '</span></div>' +
+      '<div class="omain"><div class="otop"><b>' + obub(o) + esc(o.parent || 'Unknown') + '</b><span class="ototal">' + money(o.total) + '</span></div>' +
       '<small class="omail">' + esc(o.email) + ' · ' + esc(tm) + '</small>' +
-      '<div class="okids">' + o.kids.map(function (k) {
+      (o.order ? '<small class="omail" style="display:block;margin-top:4px">' + esc(o.order) + '</small>' : '') + '<div class="okids">' + o.kids.map(function (k) {
         var bits = []; if (k.missing) bits.push('<em class="w">missing ' + esc(k.missing) + '</em>'); if (k.skipped) bits.push('<em class="w">no ' + esc(k.skipped) + '</em>'); if (k.suites) bits.push('<em>' + esc(k.suites.replace(/ Suite/g, '')) + '</em>');
         return '<span class="okid"><b>' + esc(k.student) + '</b><small>' + esc([k.grade, (k.club || '').split(' · ')[0]].filter(Boolean).join(' · ')) + '</small>' + bits.join('') + '</span>'; }).join('') + '</div>' +
       (tags.length ? '<div class="rstags" style="margin:8px 0 0">' + tags.join('') + '</div>' : '') + '</div></button>';

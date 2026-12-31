@@ -298,14 +298,17 @@ async function orders(force) {
     if (!r.ok || !Array.isArray(j.data)) break;
     all.push(...j.data); if (!j.has_more || !j.data.length) break; after = j.data[j.data.length - 1].id;
   }
-  const list = all.filter((s) => s.payment_status === 'paid' && s.metadata && /^(session|suites)$/.test(s.metadata.kind || '')).sort((a, b) => a.created - b.created).map((s, i) => {
+  const list = all.filter((s) => s.payment_status === 'paid' && s.metadata && /(^|\+)(session|suites|camp|shop)(\+|$)/.test(s.metadata.kind || '')).sort((a, b) => a.created - b.created).map((s, i) => {
     const md = s.metadata;
-    const kids = Object.keys(md).filter((k) => /^(student|suite)_\d+$/.test(k)).sort().map((k) => {
+    const kids = Object.keys(md).filter((k) => /^(student|suite|camper)_\d+$/.test(k)).sort().map((k) => {
       const p = String(md[k]).split('|').map((x) => x.trim());
       const get = (pre) => { const f = p.find((x) => x.toLowerCase().startsWith(pre)); const v = f ? f.slice(pre.length).replace(/^:\s*/, '').trim() : ''; return v.toLowerCase() === 'none' || v === '-' ? '' : v; };
+      if (k.startsWith('camper_')) return { student: p[0], grade: p[1] || '', club: 'Camp ' + (p[2] || '') };
       return k.startsWith('suite_') ? { student: p[0], grade: p[1] || '', suites: p[2] || '' } : { student: p[0], grade: p[1] || '', club: p[2] || '', missing: get('missing'), skipped: get('suites skipped') };
     });
-    return { no: i + 1, sid: s.id, created: s.created, kind: md.kind, session: md.session || '', pricing: md.pricing || '', host: !!md.host_family,
+    // what was bought, for the little photo bubbles on each order
+    const items = String(md.kind || '').split('+').map((t) => t === 'session' ? (/spring/i.test(md.session || '') ? 'spring' : 'winter') : t).filter((t) => /^(winter|spring|suites|camp|shop)$/.test(t));
+    return { no: i + 1, sid: s.id, created: s.created, kind: md.kind, items, order: md.order || '', session: md.session || '', pricing: md.pricing || '', host: !!md.host_family,
       parent: (s.customer_details || {}).name || md.parent || '', email: (s.customer_details || {}).email || '',
       total: s.amount_total || 0, subtotal: s.amount_subtotal || 0, discount: ((s.total_details || {}).amount_discount) || 0, kids };
   }).reverse();
