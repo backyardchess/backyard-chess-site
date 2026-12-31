@@ -3,8 +3,8 @@
   var S = { me: null, d: null, tab: 'club', club: '', day: today(), att: {}, secs: {}, open: {}, adm: 'coaches', A: {} };
   var app = document.getElementById('app'), tabsEl = document.getElementById('tabs'), whoEl = document.getElementById('who');
 
-  var GEMS = { 'Winter Park': ['Tal', 'ruby', 'Mon', ''], 'Audubon Park': ['Capablanca', 'sapphire', 'Tue', ''], 'Fischer': ['Fischer', 'platinum', 'Thu', ''], 'Magnus': ['Magnus', 'diamond', 'Thu', ''], 'Windermere': ['Kasparov', 'emerald', 'Thu', ''], 'Dr. Phillips': ['Karpov', 'opal', 'Sun', ''] };
-  var GEMICON = { ruby: '♦', sapphire: '♦', platinum: '◆', diamond: '◇', emerald: '♦', opal: '◈' };
+  var GEMS = { 'Winter Park': ['Tal', 'ruby', 'Mon', ''], 'Audubon Park': ['Capablanca', 'sapphire', 'Tue', ''], 'Fischer': ['Fischer', 'platinum', 'Thu', ''], 'Magnus': ['Magnus', 'diamond', 'Thu', ''], 'Windermere': ['Kasparov', 'emerald', 'Thu', ''], 'Dr. Phillips': ['Karpov', 'opal', 'Sun', ''], 'Millenia': ['Millenia', 'amethyst', 'Wed', ''] };
+  var GEMICON = { ruby: '♦', amethyst: '♦', sapphire: '♦', platinum: '◆', diamond: '◇', emerald: '♦', opal: '◈' };
   function cname(c) { return GEMS[c] ? GEMS[c][0] : c; }
   function gemOf(c) { return GEMS[c] ? GEMS[c][1] : 'ruby'; }
   function regCount() { var seen = {}; (S.d && S.d.roster || []).forEach(function (r) { seen[(r.student + '|' + r.club).toLowerCase()] = 1; }); return Object.keys(seen).length; }
@@ -35,7 +35,7 @@
       '</div></div>';
   }
 
-  var CLUB_ORDER = ['Winter Park', 'Audubon Park', 'Fischer', 'Magnus', 'Windermere', 'Dr. Phillips'];
+  var CLUB_ORDER = ['Winter Park', 'Audubon Park', 'Millenia', 'Fischer', 'Magnus', 'Windermere', 'Dr. Phillips'];
   function clubPicker(on, roles) {
     on = on || []; roles = roles || {};
     return '<div class="jclubs">' + CLUB_ORDER.map(function (c, i) { var g = GEMS[c], chk = on.indexOf(c) >= 0, head = roles[c] === 'head';
@@ -237,7 +237,7 @@
 
   // ---------- hours ----------
   // ---------- hours: biweekly club timesheet (due every other Friday) ----------
-  var DOW = { 'Winter Park': 1, 'Audubon Park': 2, 'Fischer': 4, 'Magnus': 4, 'Windermere': 4, 'Dr. Phillips': 0 };
+  var DOW = { 'Winter Park': 1, 'Audubon Park': 2, 'Millenia': 3, 'Fischer': 4, 'Magnus': 4, 'Windermere': 4, 'Dr. Phillips': 0 };
   var PAY0 = Date.UTC(2026, 11, 11), DMS = 86400000;
   function iso(t) { return new Date(t).toISOString().slice(0, 10); }
   // the sheet a day belongs to: each period runs through the Sunday after its Friday payday, so a new sheet takes over on that Monday

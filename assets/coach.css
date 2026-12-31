@@ -108,7 +108,7 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 .gem .gt b{font:800 17px Urbanist,sans-serif;letter-spacing:.01em;text-shadow:0 1px 6px rgba(0,0,0,0.35)}
 .gem .gt small{font-size:11px;font-weight:600;color:rgba(255,255,255,0.85)}
 .gem .gn{position:relative;z-index:2;margin-left:4px;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:rgba(0,0,0,0.35);display:grid;place-items:center;font:800 12px Urbanist,sans-serif}
-.gem-ruby{--gem:radial-gradient(120% 140% at 20% 0%,#FF5A7E,#C2104A 45%,#6E0423);--glow:rgba(224,17,95,0.85)}
+.gem-ruby{--gem:radial-gradient(120% 140% at 20% 0%,#FF5A7E,#C2104A 45%,#6E0423);--glow:rgba(224,17,95,0.85)}.gem-amethyst{--gem:radial-gradient(120% 140% at 20% 0%,#D9A8FF,#8E3FD6 45%,#43136E);--glow:rgba(160,90,230,0.85)}
 .gem-sapphire{--gem:radial-gradient(120% 140% at 20% 0%,#5B9BFF,#1446B8 45%,#0A1F5C);--glow:rgba(30,90,220,0.85)}
 .gem-emerald{--gem:radial-gradient(120% 140% at 20% 0%,#5CF2A6,#0E9A5A 45%,#03422A);--glow:rgba(20,180,110,0.85)}
 .gem-opal{--gem:conic-gradient(from 210deg at 30% 40%,#FDF6FF,#BFE9FF,#FFD3EC,#D9C9FF,#C8FFE9,#FFF1C9,#FDF6FF);--glow:rgba(200,180,255,0.85);color:#1A1430;border-color:rgba(255,255,255,0.6)}

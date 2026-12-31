@@ -95,7 +95,7 @@ A.me = async (b, req) => { const f = await sessionFamily(req); if (!f) throw bad
 
 const GRADES = ['K', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th', '11th', '12th'];
 const SIZES = ['Youth Small', 'Youth Medium', 'Youth Large', 'Youth XLarge', 'Adult Small', 'Adult Medium', 'Adult Large', 'Adult XLarge'];
-const CLUBS = ['Winter Park · Monday', 'Audubon Park · Tuesday', 'Baldwin Park · Thursday', 'Windermere · Thursday', 'Dr. Phillips · Sunday'];
+const CLUBS = ['Winter Park · Monday', 'Audubon Park · Tuesday', 'Millenia · Wednesday', 'Baldwin Park · Thursday', 'Windermere · Thursday', 'Dr. Phillips · Sunday'];
 A.save = async (b, req) => {
   const f = await sessionFamily(req); if (!f) throw bad('Not signed in', 401);
   if (Array.isArray(b.kids) && String(b.phone || '').replace(/\D/g, '').length < 10 && !f.phone) throw bad('Please add a phone number so coaches can reach you.');
@@ -138,7 +138,8 @@ A.confirm = async (b, req) => {
   try { await require('./_roster').importSession(s); } catch (e) { console.error('roster import failed', e && e.message); }
   // club locations for the thank-you card (one per club registered for)
   const ADDR = { 'Winter Park': ['Tal', '1647 Barcelona Way, Winter Park, FL 32789'], 'Audubon Park': ['Capablanca', '1935 Lakeside Drive, Orlando, FL 32803'],
-    'Baldwin Park': ['Baldwin Park', '4537 Anson Lane, Orlando, FL 32814'], 'Windermere': ['Kasparov', '9135 Balmoral Mews Square, Windermere, FL 34786'], 'Dr. Phillips': ['Karpov', '8059 Chilton Drive, Orlando, FL 32836'] };
+    'Baldwin Park': ['Baldwin Park', '4537 Anson Lane, Orlando, FL 32814'], 'Windermere': ['Kasparov', '9135 Balmoral Mews Square, Windermere, FL 34786'], 'Dr. Phillips': ['Karpov', '8059 Chilton Drive, Orlando, FL 32836'],
+    'Millenia': ['Millenia', '5089 Dove Tree St, Orlando, FL'] };
   // Baldwin Park Thursday is two groups: use the roster to tell Fischer (4537) from Magnus (4555)
   ADDR.Fischer = ['Fischer', '4537 Anson Lane, Orlando, FL 32814']; ADDR.Magnus = ['Magnus', '4555 Anson Lane, Orlando, FL 32814'];
   let group = {};

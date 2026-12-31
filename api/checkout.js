@@ -14,7 +14,7 @@ const PICKUP = [['Audubon Park', 'audubon'], ['Baldwin Park', 'baldwin'], ['Dr. 
 const WAIVER_REQUIRED = false; // paused Dec 6, 2026 while the attorney reviews it (also regpages.py WAIVER_ON)
 const CAMP_OPEN = true;
 const WINTER_OPEN = false; // Kiani closed Winter 2026 registration on Dec 30, 2026
-const CLUBS = ['Winter Park · Monday', 'Audubon Park · Tuesday', 'Baldwin Park · Thursday', 'Windermere · Thursday', 'Dr. Phillips · Sunday'];
+const CLUBS = ['Winter Park · Monday', 'Audubon Park · Tuesday', 'Millenia · Wednesday', 'Baldwin Park · Thursday', 'Windermere · Thursday', 'Dr. Phillips · Sunday'];
 // club days with no class (e.g. coaches at Nationals): taken off automatically
 const NO_CLASS = { 'Dr. Phillips · Sunday': ['Dec 13'] };
 const WED_CLUBS = ['Winter Park · Monday', 'Audubon Park · Tuesday', 'Baldwin Park · Thursday']; // may say they are open to the planned Winter Park Wednesday group (interest only, no price change)
@@ -115,7 +115,7 @@ module.exports = async (req, res) => {
     const s = spring ? CAT.spring : CAT.session;
     const label = spring ? 'Spring' : 'Winter';
     const DAYS = spring
-      ? { Monday: ['Jan 18', 'Jan 25', 'Feb 1', 'Feb 8', 'Feb 15', 'Feb 22', 'Mar 1', 'Mar 8'], Tuesday: ['Jan 19', 'Jan 26', 'Feb 2', 'Feb 9', 'Feb 16', 'Feb 23', 'Mar 2', 'Mar 9'], Thursday: ['Jan 21', 'Jan 28', 'Feb 4', 'Feb 11', 'Feb 18', 'Feb 25', 'Mar 4', 'Mar 11'], Sunday: ['Jan 24', 'Jan 31', 'Feb 7', 'Feb 14', 'Feb 21', 'Feb 28', 'Mar 7', 'Mar 14'] }
+      ? { Monday: ['Jan 18', 'Jan 25', 'Feb 1', 'Feb 8', 'Feb 15', 'Feb 22', 'Mar 1', 'Mar 8'], Tuesday: ['Jan 19', 'Jan 26', 'Feb 2', 'Feb 9', 'Feb 16', 'Feb 23', 'Mar 2', 'Mar 9'], Wednesday: ['Jan 20', 'Jan 27', 'Feb 3', 'Feb 10', 'Feb 17', 'Feb 24', 'Mar 3', 'Mar 10'], Thursday: ['Jan 21', 'Jan 28', 'Feb 4', 'Feb 11', 'Feb 18', 'Feb 25', 'Mar 4', 'Mar 11'], Sunday: ['Jan 24', 'Jan 31', 'Feb 7', 'Feb 14', 'Feb 21', 'Feb 28', 'Mar 7', 'Mar 14'] }
       : { Monday: ['Dec 7', 'Dec 14', 'Jan 4', 'Jan 11'], Tuesday: ['Dec 8', 'Dec 15', 'Jan 5', 'Jan 12'], Thursday: ['Dec 10', 'Dec 17', 'Jan 7', 'Jan 14'], Sunday: ['Dec 13', 'Dec 20', 'Jan 10', 'Jan 17'] };
     const OFF = spring ? SPRING_NO_CLASS : NO_CLASS, offWhy = spring ? 'Presidents’ Day' : 'Nationals';
     const parent = clean(b.parent, 80);

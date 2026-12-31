@@ -117,9 +117,9 @@
   }
 
   var GRADES = ['K', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th', '11th', '12th'];
-  var CLUBS = ['Winter Park · Monday', 'Audubon Park · Tuesday', 'Baldwin Park · Thursday', 'Windermere · Thursday', 'Dr. Phillips · Sunday'];
+  var CLUBS = ['Winter Park · Monday', 'Audubon Park · Tuesday', 'Millenia · Wednesday', 'Baldwin Park · Thursday', 'Windermere · Thursday', 'Dr. Phillips · Sunday'];
   var SIZES = ['Youth Small', 'Youth Medium', 'Youth Large', 'Youth XLarge', 'Adult Small', 'Adult Medium', 'Adult Large', 'Adult XLarge'];
-  var short = function (o) { return String(o).replace('Youth ', 'Youth ').replace('Adult ', 'Adult ').replace(/XLarge$/, 'XL').replace(/Large$/, 'L').replace(/Medium$/, 'M').replace(/Small$/, 'S').replace(' · Monday', ' · Mon').replace(' · Tuesday', ' · Tue').replace(' · Thursday', ' · Thu').replace(' · Sunday', ' · Sun').replace('Winter Park', 'Winter Pk').replace('Audubon Park', 'Audubon').replace('Baldwin Park', 'Baldwin').replace('Dr. Phillips', 'Dr. Phillips'); };
+  var short = function (o) { return String(o).replace('Youth ', 'Youth ').replace('Adult ', 'Adult ').replace(/XLarge$/, 'XL').replace(/Large$/, 'L').replace(/Medium$/, 'M').replace(/Small$/, 'S').replace(' · Monday', ' · Mon').replace(' · Wednesday', ' · Wed').replace(' · Tuesday', ' · Tue').replace(' · Thursday', ' · Thu').replace(' · Sunday', ' · Sun').replace('Winter Park', 'Winter Pk').replace('Audubon Park', 'Audubon').replace('Baldwin Park', 'Baldwin').replace('Dr. Phillips', 'Dr. Phillips'); };
   var opts = function (list, cur, blank) { return '<option value="">' + blank + '</option>' + list.map(function (o) { return '<option value="' + esc(o) + '"' + (o === cur ? ' selected' : '') + '>' + esc(short(o)) + '</option>'; }).join(''); };
   function setupStep(d, first, err) {
     var fam = (d && d.family) || {};

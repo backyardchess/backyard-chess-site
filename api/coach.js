@@ -3,7 +3,7 @@ const { q, tx, migrate, sha, token } = require('./_db');
 const sw = require('./_swiss');
 
 const SITE = 'https://www.backyardchessclub.com';
-const CLUBS = ['Winter Park', 'Audubon Park', 'Fischer', 'Magnus', 'Windermere', 'Dr. Phillips'];
+const CLUBS = ['Winter Park', 'Audubon Park', 'Millenia', 'Fischer', 'Magnus', 'Windermere', 'Dr. Phillips'];
 const OWNER = 'kwalker@backyardchessclub.com';
 // Baldwin Park Thursday is two groups: Fischer and Magnus. One-time move of old 'Baldwin Park' rows.
 const MAGNUS_KIDS = ['gus', 'mihai', 'alex j', 'ethan h', 'maisie', 'panos', 'xander', 'myron', 'mabel', 'sebastian'];
@@ -169,7 +169,7 @@ A.logout = async (b, req, res) => {
 };
 
 // Every club gets a Swiss ladder for the session; every registered kid is entered in their club's ladder.
-const LADDER_NAME = { 'Winter Park': 'Tal', 'Audubon Park': 'Capablanca', 'Fischer': 'Fischer', 'Magnus': 'Magnus', 'Windermere': 'Kasparov', 'Dr. Phillips': 'Karpov' };
+const LADDER_NAME = { 'Winter Park': 'Tal', 'Audubon Park': 'Capablanca', 'Fischer': 'Fischer', 'Magnus': 'Magnus', 'Windermere': 'Kasparov', 'Dr. Phillips': 'Karpov', 'Millenia': 'Millenia' };
 async function ensureLadders() {
   await q(`update coaches set clubs = 'Magnus', club_roles = '{"Magnus":"head"}' where lower(email) = 'chessmoo22@gmail.com' and club_roles = '{}'`);
   const have = await q("select club from sections where kind = 'ladder' and status = 'active'");
@@ -275,7 +275,7 @@ A['hours.add'] = async (b, req, res, me) => {
 };
 // Biweekly timesheets, paid every other Friday (Dec 11 2026, ...). Each covers Monday 11 days before payday through the Sunday 2 days after it.
 const PAY_ANCHOR = Date.UTC(2026, 11, 11), DAYMS = 86400000;
-const CLUB_DOW = { 'Winter Park': 1, 'Audubon Park': 2, 'Fischer': 4, 'Magnus': 4, 'Windermere': 4, 'Dr. Phillips': 0 };
+const CLUB_DOW = { 'Winter Park': 1, 'Audubon Park': 2, 'Millenia': 3, 'Fischer': 4, 'Magnus': 4, 'Windermere': 4, 'Dr. Phillips': 0 };
 const isPeriodEnd = (d) => { const t = Date.parse(d + 'T00:00:00Z'); return !isNaN(t) && ((t - PAY_ANCHOR) / DAYMS) % 14 === 0; };
 const periodStart = (end) => new Date(Date.parse(end + 'T00:00:00Z') - 11 * DAYMS).toISOString().slice(0, 10);
 const periodLast = (end) => new Date(Date.parse(end + 'T00:00:00Z') + 2 * DAYMS).toISOString().slice(0, 10);

@@ -426,12 +426,12 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
 <script src="/assets/carousel.js?v=7abb8359" defer></script>
 <script src="/assets/cart.js?v=winterclosed" defer></script>
 <script src="/assets/search.js?v=winterclosed" defer></script>
-<script src="/assets/account.js?v=7abb8359" defer></script>
+<script src="/assets/account.js?v=098fd134" defer></script>
 <script>
 
 class Component extends DCLogic {
   _rv() {
-    const SOON = ['Avalon Park', 'Celebration', 'DeLand', 'Lake Mary', 'Lake Nona', 'Millenia', 'Oviedo', 'Sanford', 'Winter Garden'], OPEN = ['Audubon Park', 'Baldwin Park', 'Dr. Phillips', 'Windermere', 'Winter Park'], OTHER = ['Not sure yet', 'Request a club in my neighborhood'];
+    const SOON = ['Avalon Park', 'Celebration', 'DeLand', 'Lake Mary', 'Lake Nona', 'Oviedo', 'Sanford', 'Winter Garden'], OPEN = ['Audubon Park', 'Baldwin Park', 'Dr. Phillips', 'Millenia', 'Windermere', 'Winter Park'], OTHER = ['Not sure yet', 'Request a club in my neighborhood'];
     const OPTS = OPEN.concat(SOON, OTHER);
     let sel = this.state && this.state.sel;
     if (!sel) { sel = []; try { const m = location.hash.match(/club=([^&]+)/); if (m) { const v = decodeURIComponent(m[1]); if (OPTS.includes(v)) sel = [v]; } } catch (e) {} }

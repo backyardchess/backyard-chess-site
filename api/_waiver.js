@@ -8,6 +8,7 @@ const VENUES = {
   'Baldwin Park · Thursday': 'the owners and residents of the properties at 4537 Anson Lane and 4555 Anson Lane, Orlando, FL 32814',
   'Windermere · Thursday': 'the owners and residents of the property at 9135 Balmoral Mews Square, Windermere, FL 34786',
   'Dr. Phillips · Sunday': 'the owners and residents of the property at 8059 Chilton Drive, Orlando, FL 32836',
+  'Millenia · Wednesday': 'the owners and residents of the property at 5089 Dove Tree Street, Orlando, FL',
 };
 const joinNames = (a) => a.length <= 1 ? (a[0] || '') : a.length === 2 ? a[0] + ' & ' + a[1] : a.slice(0, -1).join(', ') + ' & ' + a[a.length - 1];
 function waiverText(parent, children, club) {

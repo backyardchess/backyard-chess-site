@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kids Chess Clubs &amp; Summer Camp | Backyard Chess Club</title>
-<meta name="description" content="Weekly kids chess clubs in Winter Park, Audubon Park, Baldwin Park, Windermere and Dr. Phillips, plus summer camp. See the 2026–27 schedule and try a club free.">
+<meta name="description" content="Weekly kids chess clubs in Winter Park, Audubon Park, Baldwin Park, Millenia, Windermere and Dr. Phillips, plus summer camp. See the 2026–27 schedule and try a club free.">
 <meta name="theme-color" content="#07060A">
 <meta name="byc-build" content="6b3463f5">
 <meta name="color-scheme" content="dark">
@@ -18,14 +18,14 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Backyard Chess Club">
 <meta property="og:title" content="Kids Chess Clubs &amp; Summer Camp">
-<meta property="og:description" content="Weekly kids chess clubs in Winter Park, Audubon Park, Baldwin Park, Windermere and Dr. Phillips, plus summer camp. See the 2026–27 schedule and try a club free.">
+<meta property="og:description" content="Weekly kids chess clubs in Winter Park, Audubon Park, Baldwin Park, Millenia, Windermere and Dr. Phillips, plus summer camp. See the 2026–27 schedule and try a club free.">
 <meta property="og:url" content="https://www.backyardchessclub.com/clubs">
 <meta property="og:image" content="https://www.backyardchessclub.com/assets/og/clubs.jpg?v=10">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Kids Chess Clubs &amp; Summer Camp">
-<meta name="twitter:description" content="Weekly kids chess clubs in Winter Park, Audubon Park, Baldwin Park, Windermere and Dr. Phillips, plus summer camp. See the 2026–27 schedule and try a club free.">
+<meta name="twitter:description" content="Weekly kids chess clubs in Winter Park, Audubon Park, Baldwin Park, Millenia, Windermere and Dr. Phillips, plus summer camp. See the 2026–27 schedule and try a club free.">
 <meta name="twitter:image" content="https://www.backyardchessclub.com/assets/og/clubs.jpg?v=10">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
@@ -616,18 +616,18 @@ select.fsel option{background:#0E0C12;color:#FFF}select.fld.fsel{background-colo
 <script src="/assets/carousel.js?v=7abb8359" defer></script>
 <script src="/assets/cart.js?v=winterclosed" defer></script>
 <script src="/assets/search.js?v=winterclosed" defer></script>
-<script src="/assets/account.js?v=7abb8359" defer></script>
+<script src="/assets/account.js?v=098fd134" defer></script>
 <script>
 
 class Component extends DCLogic {
   _rv() {
-    const SOON = ['Avalon Park', 'Celebration', 'DeLand', 'Lake Mary', 'Lake Nona', 'Millenia', 'Oviedo', 'Sanford', 'Winter Garden'];
+    const SOON = ['Avalon Park', 'Celebration', 'DeLand', 'Lake Mary', 'Lake Nona', 'Oviedo', 'Sanford', 'Winter Garden'];
     const st = this.state || {};
     const soon = SOON.map((n) => ({ name: n, href: '/free-lesson#club=' + encodeURIComponent(n) }));
     const openSoon = () => this.setState({ soon: true });
     const closeSoon = (e) => { if (e && e.target && e.target !== e.currentTarget && !e.target.closest('.kzx')) return; this.setState({ soon: false }); };
     if (!this.__esc) { this.__esc = 1; document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.state && this.state.soon) this.setState({ soon: false }); }); }
-    const clubs = ['Audubon Park', 'Baldwin Park', 'Dr. Phillips', 'Windermere', 'Winter Park'].map((n) => { const soon = SOON.includes(n); return {
+    const clubs = ['Audubon Park', 'Baldwin Park', 'Dr. Phillips', 'Millenia', 'Windermere', 'Winter Park'].map((n) => { const soon = SOON.includes(n); return {
       name: n, eb: soon ? 'Coming soon' : 'Active', ebStyle: 'font-size:11px;' + (soon ? 'color:#D8A8FF' : ''),
       href: '/free-lesson#club=' + encodeURIComponent(n),
       style: 'min-height:92px;padding:18px 22px;display:flex;flex-direction:column;gap:8px;justify-content:center;text-align:left;color:#FFFFFF;text-decoration:none;cursor:pointer;' + (soon ? 'border-style:dashed;opacity:0.85;' : '') }; });
